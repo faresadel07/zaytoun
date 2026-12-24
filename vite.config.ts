@@ -13,7 +13,7 @@ export default defineConfig({
         name: 'Zaytoun',
         short_name: 'Zaytoun',
         description:
-          'A quiet, curated corner of the internet for recipes worth cooking.',
+          'Recipes, a weekly meal plan and a training schedule in one place.',
         theme_color: '#13110F',
         background_color: '#FFFFFF',
         display: 'standalone',
@@ -41,10 +41,10 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Precache static build assets so the app works offline.
-        globPatterns: ['**/*.{js,css,svg,png,jpg,woff2,woff,json}'],
-        // 4 MB ceiling per asset is plenty; our biggest is the recipe cache.
-        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
+        // Install only the app itself. Photos and recipe texts are kept as they
+        // are opened, so a first visit does not download the whole site.
+        globPatterns: ['index.html', 'assets/**/*.{js,css,woff2}'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // Always try the network for navigations first so users see the
         // latest deploy. Fall back to the cached index.html only when
         // they're offline.
@@ -73,11 +73,19 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /^https:\/\/forkify-api\.jonas\.io\/.*$/,
+            urlPattern: ({ url, sameOrigin }: { url: URL; sameOrigin: boolean }) => sameOrigin && url.pathname.startsWith('/meals/'),
             handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'forkify-api',
-              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 7 },
+              cacheName: 'recipe-texts',
+              expiration: { maxEntries: 700, maxAgeSeconds: 60 * 60 * 24 * 90 },
+            },
+          },
+          {
+            urlPattern: ({ url, sameOrigin }: { url: URL; sameOrigin: boolean }) => sameOrigin && /\.(?:webp|jpg|png)$/.test(url.pathname),
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'site-photos',
+              expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 60 },
             },
           },
           {

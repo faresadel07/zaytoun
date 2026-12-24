@@ -3,6 +3,8 @@ export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   darkMode: 'class',
   theme: {
+    // The house style has square corners everywhere, so every rounded class resolves to 0.
+    borderRadius: { none: '0', sm: '0', DEFAULT: '0', md: '0', lg: '0', xl: '0', '2xl': '0', '3xl': '0', full: '0' },
     extend: {
       colors: {
         cream: {
@@ -36,7 +38,8 @@ export default {
           100: '#DCE5D3',
           400: '#9DB386',
           500: '#7A9362',
-          600: '#5E7549',
+          600: '#566C42',
+          700: '#435533',
         },
         gold: {
           400: '#E2BC85',

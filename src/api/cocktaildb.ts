@@ -1,13 +1,9 @@
 import type { Recipe, RecipeSummary, Ingredient } from '../types/recipe';
+import { DRINKS_AR, drinkIngredientsAr } from '../data/drinks-ar';
 
-/**
- * TheCocktailDB adapter. Same author as TheMealDB, same JSON shape after
- * a normalization pass at build time (see scripts/fetch-cocktaildb.py and
- * build-cocktaildb-cache.cjs). The cache file ships pre-flattened with
- * nutrition (calories, protein, carbs, fat) already calculated by the
- * site's own nutrition calculator, so the runtime adapter only needs to
- * adapt fields and never to compute anything.
- */
+const arabic = (id: string) => DRINKS_AR[id.replace('cdb-', '')];
+
+/** TheCocktailDB drinks without alcohol, from a small file we ship. */
 
 export interface CocktailCacheEntry {
   id: string; // already prefixed with "cdb-"
@@ -54,11 +50,13 @@ function adaptSummary(c: CocktailCacheEntry): RecipeSummary {
     id: c.id,
     source: 'local', // routes through getLocalRecipe-like lookup
     title: c.title,
+    titleAr: arabic(c.id)?.[0],
     image: c.image,
-    category: c.category || undefined,
-    area: c.alcoholic || undefined,
+    category: 'Drinks',
+    categoryAr: 'مشروبات',
     servings: c.servings,
     readyInMinutes: c.minutes,
+    // No nutrition: amounts like "1 part" and "fill" cannot be turned into honest numbers.
   };
 }
 
@@ -68,6 +66,7 @@ function adaptFull(c: CocktailCacheEntry): Recipe {
     instructions: c.instructions || undefined,
     steps: adaptSteps(c.instructions),
     ingredients: c.ingredients,
+    ...(arabic(c.id) ? { ingredientsAr: drinkIngredientsAr(c.ingredients), stepsAr: arabic(c.id).slice(1) } : {}),
     tags: c.tags
       ? c.tags.split(',').map((t) => t.trim()).filter(Boolean)
       : undefined,
@@ -83,67 +82,9 @@ export async function cdbAllSummaries(): Promise<RecipeSummary[]> {
   return cache.map(adaptSummary);
 }
 
-export async function cdbRandom(): Promise<Recipe | null> {
-  const cache = await loadCache();
-  if (!cache.length) return null;
-  const pick = cache[Math.floor(Math.random() * cache.length)];
-  return adaptFull(pick);
-}
-
 export async function cdbLookup(id: string): Promise<Recipe | null> {
   const cache = await loadCache();
   const fullId = id.startsWith('cdb-') ? id : `cdb-${id}`;
   const found = cache.find((c) => c.id === fullId);
   return found ? adaptFull(found) : null;
-}
-
-export async function cdbSearchByName(query: string): Promise<RecipeSummary[]> {
-  const cache = await loadCache();
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-  return cache
-    .filter((c) => c.title.toLowerCase().includes(q))
-    .map(adaptSummary);
-}
-
-export async function cdbSearchByIngredient(ingredient: string): Promise<RecipeSummary[]> {
-  const cache = await loadCache();
-  const q = ingredient.trim().toLowerCase();
-  if (!q) return [];
-  return cache
-    .filter((c) => c.ingredients.some((i) => i.name.toLowerCase().includes(q)))
-    .map(adaptSummary);
-}
-
-export async function cdbFilterByAlcoholic(alcoholic: boolean): Promise<RecipeSummary[]> {
-  const cache = await loadCache();
-  return cache
-    .filter((c) =>
-      alcoholic
-        ? c.alcoholic.toLowerCase().includes('alcoholic') &&
-          !c.alcoholic.toLowerCase().includes('non')
-        : c.alcoholic.toLowerCase().includes('non') ||
-          c.alcoholic.toLowerCase().includes('optional'),
-    )
-    .map(adaptSummary);
-}
-
-export async function cdbNutritionLookup(id: string): Promise<{
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-  confidence: number;
-} | null> {
-  const cache = await loadCache();
-  const fullId = id.startsWith('cdb-') ? id : `cdb-${id}`;
-  const found = cache.find((c) => c.id === fullId);
-  if (!found) return null;
-  return {
-    calories: found.calories,
-    protein: found.protein,
-    carbs: found.carbs,
-    fat: found.fat,
-    confidence: found.confidence,
-  };
 }

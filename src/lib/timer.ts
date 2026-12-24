@@ -18,6 +18,23 @@ const WORD_TO_NUM: Record<string, number> = {
 const TIME_RE =
   /(\d+(?:\.\d+)?|[a-z]+)(?:\s*[-–to]+\s*(\d+(?:\.\d+)?|[a-z]+))?\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b/gi;
 
+const AR_WORDS: Record<string, number> = { دقيقة: 1, دقيقتين: 2, دقيقتان: 2, ساعة: 1, ساعتين: 2, ساعتان: 2 };
+// "10 دقائق", "10-15 دقيقة", "ساعتين", and "نصف ساعة" / "ربع ساعة".
+const AR_RE = /(?:(\d+(?:\.\d+)?)\s*(?:(?:-|–|إلى|الى)\s*(\d+(?:\.\d+)?)\s*)?|(نصف|ربع)\s+)?(دقائق|دقيقة|دقيقتين|دقيقتان|ساعات|ساعة|ساعتين|ساعتان|ثانية|ثواني|ثوان)(?![\u0600-\u06FF])/g;
+
+function arabicTimers(text: string): DetectedTimer[] {
+  const out: DetectedTimer[] = [];
+  for (const [, a, b, part, unit] of text.matchAll(AR_RE)) {
+    const size = /^ساع/.test(unit) ? 3600 : /^دقي|^دقا/.test(unit) ? 60 : 1;
+    const n = b ?? a ? Number(b ?? a) : part ? (part === 'نصف' ? 0.5 : 0.25) : AR_WORDS[unit];
+    const seconds = Math.round((n ?? 0) * size);
+    if (seconds < 5 || seconds > 4 * 3600 || out.some((t) => t.seconds === seconds)) continue;
+    const label = seconds >= 3600 ? `${Number((seconds / 3600).toFixed(1))} ساعة` : seconds >= 60 ? `${Math.round(seconds / 60)} دقيقة` : `${seconds} ثانية`;
+    out.push({ label, seconds });
+  }
+  return out;
+}
+
 export interface DetectedTimer {
   label: string;
   seconds: number;
@@ -31,6 +48,7 @@ function toNum(s: string): number | null {
 
 export function detectTimers(text: string): DetectedTimer[] {
   if (!text) return [];
+  if (/[\u0600-\u06FF]/.test(text)) return arabicTimers(text);
   const out: DetectedTimer[] = [];
   const seen = new Set<string>();
   let m: RegExpExecArray | null;
@@ -40,10 +58,7 @@ export function detectTimers(text: string): DetectedTimer[] {
     const upper = b ? toNum(b) : toNum(a);
     if (upper == null || upper <= 0) continue;
     const unit = unitRaw.toLowerCase();
-    let seconds = upper;
-    if (unit.startsWith('hour') || unit.startsWith('hr')) seconds = upper * 3600;
-    else if (unit.startsWith('min')) seconds = upper * 60;
-    else seconds = upper;
+    const seconds = upper * (unit.startsWith('hour') || unit.startsWith('hr') ? 3600 : unit.startsWith('min') ? 60 : 1);
 
     if (seconds < 5 || seconds > 4 * 3600) continue;
 

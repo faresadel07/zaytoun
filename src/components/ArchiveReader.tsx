@@ -24,7 +24,7 @@ export default function ArchiveReader({ embedUrl, detailUrl, title }: Props) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-2 rounded-full bg-ink-900 px-4 py-2 text-[12px] font-medium tracking-tight text-cream-50 transition-colors hover:bg-terracotta-500"
+          className="inline-flex items-center gap-2 min-h-11 bg-ink-900 px-5 text-[15px] font-medium tracking-tight text-cream-50 transition-colors hover:bg-terracotta-500"
         >
           <BookOpen className="h-3.5 w-3.5" />
           {t('magazines.readInside')}
@@ -33,7 +33,7 @@ export default function ArchiveReader({ embedUrl, detailUrl, title }: Props) {
           href={detailUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-full border border-ink-100 bg-cream-50 px-4 py-2 text-[12px] font-medium tracking-tight text-ink-700 transition-colors hover:border-ink-900"
+          className="inline-flex items-center gap-1.5 min-h-11 border border-ink-200 px-5 text-[15px] font-medium tracking-tight text-ink-700 transition-colors hover:border-ink-900"
         >
           {t('magazines.archivePage')}
           <ExternalLink className="h-3 w-3" />
@@ -46,12 +46,12 @@ export default function ArchiveReader({ embedUrl, detailUrl, title }: Props) {
     <>
       <div className="mt-5 overflow-hidden rounded-2xl border border-ink-100 bg-ink-900">
         <div className="flex items-center justify-between gap-2 border-b border-ink-100/10 bg-cream-50 px-4 py-2.5">
-          <p className="truncate text-[12px] font-medium tracking-tight text-ink-700">{title}</p>
+          <p className="truncate text-[14px] font-medium tracking-tight text-ink-700">{title}</p>
           <div className="flex flex-none items-center gap-1">
             <button
               type="button"
               onClick={() => setFullscreen(true)}
-              className="grid h-7 w-7 place-items-center rounded-full text-ink-600 transition-colors hover:bg-ink-900 hover:text-cream-50"
+              className="grid h-11 w-11 place-items-center rounded-full text-ink-600 transition-colors hover:bg-ink-900 hover:text-cream-50"
               aria-label={t('common.openFullscreen')}
             >
               <Maximize2 className="h-3.5 w-3.5" />
@@ -59,7 +59,7 @@ export default function ArchiveReader({ embedUrl, detailUrl, title }: Props) {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="grid h-7 w-7 place-items-center rounded-full text-ink-600 transition-colors hover:bg-ink-900 hover:text-cream-50"
+              className="grid h-11 w-11 place-items-center rounded-full text-ink-600 transition-colors hover:bg-ink-900 hover:text-cream-50"
               aria-label={t('common.closeReader')}
             >
               <X className="h-3.5 w-3.5" />
@@ -83,7 +83,7 @@ export default function ArchiveReader({ embedUrl, detailUrl, title }: Props) {
                 href={detailUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded-full bg-cream-50/90 px-3 py-1.5 text-[11px] font-medium tracking-tight text-ink-900 backdrop-blur-md transition-colors hover:bg-cream-50"
+                className="inline-flex items-center gap-1 rounded-full bg-cream-50/90 px-3 py-1.5 text-[14px] font-medium tracking-tight text-ink-900 backdrop-blur-md transition-colors hover:bg-cream-50"
               >
                 {t('magazines.archivePage')}
                 <ExternalLink className="h-3 w-3" />

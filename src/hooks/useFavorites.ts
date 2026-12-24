@@ -1,23 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { RecipeSource, RecipeSummary } from '../types/recipe';
+import type { RecipeSummary } from '../types/recipe';
 
 const KEY = 'savora:favorites:v2'; // v2 -- ids are strings now
 
-type StoredFavorite = {
-  id: string;
-  source: RecipeSource;
-  title: string;
-  image: string;
-  readyInMinutes?: number;
-  servings?: number;
-  category?: string;
-  area?: string;
-};
+/** What a card needs, so saved recipes show without loading the catalogue. */
+type StoredFavorite = RecipeSummary;
 
 function read(): StoredFavorite[] {
   try {
-    const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as StoredFavorite[]) : [];
+    const list: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+    return Array.isArray(list) ? (list as StoredFavorite[]).filter((r) => r && typeof r.id === 'string' && typeof r.title === 'string') : [];
   } catch {
     return [];
   }
@@ -26,6 +18,11 @@ function read(): StoredFavorite[] {
 function write(items: StoredFavorite[]) {
   localStorage.setItem(KEY, JSON.stringify(items));
   window.dispatchEvent(new CustomEvent('savora:favorites-changed'));
+}
+
+/** Drops the recipe text: only the card is stored. */
+function pick({ id, source, title, titleAr, image, readyInMinutes, servings, category, categoryAr, area, areaAr, nutrition, hasVideo, href }: RecipeSummary): StoredFavorite {
+  return { id, source, title, titleAr, image, readyInMinutes, servings, category, categoryAr, area, areaAr, nutrition, hasVideo, href };
 }
 
 export function useFavorites() {
@@ -51,19 +48,7 @@ export function useFavorites() {
     const exists = current.some((r) => r.id === recipe.id);
     const next = exists
       ? current.filter((r) => r.id !== recipe.id)
-      : [
-          {
-            id: recipe.id,
-            source: recipe.source,
-            title: recipe.title,
-            image: recipe.image,
-            readyInMinutes: recipe.readyInMinutes,
-            servings: recipe.servings,
-            category: recipe.category,
-            area: recipe.area,
-          },
-          ...current,
-        ];
+      : [pick(recipe), ...current];
     write(next);
   }, []);
 

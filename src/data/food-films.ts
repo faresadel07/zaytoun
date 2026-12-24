@@ -74,8 +74,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Modena, Italy',
     blurb:
       "The Modenese three-star chef who turned a humble Italian trattoria into Osteria Francescana, voted the world's best restaurant. A meditation on how grief, music, and tortellini can become one art form.",
-    titleAr: 'Massimo Bottura',
-    blurbAr: 'Modenese three-star chef who turned humble Italian trattoria into Osteria Francescana, voted world\'s best restaurant. meditation on how grief, music, و tortellini can become one art form.',
+    titleAr: 'ماسيمو بوتورا',
+    blurbAr: 'الشيف ابن مودينا الحائز على ثلاث نجوم ميشلان، الذي حوّل مطعماً إيطالياً متواضعاً إلى «أوستيريا فرانشيسكانا» المصنّف أفضل مطعم في العالم. تأمل في كيف يصير الحزن والموسيقى والتورتيليني فناً واحداً.',
     videoId: '1pY6IvkQm2Q',
     featured: true,
   },
@@ -89,8 +89,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Copenhagen, Denmark',
     blurb:
       "A tour of René Redzepi's Noma in Copenhagen, voted World's Best Restaurant five times. The kitchen that rewrote the rules of Scandinavian fine dining and birthed the modern foraging movement.",
-    titleAr: 'Inside Noma, World\'s Best Restaurant',
-    blurbAr: 'tour of René Redzepi\'s Noma in Copenhagen, voted World\'s Best Restaurant five times. kitchen that rewrote rules of Scandinavian fine dining و birthed modern foraging movement.',
+    titleAr: 'داخل نوما، أفضل مطعم في العالم',
+    blurbAr: 'جولة في مطعم نوما لرينيه ريدزيبي في كوبنهاغن، المصنّف أفضل مطعم في العالم خمس مرات. المطبخ الذي أعاد كتابة قواعد المطاعم الإسكندنافية الراقية وأطلق حركة جمع النباتات البرية الحديثة.',
     videoId: 'HGKzwgoyVp0',
   },
   {
@@ -103,8 +103,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'San Francisco, USA',
     blurb:
       "The first female chef in the United States to earn three Michelin stars. A short documentary on the philosophy behind Atelier Crenn and the personal story that shaped it.",
-    titleAr: 'Dominique Crenn, Rebel Chef',
-    blurbAr: 'first female chef in United States to earn three Michelin stars. short documentary on philosophy behind Atelier Crenn و personal story that shaped it.',
+    titleAr: 'دومينيك كرين، الشيف المتمردة',
+    blurbAr: 'أول امرأة في الولايات المتحدة تنال ثلاث نجوم ميشلان. فيلم وثائقي قصير عن الفلسفة وراء مطعم «أتولييه كرين» والقصة الشخصية التي صاغتها.',
     videoId: 'cLshKazkzMs',
   },
   {
@@ -117,8 +117,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'London, UK',
     blurb:
       "The Indian chef who built a London restaurant powered entirely by an all-female kitchen of home cooks. A profile on the philosophy, the food, and why grandmothers cook differently.",
-    titleAr: 'Asma Khan و Darjeeling Express',
-    blurbAr: 'Indian chef who built London restaurant powered entirely by all-female kitchen of home cooks. profile on philosophy, food, و why grandmothers اطبخ differently.',
+    titleAr: 'أسماء خان ومطعم دارجيلنغ إكسبريس',
+    blurbAr: 'الطاهية الهندية التي أسست في لندن مطعماً يقوم بالكامل على طاقم نسائي من ربات البيوت الماهرات. لقاء عن الفلسفة والطعام، ولماذا تطبخ الجدات بطريقة مختلفة.',
     videoId: 'Cki3E_0TRdY',
   },
   {
@@ -132,8 +132,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Worldwide',
     blurb:
       "Samin Nosrat travels to Italy, Japan, Mexico, and California to teach the four elements that make every dish work. Based on her landmark cookbook, this is the most influential food show of the past decade.",
-    titleAr: 'ملح Fat Acid سخن: Trailer',
-    blurbAr: 'Samin Nosrat travels to Italy, Japan, Mexico, و California to teach four elements that make every dish work. Based on her landmark cookbook, this is most influential food show of past decade.',
+    titleAr: 'ملح ودهن وحمض وحرارة: الإعلان الترويجي',
+    blurbAr: 'تسافر سامين نصرت إلى إيطاليا واليابان والمكسيك وكاليفورنيا لتعلّم العناصر الأربعة التي تُنجح كل طبق. البرنامج مبني على كتابها الشهير، وهو أكثر برامج الطعام تأثيراً في العقد الأخير.',
     videoId: '2oKbs4jAf7M',
   },
   {
@@ -146,8 +146,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Tokyo, Japan',
     blurb:
       "A short introduction to the legendary Sukiyabashi Jiro and the 85-year-old man behind it. The full documentary is on Netflix; this is the trailer for the film that changed how the world looks at one chef in one tiny basement restaurant.",
-    titleAr: 'Jiro Dreams of Sushi',
-    blurbAr: 'short introduction to legendary Sukiyabashi Jiro و 85-year-old man behind it. full documentary is on Netflix; this is trailer لمدة film that changed how world looks at one chef in one tiny basement restaurant.',
+    titleAr: 'جيرو يحلم بالسوشي',
+    blurbAr: 'تعريف قصير بمطعم سوكياباشي جيرو الأسطوري وبالرجل البالغ 85 عاماً الذي يقف خلفه. الفيلم الوثائقي كاملاً على نتفليكس، وهذا إعلان الفيلم الذي غيّر نظرة العالم إلى شيف في مطعم صغير تحت الأرض.',
     videoId: '8R02NE050Jk',
   },
   {
@@ -160,8 +160,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Austin, Texas',
     blurb:
       "The YouTube chef takes Architectural Digest through the minimalist kitchen he built from the ground up. A look at how a serious home cook designs their workspace.",
-    titleAr: 'Inside Joshua Weissman\'s Minimalist Home',
-    blurbAr: 'YouTube chef takes Architectural Digest through minimalist kitchen he built from مطحون up. look at how serious home اطبخ designs their workspace.',
+    titleAr: 'داخل بيت جوشوا وايسمان البسيط',
+    blurbAr: 'طاهي يوتيوب يأخذ مجلة أركيتكتشرال دايجست في جولة داخل المطبخ البسيط الذي بناه من الصفر. نظرة على كيف يصمم طاهٍ منزلي جادّ مكان عمله.',
     videoId: 'VylU-ueLA_g',
   },
   {
@@ -174,8 +174,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Brooklyn, USA',
     blurb:
       "Andrew Rea (Babish) tours his Brooklyn home and studio: the kitchen that produces the internet's favorite recreations of fictional foods from movies and TV.",
-    titleAr: 'Inside Binging مع Babish\'s Brooklyn Studio',
-    blurbAr: 'Andrew Rea (Babish) tours his Brooklyn home و studio: kitchen that produces internet\'s favorite recreations of fictional foods from movies و TV.',
+    titleAr: 'داخل استوديو «بينجينغ وذ بابيش» في بروكلين',
+    blurbAr: 'أندرو ريا (بابيش) يعرض بيته واستوديوه في بروكلين: المطبخ الذي يُخرج أشهر محاكاة على الإنترنت لأطعمة خيالية من الأفلام والمسلسلات.',
     videoId: 'ua0-5FZ2Eww',
   },
 
@@ -191,8 +191,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Beirut, Lebanon',
     blurb:
       "A full Parts Unknown episode. Bourdain returns to Beirut, the city he first fell for in 2006, eating kibbeh and lamb, hearing the impossible questions every visitor leaves with. S05 E08.",
-    titleAr: 'Anthony Bourdain in Beirut',
-    blurbAr: 'full Parts Unknown episode. Bourdain returns to Beirut, city he first fell لمدة in 2006, eating kibbeh و لحم خروف, hearing impossible questions every visitor leaves مع. S05 E08.',
+    titleAr: 'أنتوني بوردين في بيروت',
+    blurbAr: 'حلقة كاملة من برنامج «بارتس أنّون». يعود بوردين إلى بيروت، المدينة التي أحبها أول مرة عام 2006، فيأكل الكبة ولحم الخروف، ويسمع الأسئلة المستحيلة التي يغادر بها كل زائر. الموسم الخامس، الحلقة الثامنة.',
     videoId: '1LptZ9E4ZG4',
     featured: true,
   },
@@ -207,8 +207,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Jerusalem',
     blurb:
       "A full-length episode of Parts Unknown. Bourdain eats his way through Jerusalem and the West Bank, asking impossible questions through plates of hummus, lamb, and bread.",
-    titleAr: 'Anthony Bourdain in Jerusalem',
-    blurbAr: 'full-length episode of Parts Unknown. Bourdain eats his way through Jerusalem و West Bank, asking impossible questions through plates of hummus, لحم خروف, و خبز.',
+    titleAr: 'أنتوني بوردين في القدس',
+    blurbAr: 'حلقة كاملة من برنامج «بارتس أنّون». يجول بوردين في القدس والضفة الغربية متذوقاً طعامها، ويطرح أسئلة مستحيلة على موائد الحمّص ولحم الخروف والخبز.',
     videoId: '95pFZJRmLjw',
   },
   {
@@ -222,8 +222,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Tokyo, Japan',
     blurb:
       "Bourdain's love letter to Tokyo: sushi, ramen, neon, and the kind of devotion to a single craft that the city specializes in. A full Parts Unknown episode.",
-    titleAr: 'Anthony Bourdain in Tokyo',
-    blurbAr: 'Bourdain\'s love letter to Tokyo: sushi, ramen, neon, و kind of devotion to single craft that city specializes in. full Parts Unknown episode.',
+    titleAr: 'أنتوني بوردين في طوكيو',
+    blurbAr: 'رسالة حب من بوردين إلى طوكيو: السوشي والرامن وأضواء النيون، وذلك الإخلاص للحرفة الواحدة الذي تتميز به المدينة. حلقة كاملة من برنامج «بارتس أنّون».',
     videoId: 'py6ZQ5RczdQ',
   },
   {
@@ -237,8 +237,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Sacred Valley, Peru',
     blurb:
       "A full episode of Uncharted. Ramsay travels the Peruvian Andes to learn Andean cooking from Virgilio Martínez of Central, the world's number-one restaurant. National Geographic's official upload.",
-    titleAr: 'Peru\'s Sacred Valley مع Gordon Ramsay',
-    blurbAr: 'full episode of Uncharted. Ramsay travels Peruvian Andes to learn Andean cooking from Virgilio Martínez of Central, world\'s number-one restaurant. National Geographic\'s official upload.',
+    titleAr: 'الوادي المقدس في بيرو مع غوردون رامزي',
+    blurbAr: 'حلقة كاملة من برنامج «أنتشارتد». يجوب رامزي جبال الأنديز في بيرو ليتعلم طبخها من فيرجيليو مارتينيز صاحب مطعم «سنترال» المصنّف الأول عالمياً. النسخة الرسمية من ناشيونال جيوغرافيك.',
     videoId: '4fVjsSiAYZ8',
   },
   {
@@ -252,8 +252,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Oaxaca, Mexico',
     blurb:
       "A full episode in the home of mole, mezcal, and chapulines. Ramsay sources ingredients from Zapotec markets and cooks against a local chef. National Geographic upload.",
-    titleAr: 'Holy Mexico: Oaxaca مع Gordon Ramsay',
-    blurbAr: 'full episode in home of mole, mezcal, و chapulines. Ramsay sources ingredients from Zapotec markets و cooks against local chef. National Geographic upload.',
+    titleAr: 'المكسيك المدهشة: أواكساكا مع غوردون رامزي',
+    blurbAr: 'حلقة كاملة في موطن صلصة المولي والجراد المقلي. يجمع رامزي مكوناته من أسواق الزابوتيك ويطبخ في منافسة طاهٍ محلي. من نشر ناشيونال جيوغرافيك.',
     videoId: 'up8BUFWtRhM',
   },
   {
@@ -266,8 +266,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Asia',
     blurb:
       "The trailer for Netflix's series on the families who feed cities from carts and stalls. Each episode is a portrait of one vendor in one city: their hands, their pots, their inherited recipes.",
-    titleAr: 'Street Food: Asia',
-    blurbAr: 'trailer لمدة Netflix\'s series on families who feed cities from carts و stalls. Each episode is portrait of one vendor in one city: their hands, their pots, their inherited recipes.',
+    titleAr: 'طعام الشارع: آسيا',
+    blurbAr: 'الإعلان الترويجي لمسلسل نتفليكس عن العائلات التي تُطعم المدن من العربات والأكشاك. كل حلقة صورة لبائع واحد في مدينة واحدة: يديه وقدوره ووصفاته الموروثة.',
     videoId: 'eI_LjETc_Ak',
   },
   {
@@ -280,8 +280,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Cairo, Egypt',
     blurb:
       "Mark Wiens spends a full day eating his way through Cairo: koshari, mahshi, foul, kofta, sugar cane juice, and ten kinds of bread. A cinematic introduction to Egyptian street food.",
-    titleAr: 'Ultimate Egyptian Street Food Tour',
-    blurbAr: 'Mark Wiens spends full يوم eating his way through Cairo: koshari, mahshi, foul, kofta, سكر cane juice, و ten kinds of خبز. cinematic introduction to Egyptian street food.',
+    titleAr: 'الجولة الكبرى في طعام الشارع المصري',
+    blurbAr: 'يقضي مارك وينز يوماً كاملاً متذوقاً طعام القاهرة: الكشري والمحشي والفول والكفتة وعصير القصب وعشرة أنواع من الخبز. مدخل سينمائي إلى طعام الشارع المصري.',
     videoId: 'pIwCc7RuaQU',
   },
   {
@@ -294,8 +294,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Bangkok, Thailand',
     blurb:
       "The 70-year-old grandmother who earned a Michelin star cooking in welder's goggles over a charcoal wok. Mark Wiens watches her work the line and tastes the famous crab omelet.",
-    titleAr: 'Jay Fai: Michelin Crab Omelet in Bangkok',
-    blurbAr: '70-year-old grandmother who earned Michelin star cooking in welder\'s goggles over charcoal wok. Mark Wiens watches her work line و tastes famous crab omelet.',
+    titleAr: 'جاي فاي: عجّة السلطعون الحائزة على نجمة ميشلان في بانكوك',
+    blurbAr: 'الجدة البالغة 70 عاماً التي نالت نجمة ميشلان وهي تطبخ بنظارات اللحّامين فوق مقلاة ووك على الفحم. يراقب مارك وينز عملها ويتذوق عجّة السلطعون الشهيرة.',
     videoId: 'vv8LUSqT3JQ',
   },
 
@@ -311,8 +311,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Medieval Europe',
     blurb:
       "Max Miller cooks a real medieval breakfast from period sources and explains how the meal disappeared for centuries before coming back. History as kitchen science.",
-    titleAr: 'Breakfast in Middle Ages',
-    blurbAr: 'Max Miller cooks real medieval breakfast from period sources و explains how meal disappeared لمدة centuries before coming back. History as kitchen science.',
+    titleAr: 'الفطور في العصور الوسطى',
+    blurbAr: 'يطبخ ماكس ميلر فطوراً حقيقياً من العصور الوسطى اعتماداً على مصادر تلك الحقبة، ويشرح كيف اختفت هذه الوجبة قروناً ثم عادت. التاريخ علماً في المطبخ.',
     videoId: 'R4F7OuFsaMY',
     featured: true,
   },
@@ -327,8 +327,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Medieval Europe',
     blurb:
       "The dense, sticky, spice-bomb cake that fed crusaders and kings. Max recreates a 14th-century recipe and walks through the slow trade route that brought ginger from China to a London kitchen.",
-    titleAr: 'Medieval Gingerbread',
-    blurbAr: 'dense, sticky, spice-bomb cake that fed crusaders و kings. Max recreates 14th-century recipe و walks through slow trade route that brought زنجبيل from China to London kitchen.',
+    titleAr: 'خبز الزنجبيل في العصور الوسطى',
+    blurbAr: 'الكعكة الكثيفة اللزجة المليئة بالبهارات التي أطعمت الصليبيين والملوك. يعيد ماكس صنع وصفة من القرن 14، ويتتبع طريق التجارة البطيء الذي حمل الزنجبيل من الصين إلى مطبخ في لندن.',
     videoId: 'ZyvcYJYebTQ',
   },
   {
@@ -342,24 +342,9 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Medieval Europe',
     blurb:
       "What you would actually eat and drink if you walked into a tavern in 1380. From the bread on the table to the ale in the cup, with a recipe cooked from the originals.",
-    titleAr: 'Eating in Medieval Tavern',
-    blurbAr: 'What you would actually eat و drink if you walked into tavern in 1380. From خبز on table to ale in كوب, مع recipe cooked from originals.',
+    titleAr: 'الأكل في حانة من العصور الوسطى',
+    blurbAr: 'ماذا كنت ستأكل وتشرب فعلاً لو دخلت حانة عام 1380. من الخبز على المائدة إلى ما في الكأس، مع وصفة مطبوخة من الأصول.',
     videoId: 'jq-D_73TfLI',
-  },
-  {
-    id: 'roman-centurion',
-    title: 'Feeding a Roman Centurion',
-    series: 'Tasting History',
-    channel: 'Tasting History with Max Miller',
-    year: 2021,
-    runtime: '15 min',
-    category: 'history',
-    region: 'Ancient Rome',
-    blurb:
-      "Pork and puls, the porridge that powered the Roman army for centuries. Max cooks a real Roman recipe and explains how a single grain ration built an empire.",
-    titleAr: 'Feeding Roman Centurion',
-    blurbAr: 'Pork و puls, porridge that powered Roman army لمدة centuries. Max cooks real Roman recipe و explains how single grain ration built empire.',
-    videoId: '1fDKx1CgcXs',
   },
   {
     id: 'augustus-cheese',
@@ -372,8 +357,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Ancient Rome',
     blurb:
       "A handmade Roman cheese recipe served to Caesar Augustus himself. The earliest documented cheesemaking, recreated step by step.",
-    titleAr: 'جبنة لمدة Emperor Augustus',
-    blurbAr: 'handmade Roman جبنة recipe served to Caesar Augustus himself. earliest documented cheesemaking, recreated step by step.',
+    titleAr: 'جبن للإمبراطور أغسطس',
+    blurbAr: 'وصفة جبن رومانية مصنوعة باليد قُدّمت للقيصر أغسطس نفسه. أقدم طريقة موثقة لصنع الجبن، يُعاد تنفيذها خطوة بخطوة.',
     videoId: 'U9134Rs_0co',
   },
   {
@@ -386,8 +371,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Colonial America',
     blurb:
       "The Townsend family cooks an authentic colonial American beef stew over a real wood fire in period clothing. The series that pioneered historical cooking on YouTube.",
-    titleAr: '18th Century لحم بقر Stew',
-    blurbAr: 'Townsend family cooks authentic colonial American لحم بقر stew over real wood fire in period clothing. series that pioneered historical cooking on YouTube.',
+    titleAr: 'يخنة لحم البقر من القرن 18',
+    blurbAr: 'تطبخ عائلة تاونسند يخنة لحم بقر أمريكية أصيلة من الحقبة الاستعمارية على نار حطب حقيقية وبملابس تلك الحقبة. السلسلة التي كانت رائدة الطبخ التاريخي على يوتيوب.',
     videoId: 'CK9Tcnb8JYA',
   },
   {
@@ -400,8 +385,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Colonial America',
     blurb:
       "A complete colonial-era bread recipe baked in a brick oven heated with hardwood. Practical history for anyone curious about pre-industrial baking.",
-    titleAr: 'How to اخبز خبز at Home (18th c.)',
-    blurbAr: 'complete colonial-era خبز recipe baked in brick oven heated مع hardwood. Practical history لمدة anyone curious حوالي pre-industrial baking.',
+    titleAr: 'كيف تخبز الخبز في البيت (القرن 18)',
+    blurbAr: 'وصفة خبز كاملة من الحقبة الاستعمارية تُخبز في فرن طوب محمّى بالحطب الصلب. تاريخ عملي لكل من يهمه الخبز قبل عصر الصناعة.',
     videoId: 'Rbk7ypiwNwc',
   },
 
@@ -416,8 +401,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Italy',
     blurb:
       "Filmed from the chef's point of view as he cooks one of Rome's classic pastas. Kenji explains every move: why he renders guanciale slowly, why the pasta water matters, why the cheese goes in last.",
-    titleAr: 'Food Lab Basics: Bucatini Amatriciana (POV)',
-    blurbAr: 'Filmed from chef\'s point of view as he cooks one of Rome\'s classic pastas. Kenji explains every move: why he renders guanciale slowly, why باستا ماء matters, why جبنة goes in last.',
+    titleAr: 'أساسيات «فود لاب»: بوكاتيني أماتريتشانا (من منظور الطاهي)',
+    blurbAr: 'صُوّر من منظور الشيف وهو يطبخ أحد أنواع المعكرونة الكلاسيكية في روما. يشرح كينجي كل خطوة: لماذا يذيب دهن اللحم المقدد ببطء، ولماذا يهم ماء المعكرونة، ولماذا يُضاف الجبن أخيراً.',
     videoId: '0SxlESaak_Q',
     featured: true,
   },
@@ -431,8 +416,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'France',
     blurb:
       "The world's hardest two-minute dish, broken down move by move. Kenji on heat control, butter, the wrist flick, and the texture difference between a French and American omelet.",
-    titleAr: 'Food Lab Basics: French Omelet (POV)',
-    blurbAr: 'world\'s hardest two-دقيقة dish, broken down move by move. Kenji on سخن control, زبدة, wrist flick, و texture difference between French و American omelet.',
+    titleAr: 'أساسيات «فود لاب»: العجّة الفرنسية (من منظور الطاهي)',
+    blurbAr: 'أصعب طبق في العالم يُحضّر في دقيقتين، مشروحاً حركة بحركة. يتحدث كينجي عن التحكم بالنار، والزبدة، ونقرة المعصم، وفرق القوام بين العجّة الفرنسية والأمريكية.',
     videoId: '0eUedeTH_aI',
   },
   {
@@ -446,8 +431,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Worldwide',
     blurb:
       "America's Test Kitchen explains the most important reaction in cooking. Why food browns, what it tastes like, and how to get the most out of it every time you turn on a pan.",
-    titleAr: 'Searing مع Authority: Maillard Reaction',
-    blurbAr: 'America\'s Test Kitchen explains most important reaction in cooking. Why food browns, what it tastes like, و how to get most out of it every time you turn on pan.',
+    titleAr: 'تحمير بثقة: تفاعل ميلارد',
+    blurbAr: 'تشرح «أمريكاز تيست كيتشن» أهم تفاعل في الطبخ: لماذا يتحمّر الطعام، وكيف يصير طعمه، وكيف تستفيد منه إلى أقصى حد كلما أشعلت تحت المقلاة.',
     videoId: 'hv06fg5oElI',
   },
   {
@@ -460,8 +445,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Worldwide',
     blurb:
       "The food scientist explains what he actually does at home, not what makes a tidy demo: dry brine, lower heat, fat rotation, and why resting is sometimes overrated.",
-    titleAr: 'How Adam Really Cooks Steak',
-    blurbAr: 'food scientist explains what he actually does at home, not what makes tidy demo: dry brine, lower سخن, fat rotation, و why resting is sometimes overrated.',
+    titleAr: 'كيف يطبخ آدم الستيك فعلاً',
+    blurbAr: 'عالم الأغذية يشرح ما يفعله حقاً في بيته، لا ما يبدو مرتباً في العرض: التمليح الجاف، ونار أخف، وتقليب القطعة على دهنها، ولماذا يُبالغ أحياناً في أهمية إراحة اللحم.',
     videoId: 'Wy6kZm-lC4g',
   },
   {
@@ -474,8 +459,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'USA',
     blurb:
       "A food-history-meets-food-science investigation: why supermarket sandwich bread feels nothing like the bread Europe has eaten for two thousand years, and what that means for taste, nutrition, and the body.",
-    titleAr: 'Why Modern Sandwich خبز Is Different',
-    blurbAr: 'food-history-meets-food-science investigation: why supermarket sandwich خبز feels nothing like خبز Europe has eaten لمدة two thousand years, و what that means لمدة تذوّق, nutrition, و body.',
+    titleAr: 'لماذا يختلف خبز التوست الحديث',
+    blurbAr: 'تحقيق يجمع تاريخ الطعام وعلمه: لماذا لا يشبه خبز التوست في المتاجر الخبز الذي أكلته أوروبا منذ ألفي عام، وما أثر ذلك على الطعم والتغذية والجسم.',
     videoId: 'i3sP2jwG9jc',
   },
 
@@ -490,8 +475,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Arabian Peninsula',
     blurb:
       "UNESCO's own film on the Intangible Cultural Heritage of Arabic coffee. From the green bean to the dallah pot to the protocol of who is served first, all in five minutes.",
-    titleAr: 'Arabic Coffee: Symbol of Generosity',
-    blurbAr: 'UNESCO\'s own film on Intangible Cultural Heritage of Arabic coffee. From خضار ورقية فاصوليا to dallah pot to protocol of who is served first, all in five دقيقة.',
+    titleAr: 'القهوة العربية: رمز الكرم',
+    blurbAr: 'فيلم من إنتاج اليونسكو نفسها عن القهوة العربية بوصفها تراثاً ثقافياً غير مادي. من الحبة الخضراء إلى الدلة إلى أصول تقديمها ومن يُبدأ به، كل ذلك في خمس دقائق.',
     videoId: 'cf4u5UavkKQ',
     featured: true,
   },
@@ -506,8 +491,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Jordan and Palestine',
     blurb:
       "PBS examines Mansaf as a Jordanian and Palestinian heritage dish: the jameed, the lamb, the shrak bread, and what eating from a single communal platter has meant for centuries.",
-    titleAr: 'Mansaf: Jordanian و Palestinian Dish',
-    blurbAr: 'PBS examines Mansaf as Jordanian و Palestinian heritage dish: جميد, لحم خروف, shrak خبز, و what eating from single communal platter has meant لمدة centuries.',
+    titleAr: 'المنسف: طبق أردني وفلسطيني',
+    blurbAr: 'تتناول شبكة بي بي إس المنسف بوصفه طبقاً تراثياً أردنياً وفلسطينياً: الجميد، ولحم الخروف، وخبز الشراك، وما عناه الأكل من سدر واحد مشترك على مدى قرون.',
     videoId: 'TveRFxYLA5Q',
   },
   {
@@ -520,23 +505,9 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Mediterranean',
     blurb:
       "A long-form DW Documentary on the global olive oil crisis: drought, fraud, theft, and what it means when bottles of Italian extra virgin start being locked behind security tags in supermarkets.",
-    titleAr: 'Why زيت زيتون Is Being Security Tagged',
-    blurbAr: 'long-form DW Documentary on global زيت زيتون crisis: drought, fraud, theft, و what it means when bottles of Italian extra virgin start being locked behind security tags in supermarkets.',
+    titleAr: 'لماذا توضع أجهزة الحماية من السرقة على زيت الزيتون',
+    blurbAr: 'فيلم وثائقي مطوّل من دويتشه فيله عن أزمة زيت الزيتون العالمية: الجفاف والغش والسرقة، وما معنى أن تُقفل عبوات الزيت الإيطالي البكر الممتاز بأجهزة الحماية في المتاجر.',
     videoId: 'ziKDHQxAiLg',
-  },
-  {
-    id: 'somm-doc',
-    title: 'SOMM: The Master Sommelier Exam',
-    channel: 'Rotten Tomatoes Indie',
-    year: 2013,
-    runtime: '2 min',
-    category: 'culture',
-    region: 'Worldwide',
-    blurb:
-      "Trailer for the documentary about the brutal Master Sommelier exam, where candidates must blind-taste, identify, and describe wines from anywhere in the world. The film that turned wine into a thriller.",
-    titleAr: 'SOMM: Master Sommelier Exam',
-    blurbAr: 'Trailer لمدة documentary حوالي brutal Master Sommelier exam, where candidates must blind-تذوّق, identify, و describe wines from anywhere in world. film that turned خل into thriller.',
-    videoId: 'cw0PR3zm4z8',
   },
   {
     id: 'pasta-grannies',
@@ -548,8 +519,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Emilia-Romagna, Italy',
     blurb:
       "Vicki Bennison's series visits Italian grandmothers and films them making pasta exactly as their mothers and grandmothers did. This episode: a 104-year-old nonna rolling tagliatelle by hand.",
-    titleAr: '104-Year-Old Nonna Makes Tagliatelle',
-    blurbAr: 'Vicki Bennison\'s series visits Italian grandmothers و films them making باستا exactly as their mothers و grandmothers did. This episode: 104-year-old nonna rolling tagliatelle by hand.',
+    titleAr: 'جدة عمرها 104 أعوام تصنع التالياتيلي',
+    blurbAr: 'تزور سلسلة فيكي بينيسون الجدات الإيطاليات وتصورهن وهن يصنعن المعكرونة كما صنعتها أمهاتهن وجداتهن تماماً. في هذه الحلقة: جدة عمرها 104 أعوام تفرد التالياتيلي بيدها.',
     videoId: 'L1KSSc5IU84',
   },
   {
@@ -563,8 +534,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'France',
     blurb:
       "DW Food unpacks the daily ritual of the French baguette: the 1993 bread decree, the artisan boulangers, the four ingredients, and the protected method that defines a real baguette de tradition.",
-    titleAr: 'Why French Eat 30 Million Baguettes يوم',
-    blurbAr: 'DW Food unpacks daily ritual of French baguette: 1993 خبز decree, artisan boulangers, four ingredients, و protected method that defines real baguette de tradition.',
+    titleAr: 'لماذا يأكل الفرنسيون 30 مليون خبزة باغيت يومياً',
+    blurbAr: 'تكشف دي دبليو فود أسرار الطقس اليومي للباغيت الفرنسي: مرسوم الخبز لعام 1993، والخبازون الحرفيون، والمكونات الأربعة، والطريقة المحمية التي تحدد الباغيت التقليدي الحقيقي.',
     videoId: 'KURH-UeAN8A',
   },
   {
@@ -578,24 +549,9 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Paris, France',
     blurb:
       "Insider Food spends a night with a Paris boulanger, from the 3 a.m. mix through the proof, the slash, and the bake. The shape, the crackle, and the inside-the-loaf airy lattice explained.",
-    titleAr: 'How French Baguettes Are Made in Paris',
-    blurbAr: 'Insider Food spends night مع Paris boulanger, from 3 .m. اخلط through proof, slash, و اخبز. shape, crackle, و inside--loaf airy lattice explained.',
+    titleAr: 'كيف يُصنع الباغيت الفرنسي في باريس',
+    blurbAr: 'يقضي برنامج إنسايدر فود ليلة مع خباز باريسي، من العجن في الساعة 3 فجراً إلى التخمير والتشطيب والخبز. مع شرح الشكل والقرمشة والفراغات الهشة داخل الرغيف.',
     videoId: 'ffgZP-ZKKtI',
-  },
-  {
-    id: 'insider-jamon',
-    title: 'Why Spanish Iberian Ham Is the World\'s Most Expensive Cured Meat',
-    series: 'Regional Eats',
-    channel: 'Insider Food',
-    year: 2021,
-    runtime: '12 min',
-    category: 'culture',
-    region: 'Extremadura, Spain',
-    blurb:
-      "From the acorn-fed black-hoof pigs of the Spanish dehesa to the four-year curing rooms of Jabugo. Every step that turns a leg of pork into the most prized cured meat on earth.",
-    titleAr: 'Why Spanish Iberian Ham Is World\'s Most Expensive Cured Meat',
-    blurbAr: 'From acorn-fed black-hoof pigs of Spanish dehesa to four-year curing rooms of Jabugo. Every step that turns فخذة of pork into most prized cured meat on earth.',
-    videoId: '1xcqXBGv5DM',
   },
   {
     id: 'pbs-franklin-brisket',
@@ -608,37 +564,9 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Austin, Texas',
     blurb:
       "A full PBS episode with the most respected pitmaster in America. Aaron Franklin trims, seasons, smokes, and rests a brisket exactly the way his Austin barbecue joint serves four-hour-line customers.",
-    titleAr: 'Making Perfect Brisket مع Aaron Franklin',
-    blurbAr: 'full PBS episode مع most respected pitmaster in America. Aaron Franklin trims, seasons, smokes, و rests brisket exactly way his Austin barbecue joint serves four-ساعة-line customers.',
+    titleAr: 'صنع البريسكت المثالي مع آرون فرانكلين',
+    blurbAr: 'حلقة كاملة من بي بي إس مع أكثر أساتذة الشواء احتراماً في أمريكا. يشذّب آرون فرانكلين البريسكت ويتبّله ويدخّنه ويريحه تماماً كما يقدمه مطعمه في أوستن لزبائن يصطفون أربع ساعات.',
     videoId: 'nu4p3l6LuyI',
-  },
-  {
-    id: 'kimchi-traditional',
-    title: 'How Traditional Kimchi Is Made',
-    channel: 'Silent Roots',
-    year: 2022,
-    runtime: '10 min',
-    category: 'culture',
-    region: 'Korea',
-    blurb:
-      "A quiet, near-wordless film of a Korean family making kimchi for winter the traditional way: napa cabbages, salt, gochugaru, the communal preparation called kimjang.",
-    titleAr: 'How Traditional Kimchi Is Made',
-    blurbAr: 'quiet, near-wordless film of Korean family making kimchi لمدة winter traditional way: napa cabbages, ملح, gochugaru, communal preparation called kimjang.',
-    videoId: 'KMyOd0qLzzM',
-  },
-  {
-    id: 'sushi-training',
-    title: 'Becoming a Sushi Chef in Japan',
-    channel: 'Nippon Nibbles',
-    year: 2023,
-    runtime: '12 min',
-    category: 'culture',
-    region: 'Japan',
-    blurb:
-      "The unforgiving training of a Japanese sushi apprentice: years of just polishing rice, then years of just slicing fish. What it takes to one day stand behind a Tokyo counter.",
-    titleAr: 'Becoming Sushi Chef in Japan',
-    blurbAr: 'unforgiving training of Japanese sushi apprentice: years of just polishing أرز, then years of just slicing سمك. What it takes to one يوم stand behind Tokyo counter.',
-    videoId: 'BFNnfUyclNU',
   },
   {
     id: 'metate-mole',
@@ -651,8 +579,8 @@ export const FOOD_FILMS: FoodFilm[] = [
     region: 'Oaxaca, Mexico',
     blurb:
       "A Zapotec chef in Oaxaca is fighting to keep the metate alive, the volcanic stone grinder used to make mole. Business Insider profiles the man and the tool that has not changed in 8,000 years.",
-    titleAr: 'Preserving Cooking Tool Older Than Civilization',
-    blurbAr: 'Zapotec chef in Oaxaca is fighting to keep metate alive, volcanic stone grinder used to make mole. Business Insider profiles man و tool that has not changed in 8,000 years.',
+    titleAr: 'حفظ أداة طبخ أقدم من الحضارة',
+    blurbAr: 'طاهٍ من الزابوتيك في أواكساكا يناضل لإبقاء «الميتاتي» حياً، وهو حجر الرحى البركاني المستخدم في صنع المولي. يقدّم موقع بزنس إنسايدر الرجل وأداته التي لم تتغير منذ 8000 عام.',
     videoId: 'ajwxJrhBzx8',
   },
 ];

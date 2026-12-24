@@ -45,6 +45,58 @@ html[lang='ar'] li, html[lang='ar'] ul, html[lang='ar'] ol, html[lang='ar'] labe
   font-family: var(--font-arabic) !important;
 }
 
+/* Arabic letters join, so negative tracking and tight lines damage them. */
+html[lang='ar'] * {
+  letter-spacing: 0 !important;
+}
+html[lang='ar'] :is(h1, h2, h3, h4) {
+  line-height: 1.4 !important;
+}
+html[lang='ar'] :is(h1, h2, h3, h4) * {
+  line-height: inherit !important;
+}
+
+/* The plan has its own bottom bar; everywhere else leaves room for the site's. */
+.in-plan .site-tabs {
+  display: none;
+}
+@media (max-width: 1023px) {
+  body:not(.in-plan) footer {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Plan page */
+.coach-sheet[open] {
+  animation: fadeUp 0.25s ease-out;
+}
+.coach-frame {
+  animation: coachFrame 2.4s steps(1) infinite;
+}
+@keyframes coachFrame {
+  0%, 49% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media print {
+  header, footer, .site-tabs, .coach-screen, .no-print { display: none !important; }
+  .coach-print { display: block !important; color: #000; font-size: 10.5pt; }
+  body:has(> .dish-print) #root { display: none !important; }
+  .coach-print h1 { font-size: 18pt; margin-bottom: 10pt; }
+  .coach-print h2 { font-size: 12pt; margin: 10pt 0 4pt; }
+  .coach-print small { font-weight: 400; }
+  .coach-print section { break-inside: avoid; }
+  .coach-print table { width: 100%; border-collapse: collapse; }
+  .coach-print :is(td, th) { border: 0.5pt solid #999; padding: 4pt 6pt; text-align: start; vertical-align: top; }
+  .coach-print th { width: 90pt; font-weight: 400; }
+}
+
 /* In RTL mode, flip directional icons so arrows point the right way. */
 html[dir='rtl'] .rtl-flip {
   transform: scaleX(-1);
@@ -117,11 +169,28 @@ html[dir='rtl'] .rtl-flip {
   html.dark .bg-cream-300 { background-color: theme('colors.ink.600'); }
 
   html.dark .text-ink-900 { color: theme('colors.cream.50'); }
+  html.dark .text-ink-800,
+  html.dark .text-ink-700 { color: theme('colors.cream.100'); }
   html.dark .text-ink-600 { color: theme('colors.cream.100'); }
   html.dark .text-ink-500 { color: theme('colors.ink.200'); }
   html.dark .text-ink-400 { color: theme('colors.ink.300'); }
 
   html.dark .border-ink-100 { border-color: theme('colors.ink.700'); }
+  html.dark .divide-ink-100 > * { border-color: theme('colors.ink.700'); }
+  html.dark .bg-ink-100 { background-color: theme('colors.ink.700'); }
+  html.dark .hover\:bg-ink-50:hover,
+  html.dark .hover\:bg-ink-100:hover,
+  html.dark .hover\:bg-cream-100:hover { background-color: theme('colors.ink.700'); }
+  html.dark .hover\:text-ink-900:hover,
+  html.dark .group:hover .group-hover\:text-ink-900 { color: theme('colors.cream.50'); }
+  html.dark .border-ink-900,
+  html.dark .hover\:border-ink-900:hover,
+  html.dark .hover\:border-ink-500:hover,
+  html.dark .focus\:border-ink-900:focus,
+  html.dark .focus-within\:border-ink-900:focus-within { border-color: theme('colors.cream.100'); }
+  html.dark .border-ink-300 { border-color: theme('colors.ink.500'); }
+  html.dark .group:hover .group-hover\:text-sage-600,
+  html.dark .hover\:text-sage-600:hover { color: theme('colors.sage.400'); }
   html.dark .border-ink-200 { border-color: theme('colors.ink.700'); }
 
   html.dark .bg-terracotta-50 { background-color: rgba(184, 61, 46, 0.15); }
@@ -161,18 +230,14 @@ html[dir='rtl'] .rtl-flip {
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3
-           bg-ink-900 text-cream-50 font-medium text-[13px] tracking-tight
-           rounded-full transition-all duration-300
-           hover:bg-terracotta-500 active:scale-[0.98]
+    @apply inline-flex min-h-12 items-center justify-center gap-2 bg-sage-600 px-6 text-[15px] font-semibold text-white
+           transition-colors hover:bg-sage-700
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50;
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3
-           border border-ink-900 text-ink-900 font-medium text-[13px] tracking-tight
-           rounded-full transition-all duration-300
-           hover:bg-ink-900 hover:text-cream-50 active:scale-[0.98];
+    @apply inline-flex min-h-12 items-center justify-center gap-2 border border-ink-300 px-6 text-[15px] font-semibold text-ink-900
+           transition-colors hover:border-ink-900;
   }
 
   .link-underline {
@@ -207,7 +272,6 @@ html[dir='rtl'] .rtl-flip {
 }
 ::-webkit-scrollbar-thumb {
   background: theme('colors.ink.100');
-  border-radius: 5px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: theme('colors.ink.400');

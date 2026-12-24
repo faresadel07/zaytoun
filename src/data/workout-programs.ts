@@ -123,7 +123,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         name: 'Day B',
         nameAr: 'اليوم الثاني',
         exercises: [
-          ex('Conventional_Deadlift', 'Deadlift', 'ديدلفت', 3, '5', '7-8', '3-4 min', '3-4 دقائق'),
+          ex('Barbell_Deadlift', 'Deadlift', 'ديدلفت', 3, '5', '7-8', '3-4 min', '3-4 دقائق'),
           ex('Incline_Dumbbell_Press', 'Incline Dumbbell Press', 'بنش مائل دامبل', 3, '8-10', '7-8', '2-3 min', '2-3 دقائق'),
           ex('Pullups', 'Pull Up or Lat Pulldown', 'عقلة أو لات بولداون', 3, '8-12', '8', '2 min', '2 دقائق'),
           ex('Leg_Press', 'Leg Press', 'ليج برس', 3, '10-12', '8', '2 min', '2 دقائق'),
@@ -135,10 +135,10 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         name: 'Day C',
         nameAr: 'اليوم الثالث',
         exercises: [
-          ex('Barbell_Front_Squat', 'Front Squat', 'سكوات أمامي', 3, '6-8', '7-8', '3 min', '3 دقائق'),
-          ex('Close-Grip_Bench_Press', 'Close Grip Bench', 'بنش قبضة ضيقة', 3, '8-10', '7-8', '2-3 min', '2-3 دقائق'),
+          ex('Front_Barbell_Squat', 'Front Squat', 'سكوات أمامي', 3, '6-8', '7-8', '3 min', '3 دقائق'),
+          ex('Close-Grip_Barbell_Bench_Press', 'Close Grip Bench', 'بنش قبضة ضيقة', 3, '8-10', '7-8', '2-3 min', '2-3 دقائق'),
           ex('Seated_Cable_Rows', 'Cable Row', 'كابل رو جالس', 3, '10-12', '8', '2 min', '2 دقائق'),
-          ex('Walking_Lunge', 'Walking Lunge', 'لانج مشي', 3, '10 per leg', '8', '2 min', '2 دقائق'),
+          ex('Bodyweight_Walking_Lunge', 'Walking Lunge', 'لانج مشي', 3, '10 per leg', '8', '2 min', '2 دقائق'),
           ex('Face_Pull', 'Face Pull', 'فيس بول', 3, '15-20', '8-9', '60 sec', '60 ثانية'),
           ex('Triceps_Pushdown', 'Triceps Pushdown', 'تراي بشدان', 3, '12-15', '8-9', '60 sec', '60 ثانية'),
         ],
@@ -159,7 +159,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
     daysPerWeek: 4,
     weeks: 12,
     blurb: 'The best all rounder for intermediate lifters. Two upper body and two lower body sessions per week, 10 to 16 sets per muscle.',
-    blurbAr: 'أحسن خيار للممارسين المتوسطين. علوي يومين وسفلي يومين بالأسبوع، 10 إلى 16 مجموعة لكل عضلة.',
+    blurbAr: 'أفضل خيار للممارسين المتوسطين. علوي يومين وسفلي يومين في الأسبوع، 10 إلى 16 مجموعة لكل عضلة.',
     videoId: '928aRhhPP8I',
     progression: 'Linear: add weight every week. When you stall on a lift, drop 10 percent and rebuild.',
     progressionAr: 'تقدم خطي: أضف وزناً كل أسبوع. عند التوقف على تمرين، انزل 10 بالمئة وأعد البناء.',
@@ -173,7 +173,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
           ex('Standing_Military_Press', 'Overhead Press', 'بريس فوق الرأس', 3, '8-10', '7-8', '2-3 min', '2-3 دقائق'),
           ex('Pullups', 'Pull Ups', 'عقلة', 3, 'AMRAP', '8-9', '2 min', '2 دقائق'),
           ex('Dumbbell_Bicep_Curl', 'Incline Dumbbell Curl', 'بايسبس مائل دامبل', 3, '10-12', '8-9', '90 sec', '90 ثانية'),
-          ex('Skullcrushers', 'Skullcrushers', 'سكول كرشر', 3, '10-12', '8-9', '90 sec', '90 ثانية'),
+          ex('EZ-Bar_Skullcrusher', 'Skullcrushers', 'سكول كرشر', 3, '10-12', '8-9', '90 sec', '90 ثانية'),
         ],
       },
       {
@@ -183,7 +183,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
           ex('Barbell_Squat', 'Back Squat', 'سكوات خلفي', 4, '6-8', '7-8', '3 min', '3 دقائق'),
           ex('Romanian_Deadlift', 'Romanian Deadlift', 'ديدلفت روماني', 3, '8-10', '7-8', '2-3 min', '2-3 دقائق'),
           ex('Leg_Press', 'Leg Press', 'ليج برس', 3, '10-12', '8', '2 min', '2 دقائق'),
-          ex('Leg_Curl', 'Lying Leg Curl', 'ليج كيرل', 3, '10-12', '8-9', '90 sec', '90 ثانية'),
+          ex('Lying_Leg_Curls', 'Lying Leg Curl', 'ليج كيرل', 3, '10-12', '8-9', '90 sec', '90 ثانية'),
           ex('Standing_Calf_Raises', 'Calf Raise', 'سمانة', 4, '10-15', '8-9', '60 sec', '60 ثانية'),
           ex('Hanging_Leg_Raise', 'Hanging Leg Raise', 'رفع الرجلين معلقاً', 3, '10-15', '8-9', '60 sec', '60 ثانية'),
         ],
@@ -195,7 +195,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
           ex('Incline_Dumbbell_Press', 'Incline Dumbbell Press', 'بنش مائل دامبل', 4, '8-10', '7-9', '2-3 min', '2-3 دقائق'),
           ex('Seated_Cable_Rows', 'Cable Row', 'كابل رو جالس', 4, '8-10', '7-9', '2-3 min', '2-3 دقائق'),
           ex('Side_Lateral_Raise', 'Lateral Raise', 'رفرفة جانبية', 4, '12-15', '8-9', '60 sec', '60 ثانية'),
-          ex('Wide_Grip_Lat_Pulldown', 'Lat Pulldown', 'لات بولداون', 3, '10-12', '8', '90 sec', '90 ثانية'),
+          ex('Wide-Grip_Lat_Pulldown', 'Lat Pulldown', 'لات بولداون', 3, '10-12', '8', '90 sec', '90 ثانية'),
           ex('Hammer_Curls', 'Hammer Curl', 'بايسبس هامر', 3, '10-12', '8-9', '90 sec', '90 ثانية'),
           ex('Triceps_Pushdown', 'Triceps Pushdown', 'تراي بشدان', 3, '12-15', '8-9', '60 sec', '60 ثانية'),
         ],
@@ -204,9 +204,9 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         name: 'Lower B',
         nameAr: 'سفلي ب',
         exercises: [
-          ex('Conventional_Deadlift', 'Deadlift', 'ديدلفت', 4, '5', '8', '3-4 min', '3-4 دقائق'),
-          ex('Barbell_Front_Squat', 'Front Squat', 'سكوات أمامي', 3, '8-10', '7-8', '2-3 min', '2-3 دقائق'),
-          ex('Walking_Lunge', 'Walking Lunge', 'لانج مشي', 3, '12 per leg', '8', '90 sec', '90 ثانية'),
+          ex('Barbell_Deadlift', 'Deadlift', 'ديدلفت', 4, '5', '8', '3-4 min', '3-4 دقائق'),
+          ex('Front_Barbell_Squat', 'Front Squat', 'سكوات أمامي', 3, '8-10', '7-8', '2-3 min', '2-3 دقائق'),
+          ex('Bodyweight_Walking_Lunge', 'Walking Lunge', 'لانج مشي', 3, '12 per leg', '8', '90 sec', '90 ثانية'),
           ex('Glute_Ham_Raise', 'Glute Ham Raise', 'غلوت هام رايز', 3, '8-10', '8-9', '90 sec', '90 ثانية'),
           ex('Seated_Calf_Raise', 'Seated Calf Raise', 'سمانة جالس', 4, '15-20', '8-9', '60 sec', '60 ثانية'),
           ex('Cable_Crunch', 'Cable Crunch', 'كرنش كابل', 3, '12-15', '8-9', '60 sec', '60 ثانية'),
@@ -219,7 +219,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
   {
     id: 'ppl-6day-metallicadpa',
     name: 'PPL 6-Day (Metallicadpa)',
-    nameAr: 'بوش بل ليجز 6 أيام',
+    nameAr: 'دفع وسحب وأرجل 6 أيام',
     author: 'Metallicadpa (r/Fitness)',
     authorUrl: 'https://thefitness.wiki/routines/r-ppl/',
     level: 'advanced',
@@ -228,27 +228,27 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
     daysPerWeek: 6,
     weeks: 12,
     blurb: 'The internet legend. Six day hybrid hypertrophy strength, two times per muscle group per week. The 250,000 upvote routine from r/Fitness.',
-    blurbAr: 'الأسطورة. ستة أيام، هايبرتروفي وقوة، عضلتين بالأسبوع. روتين r/Fitness الذي حصل على 250 ألف صوت إيجابي.',
+    blurbAr: 'ستة أيام، تضخيم وقوة، كل عضلة مرتين في الأسبوع. روتين r/Fitness الذي حصل على 250 ألف صوت إيجابي.',
     videoId: 'qVek72z3F1U',
     progression: 'Compounds: 5 rep PRs every cycle. Accessories: when you hit the top of the rep range for all sets, add 2.5 kg next session.',
     progressionAr: 'مركبة: أرقام قياسية بـ 5 تكرارات كل دورة. مساعدة: عند الوصول لأعلى نطاق التكرار، أضف 2.5 كغ الجلسة القادمة.',
     days: [
       {
         name: 'Push A (Heavy)',
-        nameAr: 'بوش أ (ثقيل)',
+        nameAr: 'دفع أ (ثقيل)',
         exercises: [
           ex('Barbell_Bench_Press_-_Medium_Grip', 'Bench Press', 'بنش برس', 1, '5-8', '8', '3-4 min', '3-4 دقائق', 'Top set then back off', 'مجموعة أعلى ثم تقليل'),
           ex('Barbell_Bench_Press_-_Medium_Grip', 'Bench Press back off', 'بنش برس تقليل', 3, '8-12', '7-8', '2 min', '2 دقائق'),
           ex('Standing_Military_Press', 'Overhead Press', 'بريس فوق الرأس', 4, '5-8', '7-8', '3 min', '3 دقائق'),
           ex('Incline_Dumbbell_Press', 'Incline Dumbbell Press', 'بنش مائل دامبل', 3, '10-12', '8-9', '2 min', '2 دقائق'),
           ex('Triceps_Pushdown', 'Triceps Pushdown', 'تراي بشدان', 3, '12-15', '8-9', '90 sec', '90 ثانية'),
-          ex('Skullcrushers', 'Overhead Triceps Extension', 'تراي فوق الرأس', 3, '10-12', '8-9', '90 sec', '90 ثانية'),
+          ex('EZ-Bar_Skullcrusher', 'Overhead Triceps Extension', 'تراي فوق الرأس', 3, '10-12', '8-9', '90 sec', '90 ثانية'),
           ex('Side_Lateral_Raise', 'Lateral Raise', 'رفرفة جانبية', 4, '12-20', '9', '60 sec', '60 ثانية'),
         ],
       },
       {
         name: 'Pull A (Heavy)',
-        nameAr: 'بل أ (ثقيل)',
+        nameAr: 'سحب أ (ثقيل)',
         exercises: [
           ex('Bent_Over_Barbell_Row', 'Barbell Row', 'سحب بالبار', 4, '5-8', '7-8', '3 min', '3 دقائق'),
           ex('Pullups', 'Pull Ups (weighted if possible)', 'عقلة (بوزن لو ممكن)', 4, '6-10', '8', '3 min', '3 دقائق'),
@@ -260,19 +260,19 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
       },
       {
         name: 'Legs A (Heavy)',
-        nameAr: 'ليجز أ (ثقيل)',
+        nameAr: 'أرجل أ (ثقيل)',
         exercises: [
           ex('Barbell_Squat', 'Back Squat', 'سكوات خلفي', 1, '5-8', '8', '4 min', '4 دقائق', 'Top set, full depth', 'مجموعة أعلى، عمق كامل'),
           ex('Barbell_Squat', 'Squat back off', 'سكوات تقليل', 3, '8-12', '7-8', '3 min', '3 دقائق'),
           ex('Romanian_Deadlift', 'Romanian Deadlift', 'ديدلفت روماني', 3, '8-10', '7-8', '2-3 min', '2-3 دقائق'),
           ex('Leg_Press', 'Leg Press', 'ليج برس', 3, '12-15', '8-9', '2 min', '2 دقائق'),
-          ex('Leg_Curl', 'Leg Curl', 'ليج كيرل', 4, '10-15', '8-9', '90 sec', '90 ثانية'),
+          ex('Lying_Leg_Curls', 'Leg Curl', 'ليج كيرل', 4, '10-15', '8-9', '90 sec', '90 ثانية'),
           ex('Standing_Calf_Raises', 'Calf Raise', 'سمانة', 5, '10-20', '8-9', '60 sec', '60 ثانية'),
         ],
       },
       {
         name: 'Push B (Volume)',
-        nameAr: 'بوش ب (حجم)',
+        nameAr: 'دفع ب (حجم)',
         exercises: [
           ex('Standing_Military_Press', 'Overhead Press top set', 'بريس فوق الرأس مجموعة أعلى', 1, '5-8', '8', '3 min', '3 دقائق'),
           ex('Incline_Dumbbell_Press', 'Incline DB Bench', 'بنش مائل دامبل', 4, '8-12', '7-9', '2-3 min', '2-3 دقائق'),
@@ -284,23 +284,23 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
       },
       {
         name: 'Pull B (Volume)',
-        nameAr: 'بل ب (حجم)',
+        nameAr: 'سحب ب (حجم)',
         exercises: [
-          ex('Conventional_Deadlift', 'Deadlift', 'ديدلفت', 1, '5', '8-9', '4 min', '4 دقائق', 'Top set only', 'مجموعة أعلى فقط'),
+          ex('Barbell_Deadlift', 'Deadlift', 'ديدلفت', 1, '5', '8-9', '4 min', '4 دقائق', 'Top set only', 'مجموعة أعلى فقط'),
           ex('Pullups', 'Pull Ups', 'عقلة', 4, '8-12', '8', '3 min', '3 دقائق'),
           ex('Seated_Cable_Rows', 'Cable Row', 'كابل رو', 4, '10-12', '8-9', '2 min', '2 دقائق'),
-          ex('Wide_Grip_Lat_Pulldown', 'Lat Pulldown', 'لات بولداون', 3, '12-15', '8-9', '90 sec', '90 ثانية'),
+          ex('Wide-Grip_Lat_Pulldown', 'Lat Pulldown', 'لات بولداون', 3, '12-15', '8-9', '90 sec', '90 ثانية'),
           ex('Face_Pull', 'Face Pull', 'فيس بول', 4, '15-20', '8-9', '60 sec', '60 ثانية'),
           ex('Dumbbell_Bicep_Curl', 'EZ Bar Curl', 'بايسبس EZ', 4, '10-15', '8-9', '90 sec', '90 ثانية'),
         ],
       },
       {
         name: 'Legs B (Volume)',
-        nameAr: 'ليجز ب (حجم)',
+        nameAr: 'أرجل ب (حجم)',
         exercises: [
-          ex('Barbell_Front_Squat', 'Front Squat', 'سكوات أمامي', 4, '8-10', '8', '3 min', '3 دقائق'),
+          ex('Front_Barbell_Squat', 'Front Squat', 'سكوات أمامي', 4, '8-10', '8', '3 min', '3 دقائق'),
           ex('Romanian_Deadlift', 'Romanian Deadlift', 'ديدلفت روماني', 3, '10-12', '8', '2 min', '2 دقائق'),
-          ex('Walking_Lunge', 'Walking Lunge', 'لانج مشي', 3, '12 per leg', '8-9', '2 min', '2 دقائق'),
+          ex('Bodyweight_Walking_Lunge', 'Walking Lunge', 'لانج مشي', 3, '12 per leg', '8-9', '2 min', '2 دقائق'),
           ex('Leg_Extensions', 'Leg Extension', 'ليج إكستنشن', 4, '12-15', '8-9', '90 sec', '90 ثانية'),
           ex('Glute_Ham_Raise', 'Glute Ham Raise', 'غلوت هام رايز', 3, '8-12', '8-9', '90 sec', '90 ثانية'),
           ex('Seated_Calf_Raise', 'Seated Calf Raise', 'سمانة جالس', 5, '15-20', '8-9', '60 sec', '60 ثانية'),
@@ -313,7 +313,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
   {
     id: 'ppl-3day',
     name: 'PPL 3-Day',
-    nameAr: 'بوش بل ليجز 3 أيام',
+    nameAr: 'دفع وسحب وأرجل 3 أيام',
     author: 'r/Fitness wiki',
     authorUrl: 'https://thefitness.wiki/routines/r-ppl/',
     level: 'beginner',
@@ -322,13 +322,13 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
     daysPerWeek: 3,
     weeks: 12,
     blurb: 'A scaled down Push Pull Legs for limited time. Three days a week, one session per muscle. Easy to recover from.',
-    blurbAr: 'نسخة مختصرة من بوش بل ليجز للوقت المحدود. ثلاث جلسات بالأسبوع، عضلة واحدة بكل جلسة. سهل التعافي.',
+    blurbAr: 'نسخة مختصرة من دفع وسحب وأرجل للوقت المحدود. ثلاث جلسات في الأسبوع، عضلة واحدة بكل جلسة. سهل التعافي.',
     progression: 'Add 2.5 kg on compounds when you complete all reps. Accessories: add a rep until you reach the top of the range, then add weight.',
     progressionAr: 'أضف 2.5 كغ على المركبة عند إنهاء كل التكرارات. المساعدة: زد تكرار حتى أعلى النطاق ثم أضف وزناً.',
     days: [
       {
         name: 'Push',
-        nameAr: 'بوش',
+        nameAr: 'دفع',
         exercises: [
           ex('Barbell_Bench_Press_-_Medium_Grip', 'Bench Press', 'بنش برس', 4, '6-8', '7-8', '3 min', '3 دقائق'),
           ex('Standing_Military_Press', 'Overhead Press', 'بريس فوق الرأس', 3, '8-10', '7-8', '2-3 min', '2-3 دقائق'),
@@ -339,7 +339,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
       },
       {
         name: 'Pull',
-        nameAr: 'بل',
+        nameAr: 'سحب',
         exercises: [
           ex('Bent_Over_Barbell_Row', 'Barbell Row', 'سحب بالبار', 4, '6-8', '7-8', '3 min', '3 دقائق'),
           ex('Pullups', 'Pull Up or Lat Pulldown', 'عقلة أو لات بولداون', 4, '8-12', '8', '2-3 min', '2-3 دقائق'),
@@ -350,12 +350,12 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
       },
       {
         name: 'Legs',
-        nameAr: 'ليجز',
+        nameAr: 'أرجل',
         exercises: [
           ex('Barbell_Squat', 'Squat', 'سكوات', 4, '6-8', '7-8', '3 min', '3 دقائق'),
           ex('Romanian_Deadlift', 'Romanian Deadlift', 'ديدلفت روماني', 3, '8-10', '7-8', '2-3 min', '2-3 دقائق'),
           ex('Leg_Press', 'Leg Press', 'ليج برس', 3, '10-12', '8', '2 min', '2 دقائق'),
-          ex('Leg_Curl', 'Leg Curl', 'ليج كيرل', 3, '10-12', '8-9', '90 sec', '90 ثانية'),
+          ex('Lying_Leg_Curls', 'Leg Curl', 'ليج كيرل', 3, '10-12', '8-9', '90 sec', '90 ثانية'),
           ex('Standing_Calf_Raises', 'Calf Raise', 'سمانة', 4, '10-15', '8-9', '60 sec', '60 ثانية'),
         ],
       },
@@ -375,7 +375,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
     daysPerWeek: 3,
     weeks: 12,
     blurb: 'Wendler\'s classic linear strength program. Three sessions a week, big lifts at percentage of your one rep max, progressed monthly.',
-    blurbAr: 'برنامج وندلر الكلاسيكي للقوة الخطي. ثلاث جلسات بالأسبوع، تمارين كبيرة بنسبة من أقصى رفعة، تقدم شهري.',
+    blurbAr: 'برنامج وندلر الكلاسيكي للقوة الخطي. ثلاث جلسات في الأسبوع، تمارين كبيرة بنسبة من أقصى رفعة، تقدم شهري.',
     progression: 'Each 4 week cycle: Week 1 65/75/85, Week 2 70/80/90, Week 3 75/85/95, Week 4 deload. Add 2.5 kg upper / 5 kg lower to training max next cycle.',
     progressionAr: 'كل دورة 4 أسابيع: أسبوع 1 (65/75/85%)، أسبوع 2 (70/80/90%)، أسبوع 3 (75/85/95%)، أسبوع 4 تخفيف. أضف 2.5 كغ علوي / 5 كغ سفلي للحد الأقصى للتدريب.',
     days: [
@@ -385,7 +385,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         exercises: [
           ex('Barbell_Squat', 'Squat (5/3/1 main)', 'سكوات (5/3/1)', 3, '5,3,1+', '8', '4 min', '4 دقائق', 'Last set is AMRAP', 'المجموعة الأخيرة أكثر تكرار ممكن'),
           ex('Barbell_Squat', 'Squat 5x5 at 65%', 'سكوات 5x5 على 65%', 5, '5', '7-8', '3 min', '3 دقائق'),
-          ex('Walking_Lunge', 'Walking Lunge', 'لانج مشي', 3, '10 per leg', '7-8', '2 min', '2 دقائق'),
+          ex('Bodyweight_Walking_Lunge', 'Walking Lunge', 'لانج مشي', 3, '10 per leg', '7-8', '2 min', '2 دقائق'),
           ex('Hanging_Leg_Raise', 'Hanging Leg Raise', 'رفع الرجلين معلقاً', 5, '10-15', '8-9', '90 sec', '90 ثانية'),
         ],
       },
@@ -403,8 +403,8 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         name: 'Deadlift Day',
         nameAr: 'يوم الديدلفت',
         exercises: [
-          ex('Conventional_Deadlift', 'Deadlift (5/3/1 main)', 'ديدلفت (5/3/1)', 3, '5,3,1+', '8', '4 min', '4 دقائق'),
-          ex('Conventional_Deadlift', 'Deadlift 5x5 at 65%', 'ديدلفت 5x5 على 65%', 5, '5', '7-8', '3 min', '3 دقائق'),
+          ex('Barbell_Deadlift', 'Deadlift (5/3/1 main)', 'ديدلفت (5/3/1)', 3, '5,3,1+', '8', '4 min', '4 دقائق'),
+          ex('Barbell_Deadlift', 'Deadlift 5x5 at 65%', 'ديدلفت 5x5 على 65%', 5, '5', '7-8', '3 min', '3 دقائق'),
           ex('Standing_Military_Press', 'Overhead Press', 'بريس فوق الرأس', 5, '8-10', '7-8', '2-3 min', '2-3 دقائق'),
           ex('Dumbbell_Bicep_Curl', 'Dumbbell Curl', 'بايسبس دامبل', 5, '10-15', '8-9', '90 sec', '90 ثانية'),
         ],
@@ -425,7 +425,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
     daysPerWeek: 4,
     weeks: 16,
     blurb: 'GZCL Linear Progression. Tier 1 heavy strength, Tier 2 hypertrophy, Tier 3 accessory volume. Four day cycle, all three tiers each week.',
-    blurbAr: 'تدرج خطي جي زي سي إل. الطبقة 1 قوة ثقيلة، الطبقة 2 هايبرتروفي، الطبقة 3 حجم مساعد. دورة 4 أيام، الطبقات الثلاث كل أسبوع.',
+    blurbAr: 'تدرج خطي جي زي سي إل. الطبقة 1 قوة ثقيلة، الطبقة 2 تضخيم، الطبقة 3 حجم مساعد. دورة 4 أيام، الطبقات الثلاث كل أسبوع.',
     progression: 'T1 5x3+: when you complete all sets, switch to 6x2 then 10x1, then test new 1RM. T2 3x10: add weight every session. T3 3x15+: AMRAP last set.',
     progressionAr: 'T1 5x3+: عند إنهاء كل المجموعات، انتقل لـ 6x2 ثم 10x1 ثم اختبر أقصى رفعة جديدة. T2 3x10: أضف وزناً كل جلسة. T3 3x15+: المجموعة الأخيرة أكثر تكرار ممكن.',
     days: [
@@ -435,7 +435,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         exercises: [
           ex('Barbell_Squat', 'T1 Squat', 'T1 سكوات', 5, '3+', '8', '3-4 min', '3-4 دقائق'),
           ex('Barbell_Bench_Press_-_Medium_Grip', 'T2 Bench', 'T2 بنش', 3, '10', '7-8', '2 min', '2 دقائق'),
-          ex('Wide_Grip_Lat_Pulldown', 'T3 Lat Pulldown', 'T3 لات بولداون', 3, '15+', '8-9', '90 sec', '90 ثانية'),
+          ex('Wide-Grip_Lat_Pulldown', 'T3 Lat Pulldown', 'T3 لات بولداون', 3, '15+', '8-9', '90 sec', '90 ثانية'),
         ],
       },
       {
@@ -443,7 +443,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         nameAr: 'اليوم ب1',
         exercises: [
           ex('Standing_Military_Press', 'T1 Overhead Press', 'T1 بريس فوق الرأس', 5, '3+', '8', '3-4 min', '3-4 دقائق'),
-          ex('Conventional_Deadlift', 'T2 Deadlift', 'T2 ديدلفت', 3, '10', '7-8', '2-3 min', '2-3 دقائق'),
+          ex('Barbell_Deadlift', 'T2 Deadlift', 'T2 ديدلفت', 3, '10', '7-8', '2-3 min', '2-3 دقائق'),
           ex('Bent_Over_Barbell_Row', 'T3 Row', 'T3 سحب', 3, '15+', '8-9', '90 sec', '90 ثانية'),
         ],
       },
@@ -460,7 +460,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         name: 'Day B2',
         nameAr: 'اليوم ب2',
         exercises: [
-          ex('Conventional_Deadlift', 'T1 Deadlift', 'T1 ديدلفت', 5, '3+', '8', '4 min', '4 دقائق'),
+          ex('Barbell_Deadlift', 'T1 Deadlift', 'T1 ديدلفت', 5, '3+', '8', '4 min', '4 دقائق'),
           ex('Standing_Military_Press', 'T2 Overhead Press', 'T2 بريس فوق الرأس', 3, '10', '7-8', '2 min', '2 دقائق'),
           ex('Bent_Over_Barbell_Row', 'T3 Row', 'T3 سحب', 3, '15+', '8-9', '90 sec', '90 ثانية'),
         ],
@@ -500,7 +500,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         exercises: [
           ex('Barbell_Squat', 'Squat', 'سكوات', 5, '5', '7-8', '3-5 min', '3-5 دقائق'),
           ex('Standing_Military_Press', 'Overhead Press', 'بريس فوق الرأس', 5, '5', '7-8', '3-5 min', '3-5 دقائق'),
-          ex('Conventional_Deadlift', 'Deadlift', 'ديدلفت', 1, '5', '8', '5 min', '5 دقائق', 'One working set only', 'مجموعة عمل واحدة فقط'),
+          ex('Barbell_Deadlift', 'Deadlift', 'ديدلفت', 1, '5', '8', '5 min', '5 دقائق', 'One working set only', 'مجموعة عمل واحدة فقط'),
         ],
       },
     ],
@@ -518,7 +518,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
     daysPerWeek: 6,
     weeks: 12,
     blurb: 'Chest with Back, Shoulders with Arms, Legs alone. The antagonist pairing classic that built generations of bodybuilders.',
-    blurbAr: 'صدر مع ظهر، أكتاف مع أيدين، أرجل لحالها. كلاسيكي تقابل العضلات الذي بنى أجيالاً من لاعبي كمال الأجسام.',
+    blurbAr: 'صدر مع ظهر، أكتاف مع ذراعين، أرجل وحدها. كلاسيكي تقابل العضلات الذي بنى أجيالاً من لاعبي كمال الأجسام.',
     progression: 'Volume focus: aim for double progression. Hit the top of the rep range for all sets, then add 2.5 kg next session.',
     progressionAr: 'التركيز على الحجم: تقدم مزدوج. اضرب أعلى نطاق التكرار لكل المجموعات ثم أضف 2.5 كغ الجلسة القادمة.',
     days: [
@@ -536,14 +536,14 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
       },
       {
         name: 'Day 2: Shoulders + Arms',
-        nameAr: 'اليوم 2: أكتاف + أيدين',
+        nameAr: 'اليوم 2: أكتاف + ذراعين',
         exercises: [
           ex('Standing_Military_Press', 'Overhead Press', 'بريس فوق الرأس', 4, '8-10', '8', '2-3 min', '2-3 دقائق'),
           ex('Side_Lateral_Raise', 'Lateral Raise', 'رفرفة جانبية', 4, '12-15', '8-9', '60 sec', '60 ثانية'),
           ex('Face_Pull', 'Face Pull', 'فيس بول', 4, '15-20', '8-9', '60 sec', '60 ثانية'),
           ex('Dumbbell_Bicep_Curl', 'Dumbbell Curl', 'بايسبس دامبل', 4, '10-12', '8-9', '90 sec', '90 ثانية'),
           ex('Hammer_Curls', 'Hammer Curl', 'بايسبس هامر', 3, '10-12', '8-9', '90 sec', '90 ثانية'),
-          ex('Skullcrushers', 'Skullcrushers', 'سكول كرشر', 4, '10-12', '8-9', '90 sec', '90 ثانية'),
+          ex('EZ-Bar_Skullcrusher', 'Skullcrushers', 'سكول كرشر', 4, '10-12', '8-9', '90 sec', '90 ثانية'),
           ex('Triceps_Pushdown', 'Triceps Pushdown', 'تراي بشدان', 3, '12-15', '8-9', '60 sec', '60 ثانية'),
         ],
       },
@@ -555,7 +555,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
           ex('Leg_Press', 'Leg Press', 'ليج برس', 4, '10-12', '8-9', '2-3 min', '2-3 دقائق'),
           ex('Romanian_Deadlift', 'Romanian Deadlift', 'ديدلفت روماني', 4, '8-10', '8', '2-3 min', '2-3 دقائق'),
           ex('Leg_Extensions', 'Leg Extension', 'ليج إكستنشن', 4, '12-15', '8-9', '90 sec', '90 ثانية'),
-          ex('Leg_Curl', 'Leg Curl', 'ليج كيرل', 4, '12-15', '8-9', '90 sec', '90 ثانية'),
+          ex('Lying_Leg_Curls', 'Leg Curl', 'ليج كيرل', 4, '12-15', '8-9', '90 sec', '90 ثانية'),
           ex('Standing_Calf_Raises', 'Standing Calf Raise', 'سمانة وقوف', 5, '10-15', '8-9', '60 sec', '60 ثانية'),
           ex('Seated_Calf_Raise', 'Seated Calf Raise', 'سمانة جالس', 4, '15-20', '8-9', '60 sec', '60 ثانية'),
         ],
@@ -567,13 +567,13 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
           ex('Incline_Dumbbell_Press', 'Incline DB Press', 'بنش مائل دامبل', 4, '8-10', '8', '2-3 min', '2-3 دقائق'),
           ex('Dumbbell_Bench_Press', 'Flat DB Press', 'بنش دامبل مسطح', 4, '10-12', '8-9', '2 min', '2 دقائق'),
           ex('Pullups', 'Pull Up', 'عقلة', 4, '8-12', '8-9', '2-3 min', '2-3 دقائق'),
-          ex('Wide_Grip_Lat_Pulldown', 'Lat Pulldown', 'لات بولداون', 4, '10-12', '8-9', '90 sec', '90 ثانية'),
+          ex('Wide-Grip_Lat_Pulldown', 'Lat Pulldown', 'لات بولداون', 4, '10-12', '8-9', '90 sec', '90 ثانية'),
           ex('Dumbbell_Flyes', 'Dumbbell Fly', 'دامبل فلاي', 3, '12-15', '8-9', '90 sec', '90 ثانية'),
         ],
       },
       {
         name: 'Day 5: Shoulders + Arms',
-        nameAr: 'اليوم 5: أكتاف + أيدين',
+        nameAr: 'اليوم 5: أكتاف + ذراعين',
         exercises: [
           ex('Standing_Military_Press', 'Seated DB Press', 'بريس دامبل جالس', 4, '8-10', '8', '2 min', '2 دقائق'),
           ex('Side_Lateral_Raise', 'Lateral Raise', 'رفرفة جانبية', 5, '12-15', '8-9', '60 sec', '60 ثانية'),
@@ -586,11 +586,11 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         name: 'Day 6: Legs',
         nameAr: 'اليوم 6: أرجل',
         exercises: [
-          ex('Barbell_Front_Squat', 'Front Squat', 'سكوات أمامي', 4, '8-10', '8', '3 min', '3 دقائق'),
-          ex('Walking_Lunge', 'Walking Lunge', 'لانج مشي', 3, '12 per leg', '8-9', '2 min', '2 دقائق'),
+          ex('Front_Barbell_Squat', 'Front Squat', 'سكوات أمامي', 4, '8-10', '8', '3 min', '3 دقائق'),
+          ex('Bodyweight_Walking_Lunge', 'Walking Lunge', 'لانج مشي', 3, '12 per leg', '8-9', '2 min', '2 دقائق'),
           ex('Romanian_Deadlift', 'Romanian Deadlift', 'ديدلفت روماني', 4, '10-12', '8', '2 min', '2 دقائق'),
           ex('Leg_Extensions', 'Leg Extension', 'ليج إكستنشن', 4, '12-15', '8-9', '90 sec', '90 ثانية'),
-          ex('Leg_Curl', 'Leg Curl', 'ليج كيرل', 4, '12-15', '8-9', '90 sec', '90 ثانية'),
+          ex('Lying_Leg_Curls', 'Leg Curl', 'ليج كيرل', 4, '12-15', '8-9', '90 sec', '90 ثانية'),
           ex('Standing_Calf_Raises', 'Calf Raise', 'سمانة', 5, '15-20', '8-9', '60 sec', '60 ثانية'),
         ],
       },
@@ -605,7 +605,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
   {
     id: 'arm-specialization',
     name: 'Arm Hypertrophy 6-Week',
-    nameAr: 'تخصص الأيدين 6 أسابيع',
+    nameAr: 'تخصص الذراعين 6 أسابيع',
     author: 'Jeff Nippard',
     authorUrl: 'https://www.youtube.com/@JeffNippard',
     level: 'intermediate',
@@ -614,47 +614,47 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
     daysPerWeek: 4,
     weeks: 6,
     blurb: 'Six week peak block for biceps and triceps. High frequency, varied stretch and contraction positions, 24 hard sets per arm per week.',
-    blurbAr: 'بلوك ذروة 6 أسابيع للبايسبس والتراي. تكرار عالي، أوضاع تمدد وانقباض متنوعة، 24 مجموعة جادة لكل ذراع بالأسبوع.',
+    blurbAr: 'بلوك ذروة 6 أسابيع للبايسبس والتراي. تكرار عالي، أوضاع تمدد وانقباض متنوعة، 24 مجموعة جادة لكل ذراع في الأسبوع.',
     videoId: 'qpRGnTTcLpo',
     progression: 'Add a rep each week until you reach the top of the range, then add 1 kg. Six weeks max, then return to full programming.',
     progressionAr: 'أضف تكراراً كل أسبوع حتى أعلى النطاق، ثم أضف 1 كغ. الحد الأقصى 6 أسابيع، ثم ارجع لبرنامج كامل.',
     days: [
       {
         name: 'Day 1: Arms Heavy',
-        nameAr: 'اليوم 1: أيدين ثقيل',
+        nameAr: 'اليوم 1: ذراعين ثقيل',
         exercises: [
           ex('Barbell_Curl', 'Barbell Curl', 'بايسبس بار', 4, '6-8', '8-9', '2 min', '2 دقائق'),
-          ex('Close-Grip_Bench_Press', 'Close Grip Bench', 'بنش قبضة ضيقة', 4, '6-8', '8-9', '2-3 min', '2-3 دقائق'),
+          ex('Close-Grip_Barbell_Bench_Press', 'Close Grip Bench', 'بنش قبضة ضيقة', 4, '6-8', '8-9', '2-3 min', '2-3 دقائق'),
           ex('Hammer_Curls', 'Hammer Curl', 'بايسبس هامر', 3, '10-12', '8-9', '90 sec', '90 ثانية'),
-          ex('Skullcrushers', 'Skullcrushers', 'سكول كرشر', 3, '10-12', '8-9', '90 sec', '90 ثانية'),
+          ex('EZ-Bar_Skullcrusher', 'Skullcrushers', 'سكول كرشر', 3, '10-12', '8-9', '90 sec', '90 ثانية'),
         ],
       },
       {
         name: 'Day 2: Arms Pump',
-        nameAr: 'اليوم 2: أيدين بمب',
+        nameAr: 'اليوم 2: ذراعين ضخ',
         exercises: [
           ex('Dumbbell_Bicep_Curl', 'Incline DB Curl', 'بايسبس مائل دامبل', 4, '10-12', '8-9', '90 sec', '90 ثانية'),
           ex('Triceps_Pushdown', 'Cable Pushdown', 'كابل بشدان', 4, '12-15', '8-9', '60 sec', '60 ثانية'),
           ex('Hammer_Curls', 'Cable Hammer Curl', 'بايسبس هامر كابل', 3, '12-15', '8-9', '60 sec', '60 ثانية'),
-          ex('Skullcrushers', 'Overhead Tricep Extension', 'تراي فوق الرأس', 3, '12-15', '8-9', '60 sec', '60 ثانية'),
+          ex('EZ-Bar_Skullcrusher', 'Overhead Tricep Extension', 'تراي فوق الرأس', 3, '12-15', '8-9', '60 sec', '60 ثانية'),
         ],
       },
       {
         name: 'Day 3: Arms Stretch',
-        nameAr: 'اليوم 3: أيدين تمدد',
+        nameAr: 'اليوم 3: ذراعين تمدد',
         exercises: [
           ex('Dumbbell_Bicep_Curl', 'Bayesian Curl', 'بايسبس بايزيان', 4, '8-10', '8-9', '90 sec', '90 ثانية', 'Cable from behind for stretch', 'كابل من خلف للتمدد'),
-          ex('Skullcrushers', 'Overhead Cable Triceps', 'تراي كابل فوق الرأس', 4, '10-12', '8-9', '90 sec', '90 ثانية'),
+          ex('EZ-Bar_Skullcrusher', 'Overhead Cable Triceps', 'تراي كابل فوق الرأس', 4, '10-12', '8-9', '90 sec', '90 ثانية'),
           ex('Dumbbell_Bicep_Curl', 'Spider Curl', 'بايسبس سبايدر', 3, '10-12', '8-9', '60 sec', '60 ثانية'),
           ex('Triceps_Pushdown', 'Rope Pushdown', 'بشدان حبل', 3, '12-15', '8-9', '60 sec', '60 ثانية'),
         ],
       },
       {
         name: 'Day 4: Arms Volume',
-        nameAr: 'اليوم 4: أيدين حجم',
+        nameAr: 'اليوم 4: ذراعين حجم',
         exercises: [
           ex('Barbell_Curl', 'EZ Bar Curl', 'بايسبس EZ', 4, '10-12', '8-9', '90 sec', '90 ثانية'),
-          ex('Close-Grip_Bench_Press', 'JM Press', 'JM بنش', 4, '10-12', '8-9', '90 sec', '90 ثانية'),
+          ex('Close-Grip_Barbell_Bench_Press', 'JM Press', 'JM بنش', 4, '10-12', '8-9', '90 sec', '90 ثانية'),
           ex('Hammer_Curls', 'Hammer Curl', 'بايسبس هامر', 3, '12-15', '8-9', '60 sec', '60 ثانية'),
           ex('Triceps_Pushdown', 'Reverse Grip Pushdown', 'بشدان قبضة عكسية', 3, '15-20', '8-9', '60 sec', '60 ثانية'),
         ],
@@ -685,7 +685,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         exercises: [
           ex('Barbell_Hip_Thrust', 'Barbell Hip Thrust', 'هيب ثرست بار', 4, '6-8', '8', '3 min', '3 دقائق'),
           ex('Barbell_Squat', 'Pause Squat', 'سكوات بوقفة', 4, '6-8', '8', '3 min', '3 دقائق'),
-          ex('Glute_Bridge', 'Single Leg Glute Bridge', 'غلوت بريدج رجل واحدة', 3, '10 per leg', '8-9', '90 sec', '90 ثانية'),
+          ex('Butt_Lift_Bridge', 'Single Leg Glute Bridge', 'غلوت بريدج رجل واحدة', 3, '10 per leg', '8-9', '90 sec', '90 ثانية'),
           ex('Cable_Hip_Adduction', 'Cable Kickback', 'كابل كيك باك', 3, '12-15', '8-9', '60 sec', '60 ثانية'),
         ],
       },
@@ -693,10 +693,10 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         name: 'Day 2: Glute Volume',
         nameAr: 'اليوم 2: حجم المؤخرة',
         exercises: [
-          ex('Glute_Bridge', 'Hip Thrust Volume', 'هيب ثرست حجم', 3, '12-15', '8-9', '2 min', '2 دقائق'),
+          ex('Butt_Lift_Bridge', 'Hip Thrust Volume', 'هيب ثرست حجم', 3, '12-15', '8-9', '2 min', '2 دقائق'),
           ex('Romanian_Deadlift', 'Romanian Deadlift', 'ديدلفت روماني', 4, '10-12', '8', '2-3 min', '2-3 دقائق'),
           ex('Cable_Hip_Adduction', 'Cable Hip Abduction', 'كابل تبعيد الورك', 4, '15-20', '8-9', '60 sec', '60 ثانية'),
-          ex('Walking_Lunge', 'Reverse Lunge', 'لانج عكسي', 3, '10 per leg', '8-9', '2 min', '2 دقائق'),
+          ex('Bodyweight_Walking_Lunge', 'Reverse Lunge', 'لانج عكسي', 3, '10 per leg', '8-9', '2 min', '2 دقائق'),
         ],
       },
       {
@@ -705,17 +705,17 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         exercises: [
           ex('Romanian_Deadlift', 'Deficit RDL', 'ديدلفت بعمق', 4, '8-10', '8', '2-3 min', '2-3 دقائق'),
           ex('Barbell_Squat', 'Bulgarian Split Squat', 'سبليت بلغاري', 4, '10 per leg', '8-9', '2 min', '2 دقائق'),
-          ex('Conventional_Deadlift', 'Sumo Deadlift', 'ديدلفت سومو', 3, '6-8', '8', '3 min', '3 دقائق'),
-          ex('Glute_Bridge', 'Frog Pump', 'فروغ بمب', 3, '20-30', '9', '60 sec', '60 ثانية'),
+          ex('Barbell_Deadlift', 'Sumo Deadlift', 'ديدلفت سومو', 3, '6-8', '8', '3 min', '3 دقائق'),
+          ex('Butt_Lift_Bridge', 'Frog Pump', 'فروغ ضخ', 3, '20-30', '9', '60 sec', '60 ثانية'),
         ],
       },
       {
         name: 'Day 4: Glute Pump',
-        nameAr: 'اليوم 4: بمب المؤخرة',
+        nameAr: 'اليوم 4: ضخ المؤخرة',
         exercises: [
           ex('Barbell_Hip_Thrust', 'Banded Hip Thrust', 'هيب ثرست بحزام', 4, '15-20', '8-9', '90 sec', '90 ثانية'),
           ex('Cable_Hip_Adduction', 'Cable Glute Kickback', 'كابل غلوت كيك باك', 4, '12-15', '8-9', '60 sec', '60 ثانية'),
-          ex('Glute_Bridge', 'Glute Bridge March', 'غلوت بريدج مارش', 3, '20', '8-9', '60 sec', '60 ثانية'),
+          ex('Butt_Lift_Bridge', 'Glute Bridge March', 'غلوت بريدج مارش', 3, '20', '8-9', '60 sec', '60 ثانية'),
           ex('Standing_Calf_Raises', 'Calf Raise', 'سمانة', 4, '15-20', '8-9', '60 sec', '60 ثانية'),
         ],
       },
@@ -735,7 +735,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
     daysPerWeek: 4,
     weeks: 8,
     blurb: 'Eight week peak for bench press. Three bench sessions per week (heavy, technique, volume) with full body support work.',
-    blurbAr: 'ذروة 8 أسابيع للبنش برس. ثلاث جلسات بنش بالأسبوع (ثقيل، تقني، حجم) مع تمارين دعم للجسم الكامل.',
+    blurbAr: 'ذروة 8 أسابيع للبنش برس. ثلاث جلسات بنش في الأسبوع (ثقيل، تقني، حجم) مع تمارين دعم للجسم الكامل.',
     progression: 'Weekly intensity progression: Week 1 70%, Week 2 75%, Week 3 80%, Week 4 deload, Weeks 5-8 add 5 percent each week.',
     progressionAr: 'تقدم شدة أسبوعي: أسبوع 1 70%، أسبوع 2 75%، أسبوع 3 80%، أسبوع 4 تخفيف، أسابيع 5-8 أضف 5% كل أسبوع.',
     days: [
@@ -744,7 +744,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         nameAr: 'اليوم 1: بنش ثقيل',
         exercises: [
           ex('Barbell_Bench_Press_-_Medium_Grip', 'Bench Press Heavy', 'بنش ثقيل', 5, '3-5', '8', '4 min', '4 دقائق'),
-          ex('Close-Grip_Bench_Press', 'Close Grip Bench', 'بنش قبضة ضيقة', 4, '6-8', '8', '2-3 min', '2-3 دقائق'),
+          ex('Close-Grip_Barbell_Bench_Press', 'Close Grip Bench', 'بنش قبضة ضيقة', 4, '6-8', '8', '2-3 min', '2-3 دقائق'),
           ex('Triceps_Pushdown', 'Triceps Pushdown', 'تراي بشدان', 4, '10-12', '8-9', '90 sec', '90 ثانية'),
           ex('Bent_Over_Barbell_Row', 'Row', 'سحب', 4, '8-10', '8', '2 min', '2 دقائق'),
         ],
@@ -764,7 +764,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         exercises: [
           ex('Barbell_Bench_Press_-_Medium_Grip', 'Pause Bench', 'بنش بوقفة', 5, '3', '7-8', '3 min', '3 دقائق', '2 second pause on chest', 'وقفة ثانيتين على الصدر'),
           ex('Incline_Dumbbell_Press', 'Incline DB Press', 'بنش مائل دامبل', 4, '8-10', '8', '2 min', '2 دقائق'),
-          ex('Skullcrushers', 'Skullcrushers', 'سكول كرشر', 4, '10-12', '8-9', '90 sec', '90 ثانية'),
+          ex('EZ-Bar_Skullcrusher', 'Skullcrushers', 'سكول كرشر', 4, '10-12', '8-9', '90 sec', '90 ثانية'),
           ex('Face_Pull', 'Face Pull', 'فيس بول', 4, '15-20', '8-9', '60 sec', '60 ثانية'),
         ],
       },
@@ -772,7 +772,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         name: 'Day 4: Deadlift + Bench Volume',
         nameAr: 'اليوم 4: ديدلفت + بنش حجم',
         exercises: [
-          ex('Conventional_Deadlift', 'Deadlift', 'ديدلفت', 4, '5', '8', '4 min', '4 دقائق'),
+          ex('Barbell_Deadlift', 'Deadlift', 'ديدلفت', 4, '5', '8', '4 min', '4 دقائق'),
           ex('Barbell_Bench_Press_-_Medium_Grip', 'Bench Volume', 'بنش حجم', 5, '6-8', '7-8', '2-3 min', '2-3 دقائق'),
           ex('Dumbbell_Bicep_Curl', 'Dumbbell Curl', 'بايسبس دامبل', 4, '10-12', '8-9', '90 sec', '90 ثانية'),
           ex('Standing_Calf_Raises', 'Calf Raise', 'سمانة', 4, '10-15', '8-9', '60 sec', '60 ثانية'),
@@ -794,7 +794,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
     daysPerWeek: 4,
     weeks: 6,
     blurb: 'Six week peak for lat and upper back width. Three back sessions per week with pull ups, rows, and pulldowns.',
-    blurbAr: 'ذروة 6 أسابيع لعرض اللات والظهر العلوي. ثلاث جلسات ظهر بالأسبوع: عقلة، سحب، لات بولداون.',
+    blurbAr: 'ذروة 6 أسابيع لعرض اللات والظهر العلوي. ثلاث جلسات ظهر في الأسبوع: عقلة، سحب، لات بولداون.',
     progression: 'Add a rep to your pull ups every week. When you cannot, add weight via belt or backpack.',
     progressionAr: 'أضف تكراراً للعقلة كل أسبوع. عند العجز، أضف وزناً بحزام أو حقيبة ظهر.',
     days: [
@@ -803,14 +803,14 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         nameAr: 'اليوم 1: عرض الظهر ثقيل',
         exercises: [
           ex('Pullups', 'Weighted Pull Up', 'عقلة بوزن', 5, '6-8', '8', '3 min', '3 دقائق'),
-          ex('Wide_Grip_Lat_Pulldown', 'Wide Grip Pulldown', 'لات بولداون قبضة عريضة', 4, '8-10', '8', '2 min', '2 دقائق'),
+          ex('Wide-Grip_Lat_Pulldown', 'Wide Grip Pulldown', 'لات بولداون قبضة عريضة', 4, '8-10', '8', '2 min', '2 دقائق'),
           ex('Seated_Cable_Rows', 'Single Arm Cable Row', 'كابل رو ذراع واحدة', 4, '10-12', '8-9', '90 sec', '90 ثانية'),
           ex('Face_Pull', 'Face Pull', 'فيس بول', 4, '15-20', '8-9', '60 sec', '60 ثانية'),
         ],
       },
       {
         name: 'Day 2: Push',
-        nameAr: 'اليوم 2: بوش',
+        nameAr: 'اليوم 2: دفع',
         exercises: [
           ex('Barbell_Bench_Press_-_Medium_Grip', 'Bench Press', 'بنش برس', 4, '6-8', '8', '3 min', '3 دقائق'),
           ex('Standing_Military_Press', 'Overhead Press', 'بريس فوق الرأس', 3, '8-10', '7-8', '2-3 min', '2-3 دقائق'),
@@ -822,7 +822,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         name: 'Day 3: Back Width Volume',
         nameAr: 'اليوم 3: عرض الظهر حجم',
         exercises: [
-          ex('Wide_Grip_Lat_Pulldown', 'Lat Pulldown', 'لات بولداون', 5, '10-12', '8-9', '2 min', '2 دقائق'),
+          ex('Wide-Grip_Lat_Pulldown', 'Lat Pulldown', 'لات بولداون', 5, '10-12', '8-9', '2 min', '2 دقائق'),
           ex('Pullups', 'Neutral Grip Pull Up', 'عقلة قبضة محايدة', 4, 'AMRAP', '8-9', '2-3 min', '2-3 دقائق'),
           ex('Bent_Over_Barbell_Row', 'Pendlay Row', 'بندلاي رو', 4, '6-8', '8', '2-3 min', '2-3 دقائق'),
           ex('Dumbbell_Bicep_Curl', 'Incline Curl', 'بايسبس مائل', 3, '10-12', '8-9', '90 sec', '90 ثانية'),
@@ -864,7 +864,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         exercises: [
           ex('Barbell_Bench_Press_-_Medium_Grip', 'Bench Press', 'بنش برس', 5, '5', '8', '3 min', '3 دقائق'),
           ex('Pullups', 'Pull Ups', 'عقلة', 5, 'AMRAP', '8-9', '2-3 min', '2-3 دقائق'),
-          ex('Standing_Military_Press', 'Push Press', 'بوش برس', 4, '5-8', '8', '2-3 min', '2-3 دقائق'),
+          ex('Standing_Military_Press', 'Push Press', 'دفع برس', 4, '5-8', '8', '2-3 min', '2-3 دقائق'),
           ex('Bent_Over_Barbell_Row', 'Barbell Row', 'سحب بالبار', 4, '8-10', '8', '2 min', '2 دقائق'),
         ],
       },
@@ -873,14 +873,14 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         nameAr: 'اليوم 2: قوة سفلي',
         exercises: [
           ex('Barbell_Squat', 'Squat', 'سكوات', 5, '5', '8', '3-4 min', '3-4 دقائق'),
-          ex('Conventional_Deadlift', 'Deadlift', 'ديدلفت', 4, '3-5', '8', '4 min', '4 دقائق'),
-          ex('Box_Jump', 'Box Jump', 'قفز على صندوق', 5, '5', '7', '2 min', '2 دقائق'),
-          ex('Walking_Lunge', 'Walking Lunge', 'لانج مشي', 3, '10 per leg', '8', '2 min', '2 دقائق'),
+          ex('Barbell_Deadlift', 'Deadlift', 'ديدلفت', 4, '3-5', '8', '4 min', '4 دقائق'),
+          ex('Front_Box_Jump', 'Box Jump', 'قفز على صندوق', 5, '5', '7', '2 min', '2 دقائق'),
+          ex('Bodyweight_Walking_Lunge', 'Walking Lunge', 'لانج مشي', 3, '10 per leg', '8', '2 min', '2 دقائق'),
         ],
       },
       {
         name: 'Day 3: Upper Hypertrophy',
-        nameAr: 'اليوم 3: علوي هايبرتروفي',
+        nameAr: 'اليوم 3: علوي تضخيم',
         exercises: [
           ex('Incline_Dumbbell_Press', 'Incline DB Press', 'بنش مائل دامبل', 4, '8-10', '8', '2 min', '2 دقائق'),
           ex('Seated_Cable_Rows', 'Cable Row', 'كابل رو', 4, '10-12', '8-9', '90 sec', '90 ثانية'),
@@ -893,9 +893,9 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         name: 'Day 4: Conditioning Circuit',
         nameAr: 'اليوم 4: دائرة تكييف',
         exercises: [
-          ex('Kettlebell_Swing', 'Kettlebell Swing', 'كيتل سوينج', 4, '20', '8-9', '60 sec', '60 ثانية'),
-          ex('Burpee', 'Burpee', 'بيربي', 4, '10', '9', '60 sec', '60 ثانية'),
-          ex('Box_Jump', 'Box Jump', 'قفز على صندوق', 4, '8', '8', '60 sec', '60 ثانية'),
+          ex('One-Arm_Kettlebell_Swings', 'Kettlebell Swing', 'كيتل سوينج', 4, '20', '8-9', '60 sec', '60 ثانية'),
+          ex('Burpees', 'Burpee', 'بيربي', 4, '10', '9', '60 sec', '60 ثانية'),
+          ex('Front_Box_Jump', 'Box Jump', 'قفز على صندوق', 4, '8', '8', '60 sec', '60 ثانية'),
           ex('Pullups', 'Pull Ups', 'عقلة', 4, 'AMRAP', '8-9', '60 sec', '60 ثانية'),
           ex('Plank', 'Plank', 'بلانك', 4, '45 sec', '8-9', '30 sec', '30 ثانية'),
         ],
@@ -924,7 +924,7 @@ export const SPLIT_LABEL_EN: Record<SplitKind, string> = {
 export const SPLIT_LABEL_AR: Record<SplitKind, string> = {
   'full-body': 'جسم كامل',
   'upper-lower': 'علوي / سفلي',
-  'ppl': 'بوش / بل / ليجز',
+  'ppl': 'دفع وسحب وأرجل',
   'bro-split': 'تقسيم عضلات',
   'arnold': 'تقسيم أرنولد',
   'specialization': 'تخصص',
@@ -950,6 +950,6 @@ export const GOAL_LABEL_EN: Record<ProgramGoal, string> = {
 
 export const GOAL_LABEL_AR: Record<ProgramGoal, string> = {
   strength: 'قوة',
-  hypertrophy: 'هايبرتروفي',
-  both: 'قوة + هايبرتروفي',
+  hypertrophy: 'تضخيم',
+  both: 'قوة + تضخيم',
 };

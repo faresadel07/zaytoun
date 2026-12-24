@@ -7,18 +7,16 @@ import {
   Film,
   GlassWater,
   GraduationCap,
-  Languages,
   Lightbulb,
   MapPin,
   Mic,
   Search,
   Sparkles,
-  Star,
   Utensils,
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { containsArabic, expandEnglishSynonyms, translateQuery, translationLabel } from '../lib/search-i18n';
+import { containsArabic, expandEnglishSynonyms, translateQuery } from '../lib/search-i18n';
 import {
   loadUniversalIndex,
   searchUniversal,
@@ -34,7 +32,6 @@ const RECENT_KEY = 'zaytoun:search:recent';
 
 const TYPE_META_ICONS: Record<SearchResultType, LucideIcon> = {
   recipe: Utensils,
-  'arab-dish': Star,
   film: Film,
   chef: ChefHat,
   skill: GraduationCap,
@@ -44,7 +41,6 @@ const TYPE_META_ICONS: Record<SearchResultType, LucideIcon> = {
 
 const TYPE_META_LABEL_KEYS: Record<SearchResultType, string> = {
   recipe: 'search.typeRecipes',
-  'arab-dish': 'search.typeArab',
   film: 'search.typeFilms',
   chef: 'search.typeChefs',
   skill: 'search.typeSkills',
@@ -107,7 +103,8 @@ export default function SmartSearchInput({
   variant = 'default',
   onClose,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const ar = language === 'ar';
   const effectivePlaceholder = placeholder ?? t('search.defaultPlaceholder');
   const [open, setOpen] = useState(false);
   const [debounced, setDebounced] = useState(value);
@@ -148,14 +145,13 @@ export default function SmartSearchInput({
 
   const translated = useMemo(() => translateQuery(debounced.trim()), [debounced]);
   const expanded = useMemo(() => expandEnglishSynonyms(translated || debounced.trim()), [translated, debounced]);
-  const arabicHint = useMemo(() => translationLabel(value.trim()), [value]);
 
   const grouped = useMemo<GroupedResults | null>(() => {
     if (!cacheReady) return null;
-    const q = expanded;
-    if (!q || q.length < 2) return null;
-    return searchUniversal(q, 3);
-  }, [cacheReady, expanded]);
+    const q = debounced.trim();
+    if (q.length < 2) return null;
+    return searchUniversal(q, 3, translated);
+  }, [cacheReady, debounced, translated]);
 
   const didYouMean = useMemo<UniversalResult | null>(() => {
     if (!cacheReady) return null;
@@ -165,7 +161,7 @@ export default function SmartSearchInput({
   }, [cacheReady, grouped, expanded, debounced]);
 
   function handleSubmit(q: string) {
-    const finalQ = translateQuery(q.trim());
+    const finalQ = q.trim();
     if (!finalQ) return;
     pushRecent(q.trim());
     setRecent(loadRecent());
@@ -225,10 +221,10 @@ export default function SmartSearchInput({
   const isLarge = variant === 'large';
 
   const inputClass = isLarge
-    ? 'w-full bg-transparent text-lg font-medium tracking-tight placeholder:text-ink-400/70 focus:outline-none md:text-2xl'
+    ? 'w-full min-w-0 bg-transparent text-lg font-medium tracking-tight placeholder:text-ink-500/70 focus:outline-none md:text-2xl'
     : variant === 'header'
-    ? 'flex-1 bg-transparent text-base tracking-tight placeholder:text-ink-400 focus:outline-none md:text-lg'
-    : 'flex-1 bg-transparent py-1 text-[15px] placeholder:text-ink-400 focus:outline-none';
+    ? 'min-w-0 flex-1 bg-transparent text-base tracking-tight placeholder:text-ink-500 focus:outline-none md:text-lg'
+    : 'min-w-0 flex-1 bg-transparent py-1 text-[15px] placeholder:text-ink-500 focus:outline-none';
 
   const dropdownVisible = open;
   const showEmptyState = dropdownVisible && (!value || value.trim().length < 2);
@@ -244,7 +240,7 @@ export default function SmartSearchInput({
         }}
         className={`flex items-center gap-3 ${isLarge ? 'border-b border-ink-900 pb-2.5' : ''}`}
       >
-        <Search className={`flex-none text-ink-400 ${isLarge ? 'h-5 w-5' : 'h-4 w-4'}`} strokeWidth={1.8} />
+        <Search className={`flex-none text-ink-500 ${isLarge ? 'h-5 w-5' : 'h-4 w-4'}`} strokeWidth={1.8} />
         <input
           ref={inputRef}
           type="search"
@@ -278,8 +274,8 @@ export default function SmartSearchInput({
             onClick={voice.active ? stopVoice : startVoice}
             aria-label={voice.active ? t('search.stopVoiceSearch') : t('search.voiceSearch')}
             title={voice.active ? t('search.listening') : t('search.voiceSearch')}
-            className={`flex-none rounded-full p-1.5 transition-colors ${
-              voice.active ? 'bg-terracotta-500 text-cream-50' : 'text-ink-400 hover:text-ink-900'
+            className={`flex-none grid h-11 w-11 place-items-center transition-colors ${
+              voice.active ? 'bg-terracotta-500 text-cream-50' : 'text-ink-500 hover:text-ink-900'
             }`}
           >
             <Mic className={`${voice.active ? 'animate-pulse' : ''} ${isLarge ? 'h-5 w-5' : 'h-4 w-4'}`} strokeWidth={1.8} />
@@ -293,7 +289,7 @@ export default function SmartSearchInput({
               onChange('');
               inputRef.current?.focus();
             }}
-            className="flex-none rounded-full p-1 text-ink-400 hover:text-ink-900"
+            className="flex-none grid h-11 w-11 place-items-center text-ink-500 hover:text-ink-900"
             aria-label={t('search.clearSearchAria')}
           >
             <X className={isLarge ? 'h-5 w-5' : 'h-4 w-4'} />
@@ -301,19 +297,11 @@ export default function SmartSearchInput({
         )}
 
         {isLarge && (
-          <button type="submit" className="btn-primary !py-2 !px-5">
+          <button type="submit" className="btn-primary !px-5">
             {t('search.searchBtn')}
           </button>
         )}
       </form>
-
-      {arabicHint && value.trim().length > 0 && (
-        <p className="mt-2 inline-flex items-center gap-1.5 text-[12px] tracking-tight text-ink-500">
-          <Languages className="h-3.5 w-3.5" />
-          {t('search.searchingAs')}
-          <span className="rounded-full bg-cream-100 px-2 py-0.5 font-medium text-ink-900">{arabicHint}</span>
-        </p>
-      )}
 
       {dropdownVisible && (
         <div
@@ -327,7 +315,7 @@ export default function SmartSearchInput({
                 {recent.length > 0 && (
                   <div className="mb-4">
                     <div className="flex items-center justify-between">
-                      <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-ink-400">
+                      <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-500">
                         <Clock className="h-3 w-3" /> {t('search.recent')}
                       </p>
                       <button
@@ -336,7 +324,7 @@ export default function SmartSearchInput({
                           clearRecent();
                           setRecent([]);
                         }}
-                        className="text-[11px] tracking-tight text-ink-400 hover:text-ink-900"
+                        className="text-[13px] tracking-tight text-ink-500 hover:text-ink-900"
                       >
                         {t('search.clearRecent')}
                       </button>
@@ -351,7 +339,7 @@ export default function SmartSearchInput({
                             setOpen(true);
                             inputRef.current?.focus();
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-cream-50 px-3 py-1.5 text-[12px] font-medium tracking-tight text-ink-700 transition-colors hover:border-ink-900 hover:text-ink-900"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-cream-50 min-h-11 px-4 text-[15px] font-medium tracking-tight text-ink-700 transition-colors hover:border-ink-900 hover:text-ink-900"
                         >
                           {r}
                         </button>
@@ -360,7 +348,7 @@ export default function SmartSearchInput({
                   </div>
                 )}
                 <div>
-                  <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-ink-400">
+                  <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-500">
                     <Sparkles className="h-3 w-3" /> {t('search.tryThese')}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
@@ -369,13 +357,13 @@ export default function SmartSearchInput({
                         key={s.en}
                         type="button"
                         onClick={() => {
-                          onChange(s.en);
+                          onChange(ar ? s.ar : s.en);
                           setOpen(true);
                           inputRef.current?.focus();
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-cream-100 px-3 py-1.5 text-[12px] font-medium tracking-tight text-ink-700 transition-colors hover:bg-ink-900 hover:text-cream-50"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-cream-100 min-h-11 px-4 text-[15px] font-medium tracking-tight text-ink-700 transition-colors hover:bg-ink-900 hover:text-cream-50"
                       >
-                        {s.en} <span className="text-ink-400">{s.ar}</span>
+                        {ar ? s.ar : s.en}
                       </button>
                     ))}
                   </div>
@@ -387,7 +375,7 @@ export default function SmartSearchInput({
             {showDidYouMean && didYouMean && (
               <div className="p-4">
                 <div className="rounded-2xl border border-gold-500/30 bg-gold-500/10 p-4">
-                  <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-gold-700">
+                  <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-gold-700">
                     <Lightbulb className="h-3 w-3" /> {t('search.didYouMean')}
                   </p>
                   <button
@@ -408,9 +396,9 @@ export default function SmartSearchInput({
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold tracking-tight text-ink-900">{didYouMean.title}</p>
+                      <p className="truncate text-sm font-semibold tracking-tight text-ink-900">{(ar && didYouMean.titleAr) || didYouMean.title}</p>
                       {didYouMean.subtitle && (
-                        <p className="truncate text-[11px] tracking-tight text-ink-500">{didYouMean.subtitle}</p>
+                        <p className="truncate text-[13px] tracking-tight text-ink-500">{didYouMean.subtitle}</p>
                       )}
                     </div>
                   </button>
@@ -424,7 +412,6 @@ export default function SmartSearchInput({
                 {(
                   [
                     ['recipes', grouped.recipes],
-                    ['arab', grouped.arab],
                     ['drinks', grouped.drinks],
                     ['films', grouped.films],
                     ['chefs', grouped.chefs],
@@ -437,7 +424,7 @@ export default function SmartSearchInput({
                   const Icon = TYPE_META_ICONS[itemType];
                   return (
                     <div key={key} className="mb-1">
-                      <p className="px-4 pt-2 pb-1 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-ink-400">
+                      <p className="px-4 pt-2 pb-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-500">
                         <Icon className="h-3 w-3" />
                         {t(TYPE_META_LABEL_KEYS[itemType])}
                         <span className="text-ink-300">·</span>
@@ -465,9 +452,9 @@ export default function SmartSearchInput({
                                 )}
                               </div>
                               <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-medium tracking-tight text-ink-900">{r.title}</p>
-                                {r.subtitle && (
-                                  <p className="truncate text-[11px] tracking-tight text-ink-400">{r.subtitle}</p>
+                                <p className="truncate text-sm font-medium tracking-tight text-ink-900">{(ar && r.titleAr) || r.title}</p>
+                                {(ar ? r.subtitleAr ?? r.subtitle : r.subtitle) && (
+                                  <p className="truncate text-[13px] tracking-tight text-ink-500">{ar ? r.subtitleAr ?? r.subtitle : r.subtitle}</p>
                                 )}
                               </div>
                             </button>
@@ -485,12 +472,12 @@ export default function SmartSearchInput({
             <button
               type="button"
               onClick={() => handleSubmit(value)}
-              className="block w-full border-t border-ink-100 bg-cream-100/60 px-4 py-2.5 text-start text-[12px] font-medium tracking-tight text-ink-700 transition-colors hover:bg-ink-100"
+              className="block w-full border-t border-ink-100 bg-cream-100/60 px-4 py-2.5 text-start text-[14px] font-medium tracking-tight text-ink-700 transition-colors hover:bg-ink-100"
             >
               <span className="inline-flex items-center gap-1.5">
                 <BookOpen className="h-3 w-3" />
                 {t('search.seeAllResults')}{' '}
-                <span className="font-semibold text-ink-900">{expanded || value}</span>
+                <span className="font-semibold text-ink-900">{value}</span>
               </span>
             </button>
           )}

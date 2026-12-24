@@ -4,14 +4,17 @@
  * data file so the homepage does not pay the cost) and cached forever.
  */
 import Fuse, { type IFuseOptions } from 'fuse.js';
+import { matchRecipes, type Entry } from '../api/match';
 
-export type SearchResultType = 'recipe' | 'arab-dish' | 'film' | 'chef' | 'skill' | 'market' | 'drink';
+export type SearchResultType = 'recipe' | 'film' | 'chef' | 'skill' | 'market' | 'drink';
 
 export interface UniversalResult {
   id: string;
   type: SearchResultType;
   title: string;
+  titleAr?: string;
   subtitle?: string;
+  subtitleAr?: string;
   image?: string;
   href: string;
   searchText: string;
@@ -19,17 +22,19 @@ export interface UniversalResult {
 
 const FUSE_OPTS: IFuseOptions<UniversalResult> = {
   keys: [
-    { name: 'title', weight: 0.6 },
-    { name: 'searchText', weight: 0.4 },
+    { name: 'title', weight: 0.4 },
+    { name: 'titleAr', weight: 0.4 },
+    { name: 'searchText', weight: 0.2 },
   ],
-  threshold: 0.4,
+  threshold: 0.25,
   minMatchCharLength: 2,
   ignoreLocation: true,
 };
 
 interface IndexBundle {
+  entries: Entry[];
+  byId: Map<string, UniversalResult>;
   recipes: Fuse<UniversalResult>;
-  arab: Fuse<UniversalResult>;
   film: Fuse<UniversalResult>;
   chef: Fuse<UniversalResult>;
   skill: Fuse<UniversalResult>;
@@ -43,67 +48,41 @@ interface IndexBundle {
 let cached: IndexBundle | null = null;
 let buildPromise: Promise<IndexBundle> | null = null;
 
-interface RawMeal {
-  idMeal: string;
-  strMeal: string;
-  strMealThumb: string;
-  strCategory?: string;
-  strArea?: string;
-  [key: string]: string | null | undefined;
-}
-
 export function loadUniversalIndex(): Promise<IndexBundle> {
   if (cached) return Promise.resolve(cached);
   if (buildPromise) return buildPromise;
 
   buildPromise = (async () => {
-    const [mealdbMod, arabMod, filmsMod, chefsMod, skillsMod, marketsMod, drinksMod] = await Promise.all([
-      import('../data/mealdb-cache.json'),
-      import('../data/arab-cuisine'),
+    const [entries, filmsMod, chefsMod, skillsMod, marketsMod, drinksMod, names] = await Promise.all([
+      import('../api/catalogue').then((m) => m.catalogue()),
       import('../data/food-films'),
       import('../data/chef-hall'),
       import('../data/skills-academy'),
       import('../data/world-markets'),
       import('../data/drinks-library'),
+      import('../data/library-names'),
     ]);
 
-    const meals: RawMeal[] = (mealdbMod.default as { meals: RawMeal[] }).meals ?? [];
-    const recipes: UniversalResult[] = meals.map((r) => {
-      // Collect ingredient names for ingredient-level search ("tomato" → all
-      // recipes that contain tomato).
-      const ingredients: string[] = [];
-      for (let i = 1; i <= 20; i++) {
-        const name = r[`strIngredient${i}`];
-        if (name && typeof name === 'string' && name.trim()) ingredients.push(name.trim());
-      }
-      return {
-        id: r.idMeal,
-        type: 'recipe',
-        title: r.strMeal,
-        subtitle: [r.strArea, r.strCategory].filter(Boolean).join(' · '),
-        image: r.strMealThumb,
-        href: `/recipe/mdb-${r.idMeal}`,
-        searchText: [r.strMeal, r.strArea, r.strCategory, ingredients.join(' ')].filter(Boolean).join(' '),
-      };
-    });
-
-    const arabDishes: UniversalResult[] = [...arabMod.FAMOUS_DISHES, ...arabMod.PALESTINIAN_DISHES].map((d) => ({
-      id: d.id,
-      type: 'arab-dish',
-      title: d.name,
-      subtitle: `${d.nameAr} · ${d.origin}`,
-      image: `https://img.youtube.com/vi/${d.videoId}/hqdefault.jpg`,
-      href: `/arab-cuisine#dish-${d.id}`,
-      searchText: [d.name, d.nameAr, d.origin, d.story, d.ingredients.join(' ')].filter(Boolean).join(' '),
+    const recipes: UniversalResult[] = entries.map(({ item: r, words }) => ({
+      id: r.id,
+      type: 'recipe',
+      title: r.title,
+      titleAr: r.titleAr,
+      subtitle: [r.area, r.category].filter(Boolean).join(', '),
+      subtitleAr: [r.areaAr, r.categoryAr].filter(Boolean).join('، '),
+      image: r.image,
+      href: r.href ?? `/recipe/${r.id}`,
+      searchText: words,
     }));
 
     const films: UniversalResult[] = filmsMod.FOOD_FILMS.map((f) => ({
       id: f.id,
       type: 'film',
       title: f.title,
-      subtitle: [f.series, f.channel].filter(Boolean).join(' · '),
+      titleAr: f.titleAr,
+      subtitle: [f.series, f.channel].filter(Boolean).join(', '),
       image: `https://img.youtube.com/vi/${f.videoId}/hqdefault.jpg`,
-      href: '/films',
+      href: `/films#film-${f.id}`,
       searchText: [f.title, f.series ?? '', f.channel, f.region ?? '', f.blurb].join(' '),
     }));
 
@@ -111,14 +90,15 @@ export function loadUniversalIndex(): Promise<IndexBundle> {
       id: c.id,
       type: 'chef',
       title: c.name,
-      subtitle: `${c.nationality} · ${c.cuisine}`,
+      titleAr: names.CHEF_NAMES_AR[c.id],
+      subtitle: c.cuisine,
+      subtitleAr: c.cuisineAr,
       image: `https://img.youtube.com/vi/${c.videoId}/hqdefault.jpg`,
-      href: '/chefs',
+      href: `/chefs#chef-${c.id}`,
       searchText: [
         c.name,
         c.nationality,
         c.cuisine,
-        c.philosophy,
         c.bio,
         ...(c.restaurants ?? []),
         ...(c.books ?? []),
@@ -129,9 +109,10 @@ export function loadUniversalIndex(): Promise<IndexBundle> {
       id: s.id,
       type: 'skill',
       title: s.name,
-      subtitle: `${s.channel} · ${s.level}`,
+      titleAr: s.nameAr,
+      subtitle: s.channel,
       image: `https://img.youtube.com/vi/${s.videoId}/hqdefault.jpg`,
-      href: '/academy',
+      href: `/academy#skill-${s.id}`,
       searchText: [s.name, s.channel, s.description, s.whenToUse, s.commonMistake ?? ''].join(' '),
     }));
 
@@ -139,9 +120,11 @@ export function loadUniversalIndex(): Promise<IndexBundle> {
       id: m.id,
       type: 'market',
       title: m.name,
+      titleAr: names.MARKET_NAMES_AR[m.id]?.[0],
       subtitle: `${m.city}, ${m.country}`,
+      subtitleAr: names.MARKET_NAMES_AR[m.id]?.[1],
       image: `https://img.youtube.com/vi/${m.videoId}/hqdefault.jpg`,
-      href: '/markets',
+      href: `/markets?view=markets#market-${m.id}`,
       searchText: [
         m.name,
         m.nameLocal ?? '',
@@ -157,21 +140,24 @@ export function loadUniversalIndex(): Promise<IndexBundle> {
       id: d.id,
       type: 'drink',
       title: d.name,
-      subtitle: `${d.temp === 'hot' ? 'Hot' : 'Cold'} · ${d.origin.split('.')[0]}`,
+      titleAr: d.nameAr,
+      subtitle: d.origin.split('.')[0],
+      subtitleAr: d.originAr?.split('.')[0],
       image: `https://img.youtube.com/vi/${d.videoId}/hqdefault.jpg`,
       href: `/drinks#drink-${d.id}`,
       searchText: [d.name, d.nameAr ?? '', d.origin, d.story, ...d.ingredients].join(' '),
     }));
 
     cached = {
+      entries,
+      byId: new Map(recipes.map((r) => [r.id, r])),
       recipes: new Fuse(recipes, FUSE_OPTS),
-      arab: new Fuse(arabDishes, FUSE_OPTS),
       film: new Fuse(films, FUSE_OPTS),
       chef: new Fuse(chefs, FUSE_OPTS),
       skill: new Fuse(skills, FUSE_OPTS),
       market: new Fuse(markets, FUSE_OPTS),
       drink: new Fuse(drinks, FUSE_OPTS),
-      allItems: [...recipes, ...arabDishes, ...films, ...chefs, ...skills, ...markets, ...drinks],
+      allItems: [...recipes, ...films, ...chefs, ...skills, ...markets, ...drinks],
     };
     return cached;
   })();
@@ -181,7 +167,6 @@ export function loadUniversalIndex(): Promise<IndexBundle> {
 
 export interface GroupedResults {
   recipes: UniversalResult[];
-  arab: UniversalResult[];
   films: UniversalResult[];
   chefs: UniversalResult[];
   skills: UniversalResult[];
@@ -190,27 +175,31 @@ export interface GroupedResults {
   total: number;
 }
 
-export function searchUniversal(query: string, limitPerType = 3): GroupedResults | null {
+/** `english` is the query in English: part of the library text is only in English. */
+export function searchUniversal(query: string, limitPerType = 3, english = query): GroupedResults | null {
   if (!cached) return null;
   if (!query || query.length < 2) {
-    return { recipes: [], arab: [], films: [], chefs: [], skills: [], markets: [], drinks: [], total: 0 };
+    return { recipes: [], films: [], chefs: [], skills: [], markets: [], drinks: [], total: 0 };
   }
-  const recipes = cached.recipes.search(query, { limit: limitPerType + 1 }).map((h) => h.item);
-  const arab = cached.arab.search(query, { limit: limitPerType }).map((h) => h.item);
-  const films = cached.film.search(query, { limit: limitPerType }).map((h) => h.item);
-  const chefs = cached.chef.search(query, { limit: limitPerType }).map((h) => h.item);
-  const skills = cached.skill.search(query, { limit: limitPerType }).map((h) => h.item);
-  const markets = cached.market.search(query, { limit: limitPerType }).map((h) => h.item);
-  const drinks = cached.drink.search(query, { limit: limitPerType }).map((h) => h.item);
+  const exact = matchRecipes(cached.entries, query).slice(0, limitPerType + 2);
+  const recipes = exact.length
+    ? exact.map((r) => cached!.byId.get(r.item.id)!)
+    : cached.recipes.search(query, { limit: limitPerType + 1 }).map((h) => h.item);
+  // The visitor's own words first, then the English meaning.
+  const both = (fuse: Fuse<UniversalResult>) => [...new Set([...fuse.search(query, { limit: limitPerType }), ...(english === query ? [] : fuse.search(english, { limit: limitPerType }))].map((h) => h.item))].slice(0, limitPerType);
+  const films = both(cached.film);
+  const chefs = both(cached.chef);
+  const skills = both(cached.skill);
+  const markets = both(cached.market);
+  const drinks = both(cached.drink);
   return {
     recipes,
-    arab,
     films,
     chefs,
     skills,
     markets,
     drinks,
-    total: recipes.length + arab.length + films.length + chefs.length + skills.length + markets.length + drinks.length,
+    total: recipes.length + films.length + chefs.length + skills.length + markets.length + drinks.length,
   };
 }
 
@@ -224,7 +213,7 @@ let looseFuseCache: Fuse<UniversalResult> | null = null;
 export function suggestClosest(query: string): UniversalResult | null {
   if (!cached || !query || query.length < 2) return null;
   if (!looseFuseCache) {
-    looseFuseCache = new Fuse(cached.allItems, { ...FUSE_OPTS, threshold: 0.7 });
+    looseFuseCache = new Fuse(cached.allItems, { ...FUSE_OPTS, threshold: 0.5 });
   }
   const hits = looseFuseCache.search(query, { limit: 1 });
   return hits.length > 0 ? hits[0].item : null;

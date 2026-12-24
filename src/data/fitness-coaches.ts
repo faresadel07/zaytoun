@@ -115,8 +115,8 @@ export const FOCUS_LABEL_EN: Record<CoachFocus, string> = {
 
 export const FOCUS_LABEL_AR: Record<CoachFocus, string> = {
   'natural-bodybuilding': 'كمال أجسام طبيعي',
-  strength: 'قوة',
-  science: 'علم',
+  strength: 'تمارين القوة',
+  science: 'علم التدريب',
   nutrition: 'تغذية',
   'general-fitness': 'لياقة عامة',
 };

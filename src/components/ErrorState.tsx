@@ -1,5 +1,5 @@
 import { AlertTriangle, RefreshCw, Wifi } from 'lucide-react';
-import { RecipeApiError } from '../api';
+import type { RecipeApiError } from '../api/error';
 import { useTranslation } from '../i18n';
 
 interface Props {

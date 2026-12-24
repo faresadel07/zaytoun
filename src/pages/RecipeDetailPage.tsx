@@ -1,14 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ChefHat,
   ClipboardList,
-  Download,
   ExternalLink,
-  FileDown,
-  Globe,
   Heart,
   Minus,
   Pause,
@@ -21,18 +18,16 @@ import {
   Square,
   Tag,
   Timer as TimerIcon,
-  Utensils,
   Volume2,
 } from 'lucide-react';
 import { getRecipeById, getSimilarRecipes } from '../api';
 import { useFavorites } from '../hooks/useFavorites';
 import { useCountdown } from '../hooks/useCountdown';
 import { useTranslation } from '../i18n';
-import { LOCAL_RECIPE_AR } from '../i18n/data-translations';
-import { transformMeasure } from '../lib/scale';
+import { measureAr } from '../lib/measure-ar';
+import { scaleLine, transformMeasure } from '../lib/scale';
 import { buildRecipeSchema, injectSchema } from '../lib/schema';
 import { createVoiceController, isVoiceSupported, type VoiceState } from '../lib/voice';
-import { mdbArLookup } from '../api/mealdb';
 import { detectTimers, fmtRemaining, type DetectedTimer } from '../lib/timer';
 import type { Recipe } from '../types/recipe';
 import RecipeCard from '../components/RecipeCard';
@@ -55,8 +50,8 @@ export default function RecipeDetailPage() {
 
   const similarQ = useQuery({
     queryKey: ['similar', id, recipeQ.data?.category],
-    queryFn: () => getSimilarRecipes({ id, category: recipeQ.data?.category }, 4),
-    enabled: Boolean(id) && Boolean(recipeQ.data?.category),
+    queryFn: () => getSimilarRecipes(recipeQ.data!, 4),
+    enabled: Boolean(recipeQ.data),
   });
 
   if (recipeQ.isLoading) {
@@ -75,46 +70,26 @@ export default function RecipeDetailPage() {
   }
   if (!recipeQ.data) return null;
 
-  return <RecipeView recipe={recipeQ.data} similar={similarQ.data ?? []} />;
+  return <RecipeView key={id} recipe={recipeQ.data} similar={similarQ.data ?? []} />;
 }
 
 function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] }) {
   const { t, language } = useTranslation();
   const isAr = language === 'ar';
-  const localAr = LOCAL_RECIPE_AR[r.id];
-  // Embedded Ar fields on LocalRecipe (Phase 4 translation)
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const lr = r as any;
-
-  // For MealDB recipes, fetch the pre-translated Arabic version from the
-  // bundled mealdb-cache-ar.json. The build-time script translated every
-  // field through Google Translate so the result is grammatical Arabic
-  // rather than the half-translated regex output we used to produce.
-  const mealdbArQ = useQuery({
-    queryKey: ['mealdb-ar', r.id],
-    queryFn: () => mdbArLookup(r.id),
-    enabled: isAr && r.source === 'mealdb',
-    staleTime: Infinity,
-  });
-  const mealdbAr = mealdbArQ.data;
 
   const displayTitle = isAr
-    ? lr.titleAr || localAr?.title || mealdbAr?.title || r.title
+    ? r.titleAr || r.title
     : r.title;
   const displayCategory = isAr
-    ? lr.categoryAr || mealdbAr?.category || r.category
+    ? r.categoryAr || r.category
     : r.category;
-  const displayArea = isAr ? lr.areaAr || mealdbAr?.area || r.area : r.area;
+  const displayArea = isAr ? r.areaAr || r.area : r.area;
   const displayIngredients = isAr
-    ? lr.ingredientsAr || mealdbAr?.ingredients || r.ingredients
+    ? r.ingredientsAr || r.ingredients
     : r.ingredients;
   const displaySteps = isAr
-    ? lr.stepsAr || mealdbAr?.steps || r.steps
+    ? r.stepsAr || r.steps
     : r.steps;
-  const displayInstructions = isAr
-    ? lr.instructionsAr || mealdbAr?.instructions || r.instructions
-    : r.instructions;
-  void displayInstructions;
   const { isFavorite, toggleFavorite } = useFavorites();
   const fav = isFavorite(r.id);
 
@@ -122,14 +97,18 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
   const baseServings = r.servings && r.servings > 0 ? r.servings : 4;
   const [servings, setServings] = useState(baseServings);
   const factor = servings / baseServings;
+  // Links from the weekly plan say how much of the dish is yours.
+  const [params] = useSearchParams();
+  const asked = Number(params.get('portion'));
+  const portion = asked >= 0.25 && asked <= 10 ? asked : null;
 
   // Voice
-  const voiceRef = useRef(createVoiceController());
+  const [voice] = useState(createVoiceController);
   const [voiceState, setVoiceState] = useState<VoiceState>('idle');
   useEffect(() => {
-    voiceRef.current.onState((s) => setVoiceState(s));
-    return () => voiceRef.current.stop();
-  }, []);
+    voice.onState((s) => setVoiceState(s));
+    return () => voice.stop();
+  }, [voice]);
 
   // Schema.org JSON-LD
   useEffect(() => {
@@ -138,90 +117,52 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
   }, [r]);
 
   // Print
-  const printableRef = useRef<HTMLDivElement>(null);
   const handlePrint = () => {
-    // Use the browser print dialog with a print-tuned stylesheet (see <style> below)
+    // Use the browser print dialog with a print-tuned stylesheet (see <style> below), where the user can also save as PDF
     window.print();
-  };
-
-  // PDF — libs lazy-loaded so they only ship when someone clicks the button
-  const [pdfBusy, setPdfBusy] = useState(false);
-  const handlePdf = async () => {
-    if (!printableRef.current) return;
-    try {
-      setPdfBusy(true);
-      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
-        import('html2canvas'),
-        import('jspdf'),
-      ]);
-      const canvas = await html2canvas(printableRef.current, {
-        backgroundColor: '#FBF9F4',
-        scale: 2,
-        useCORS: true,
-        logging: false,
-      });
-      const imgData = canvas.toDataURL('image/jpeg', 0.92);
-      const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
-      const pageW = pdf.internal.pageSize.getWidth();
-      const pageH = pdf.internal.pageSize.getHeight();
-      const ratio = canvas.width / canvas.height;
-      let imgW = pageW - 48;
-      let imgH = imgW / ratio;
-      if (imgH > pageH - 48) {
-        imgH = pageH - 48;
-        imgW = imgH * ratio;
-      }
-      pdf.addImage(imgData, 'JPEG', (pageW - imgW) / 2, 24, imgW, imgH);
-      pdf.save(`${r.title.replace(/[^\w]+/g, '-').toLowerCase()}.pdf`);
-    } finally {
-      setPdfBusy(false);
-    }
   };
 
   // Shopping list copy
   const [copied, setCopied] = useState(false);
   const handleCopyShoppingList = async () => {
-    const lines = (r.ingredients ?? []).map((i) => {
-      const measure = transformMeasure(i.measure, factor, system);
-      return `• ${measure ? measure + ' ' : ''}${i.name}`;
-    });
-    const text = `${r.title}\nFor ${servings} ${servings === 1 ? 'serving' : 'servings'}\n\n${lines.join('\n')}\n\nFrom Zaytoun · ${window.location.href}`;
+    const lines = ingredientLines.map((i) => `- ${[i.measure, i.name].filter(Boolean).join(' ')}`);
+    const head = isAr ? `المكونات لعدد الحصص: ${servings}` : `For ${servings} ${servings === 1 ? 'serving' : 'servings'}`;
+    const text = `${displayTitle}\n${head}\n\n${lines.join('\n')}\n\n${window.location.href}`;
     await navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
 
   // Share
+  const [linkCopied, setLinkCopied] = useState(false);
   const share = async () => {
     const url = window.location.href;
     if (navigator.share) {
-      try { await navigator.share({ title: r.title, url }); } catch { /* cancelled */ }
+      try { await navigator.share({ title: displayTitle, url }); } catch { /* cancelled */ }
     } else {
       await navigator.clipboard.writeText(url);
-      alert('Link copied to clipboard.');
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 1800);
     }
   };
 
-  const ingredientLines = useMemo(
-    () =>
-      (displayIngredients ?? []).map((i: { measure?: string; name: string }) => ({
-        measure: transformMeasure(i.measure, factor, system),
-        name: i.name,
-      })),
-    [displayIngredients, factor, system],
+  const ingredientLines = (displayIngredients ?? []).map((i, n) =>
+    i.measure
+      ? isAr ? measureAr(transformMeasure(i.measure, factor, system), i.name) : { measure: transformMeasure(i.measure, factor, system), name: i.name }
+      : { measure: '', name: scaleLine(i.name, factor, system, r.ingredients?.[n]?.original) },
   );
 
   // Voice helpers
   const speakAll = () => {
     if (!displaySteps?.length) return;
     const stepWord = isAr ? 'الخطوة' : 'Step';
-    const text = displaySteps.map((s: string, i: number) => `${stepWord} ${i + 1}. ${s}`).join(' ');
-    voiceRef.current.speak(text);
+    const text = displaySteps.map((s, i) => `${stepWord} ${i + 1}. ${s}`).join(' ');
+    voice.speak(text);
   };
-  const speakStep = (text: string) => voiceRef.current.speak(text);
-  const pauseVoice = () => voiceRef.current.pause();
-  const resumeVoice = () => voiceRef.current.resume();
-  const stopVoice = () => voiceRef.current.stop();
+  const speakStep = (text: string) => voice.speak(text);
+  const pauseVoice = () => voice.pause();
+  const resumeVoice = () => voice.resume();
+  const stopVoice = () => voice.stop();
 
   const hasSteps = (displaySteps?.length ?? 0) > 0;
 
@@ -240,17 +181,17 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
 
       <header className="relative">
         <div className="container-wide pt-5 md:pt-8" data-hide-on-print="true">
-          <Link to="/recipes" className="link-underline text-[13px] tracking-tight text-ink-600">
-            <ArrowLeft className="rtl-flip me-1 inline h-3.5 w-3.5" /> {t('recipe.backToRecipes')}
+          <Link to="/recipes" className="-my-3 inline-flex min-h-11 items-center gap-1 text-[15px] text-ink-600 hover:text-ink-900">
+            <ArrowLeft className="rtl-flip h-4 w-4" /> {t('recipe.backToRecipes')}
           </Link>
         </div>
 
         <div className="container-wide mt-5 grid gap-8 md:grid-cols-12 md:gap-12">
           <div className="md:col-span-7">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-cream-200">
+            <div className="relative aspect-[4/3] overflow-hidden bg-cream-200 md:aspect-[5/4]">
               <RecipeImage src={r.image} alt={displayTitle} eager className="absolute inset-0 h-full w-full object-cover" />
               {r.youtube && (
-                <div className="absolute end-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-cream-50/90 px-3 py-1.5 text-[11px] font-medium tracking-tight text-ink-900 backdrop-blur-md">
+                <div className="absolute end-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-cream-50/90 px-3 py-1.5 text-[14px] font-medium tracking-tight text-ink-900 backdrop-blur-md">
                   <PlayCircle className="h-3.5 w-3.5" />
                   {t('recipe.videoBelow')}
                 </div>
@@ -259,24 +200,13 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
           </div>
 
           <div className="md:col-span-5 md:pt-6">
-            <div className="mb-5 flex flex-wrap items-center gap-2">
-              {r.category && (
-                <span className="eyebrow inline-flex items-center gap-1">
-                  <Utensils className="h-3 w-3" /> {displayCategory}
-                </span>
-              )}
-              {r.category && r.area && <span className="h-0.5 w-0.5 rounded-full bg-ink-300" />}
-              {r.area && (
-                <span className="eyebrow inline-flex items-center gap-1">
-                  <Globe className="h-3 w-3" /> {displayArea}
-                </span>
-              )}
-            </div>
-
             <h1 className="text-display-lg">{displayTitle}</h1>
+            <p className="mt-3 text-[16px] text-ink-500">
+              {[displayArea, displayCategory, r.readyInMinutes && (isAr ? `${r.readyInMinutes} دقيقة` : `${r.readyInMinutes} min`)].filter(Boolean).join(isAr ? '، ' : ', ')}
+            </p>
 
             {r.publisher && (
-              <p className="mt-5 text-sm tracking-tight text-ink-400">
+              <p className="mt-5 text-sm tracking-tight text-ink-500">
                 {t('recipe.recipeBy')} <span className="text-ink-600">{r.publisher}</span>
               </p>
             )}
@@ -293,19 +223,13 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
               </button>
               <button type="button" onClick={share} className="btn-outline">
                 <Share2 className="h-4 w-4" />
-                {t('common.share')}
+                {linkCopied ? t('common.copied') : t('common.share')}
               </button>
             </div>
 
             {/* SECONDARY TOOLBAR */}
             <div className="mt-4 flex flex-wrap gap-1.5" data-hide-on-print="true">
-              <ToolButton onClick={handlePrint} icon={<Printer className="h-3.5 w-3.5" />} label={t('common.print')} />
-              <ToolButton
-                onClick={handlePdf}
-                disabled={pdfBusy}
-                icon={pdfBusy ? <Download className="h-3.5 w-3.5 animate-pulse" /> : <FileDown className="h-3.5 w-3.5" />}
-                label={pdfBusy ? t('common.loading') : t('common.pdf')}
-              />
+              <ToolButton onClick={handlePrint} icon={<Printer className="h-3.5 w-3.5" />} label={isAr ? 'طباعة أو PDF' : 'Print or PDF'} />
               <ToolButton
                 onClick={handleCopyShoppingList}
                 icon={<ClipboardList className="h-3.5 w-3.5" />}
@@ -329,10 +253,10 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
               )}
             </div>
 
-            {r.tags && r.tags.length > 0 && (
+            {!isAr && r.tags && r.tags.length > 0 && (
               <div className="mt-7 flex flex-wrap gap-2" data-hide-on-print="true">
                 {r.tags.map((tag) => (
-                  <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-sage-50 px-3 py-1 text-xs font-medium tracking-tight text-sage-600">
+                  <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-sage-50 px-3 py-1 text-[14px] font-medium tracking-tight text-sage-600">
                     <Tag className="h-3 w-3" /> {tag}
                   </span>
                 ))}
@@ -343,58 +267,74 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
       </header>
 
       {/* PRINTABLE AREA — wraps ingredients + instructions for clean print + PDF */}
-      <div ref={printableRef} className="print-area">
-        <div className="container-wide mt-16 grid gap-10 md:grid-cols-12 md:gap-14">
+      <div className="print-area">
+        <h1 className="container-wide hidden text-3xl font-bold print:block">{displayTitle}</h1>
+        <div className="container-wide mt-12 grid gap-10 md:grid-cols-12 md:gap-14">
           {/* INGREDIENTS */}
           <aside className="md:col-span-4">
             <div className="md:sticky md:top-24">
               <p className="eyebrow mb-3">{t('recipe.youWillNeed')}</p>
               <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">{t('recipe.ingredients')}</h2>
 
+              {portion && (
+                <div className="mt-5 bg-sage-50 p-4 text-[15px] leading-relaxed text-ink-900" data-hide-on-print="true">
+                  <p>{isAr ? `نصيبك في خطتك: ${portion} من الحصة الواحدة.` : `Your share in the plan: ${portion} × one serving.`}</p>
+                  <button
+                    type="button"
+                    className="mt-1 min-h-11 font-semibold text-sage-700 underline underline-offset-4"
+                    onClick={() => setServings(servings === portion ? baseServings : portion)}
+                  >
+                    {servings === portion
+                      ? isAr ? 'اعرض مقادير الوصفة كاملة' : 'Show the full recipe'
+                      : isAr ? 'اعرض مقادير نصيبي فقط' : 'Show amounts for my share only'}
+                  </button>
+                </div>
+              )}
+
               {/* Servings scaler */}
               <div className="mt-5 flex items-center gap-2 rounded-full border border-ink-100 bg-cream-50 p-1" data-hide-on-print="true">
                 <button
                   type="button"
-                  onClick={() => setServings((s) => Math.max(1, s - 1))}
-                  className="grid h-8 w-8 place-items-center rounded-full text-ink-900 transition-colors hover:bg-ink-900 hover:text-cream-50 disabled:opacity-40"
+                  onClick={() => setServings((s) => Math.max(1, Math.ceil(s) - 1))}
+                  className="grid h-11 w-11 place-items-center rounded-full text-ink-900 transition-colors hover:bg-ink-900 hover:text-cream-50 disabled:opacity-40"
                   disabled={servings <= 1}
-                  aria-label="Decrease servings"
+                  aria-label={isAr ? 'حصة أقل' : 'Decrease servings'}
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
                 <div className="flex-1 text-center">
                   <span className="text-lg font-semibold tracking-tighter">{servings}</span>
-                  <span className="ms-1.5 text-[11px] uppercase tracking-widest text-ink-400">
+                  <span className="ms-1.5 text-[14px] text-ink-500">
                     {servings === 1 ? t('common.serving') : t('common.servings')}
                   </span>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setServings((s) => Math.min(99, s + 1))}
-                  className="grid h-8 w-8 place-items-center rounded-full text-ink-900 transition-colors hover:bg-ink-900 hover:text-cream-50"
-                  aria-label="Increase servings"
+                  onClick={() => setServings((s) => Math.min(99, Math.floor(s) + 1))}
+                  className="grid h-11 w-11 place-items-center rounded-full text-ink-900 transition-colors hover:bg-ink-900 hover:text-cream-50"
+                  aria-label={isAr ? 'حصة أكثر' : 'Increase servings'}
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
               </div>
 
-              {/* Unit toggle */}
-              <div className="mt-3 inline-flex rounded-full border border-ink-100 bg-cream-50 p-1 text-[11px]" data-hide-on-print="true">
+              {/* Unit toggle. Arabic keeps the recipe's own spoons, cups and grams. */}
+              {!isAr && <div className="mt-3 inline-flex rounded-full border border-ink-100 bg-cream-50 p-1 text-[13px]" data-hide-on-print="true">
                 {(['original', 'us', 'metric'] as const).map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => setSystem(s)}
-                    className={`rounded-full px-3 py-1.5 font-medium uppercase tracking-widest transition-colors ${
-                      system === s ? 'bg-ink-900 text-cream-50' : 'text-ink-400 hover:text-ink-900'
+                    className={`min-h-10 px-3 font-medium transition-colors ${
+                      system === s ? 'bg-sage-600 text-white' : 'text-ink-500 hover:text-ink-900'
                     }`}
                   >
                     {s === 'original' ? t('recipe.original') : s === 'us' ? t('recipe.us') : t('recipe.metric')}
                   </button>
                 ))}
-              </div>
+              </div>}
 
-              <p className="mt-3 text-[11px] tracking-tight text-ink-400" data-hide-on-print="true">
+              <p className="mt-3 text-[14px] tracking-tight text-ink-500" data-hide-on-print="true">
                 {servings !== baseServings || system !== 'original'
                   ? `${t('recipe.scaledFrom', { n: baseServings, servings: baseServings === 1 ? t('common.serving') : t('common.servings') })}${system !== 'original' ? ` · ${t('recipe.scaledFromUnits', { system: system.toUpperCase() })}` : ''}`
                   : t('recipe.asWrittenFor', { n: baseServings, servings: baseServings === 1 ? t('common.serving') : t('common.servings') })}
@@ -402,10 +342,10 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
 
               <ul className="mt-7 divide-y divide-ink-100">
                 {ingredientLines.length > 0 ? (
-                  ingredientLines.map((line: { measure?: string; name: string }, i: number) => (
+                  ingredientLines.map((line, i) => (
                     <li key={`${line.name}-${i}`} className="flex items-start gap-3.5 py-3">
                       <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-cream-100">
-                        <Salad className="h-3.5 w-3.5 text-ink-400" />
+                        <Salad className="h-3.5 w-3.5 text-ink-500" />
                       </span>
                       <span className="pt-1.5 text-sm leading-snug tracking-tight text-ink-900">
                         {line.measure ? (
@@ -420,7 +360,7 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
                     </li>
                   ))
                 ) : (
-                  <p className="mt-7 rounded-2xl bg-cream-100 p-5 text-sm text-ink-400">
+                  <p className="mt-7 rounded-2xl bg-cream-100 p-5 text-sm text-ink-500">
                     {t('recipe.sourceFallback')}
                   </p>
                 )}
@@ -444,7 +384,7 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
 
               {hasSteps ? (
                 <ol className="mt-8 space-y-8">
-                  {displaySteps!.map((step: string, i: number) => (
+                  {displaySteps!.map((step, i) => (
                     <StepRow
                       key={i}
                       step={step}
@@ -471,7 +411,7 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
             </div>
 
             {r.sourceUrl && (
-              <p className="text-sm tracking-tight text-ink-400">
+              <p className="text-sm tracking-tight text-ink-500">
                 <ChefHat className="me-2 inline h-3.5 w-3.5" />
                 {t('recipe.originalAt')}{' '}
                 <a href={r.sourceUrl} target="_blank" rel="noreferrer" className="link-underline text-ink-600">
@@ -484,7 +424,7 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
       </div>
 
       <div className="container-wide">
-        <NutritionCard ingredients={displayIngredients ?? []} servings={servings} />
+        {!r.id.startsWith('cdb-') && <NutritionCard ingredients={r.ingredients ?? []} servings={baseServings} known={r.nutrition} />}
       </div>
 
       {similar.length > 0 && (
@@ -520,7 +460,7 @@ function ToolButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex items-center gap-1.5 rounded-full border border-ink-100 bg-cream-50 px-3.5 py-2 text-[12px] font-medium tracking-tight text-ink-900 transition-all hover:border-ink-900 hover:bg-ink-900 hover:text-cream-50 disabled:opacity-50"
+      className="inline-flex items-center gap-1.5 border border-ink-200 bg-cream-50 min-h-11 px-3.5 text-[14px] font-medium tracking-tight text-ink-900 transition-all hover:border-ink-900 hover:bg-ink-900 hover:text-cream-50 disabled:opacity-50"
     >
       {icon}
       {label}
@@ -559,7 +499,7 @@ function StepRow({
             <button
               type="button"
               onClick={onSpeak}
-              className="inline-flex items-center gap-1 rounded-full bg-cream-100 px-2.5 py-1 text-[10px] uppercase tracking-widest text-ink-600 transition-colors hover:bg-ink-900 hover:text-cream-50"
+              className="inline-flex items-center gap-1 rounded-full bg-cream-100 px-2.5 py-1 min-h-9 text-[13px] text-ink-600 transition-colors hover:bg-ink-900 hover:text-cream-50"
             >
               <Volume2 className="h-3 w-3" /> {readStepLabel}
             </button>
@@ -576,7 +516,7 @@ function TimerChip({ timer }: { timer: DetectedTimer }) {
     <button
       type="button"
       onClick={() => (running ? stop() : start(timer.seconds))}
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium uppercase tracking-widest transition-colors ${
+      className={`inline-flex items-center gap-1.5 min-h-9 px-3 py-1 text-[13px] font-medium transition-colors ${
         running
           ? 'bg-terracotta-500 text-cream-50'
           : 'bg-cream-100 text-ink-700 hover:bg-ink-900 hover:text-cream-50'

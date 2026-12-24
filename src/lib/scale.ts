@@ -17,7 +17,8 @@ const UNICODE_FRACTIONS: Record<string, number> = {
 };
 
 // Matches: "1", "1.5", "1/2", "1 1/2", "½", "1 ½", "1 1 / 2"
-const QTY_RE = /^\s*(?:(\d+)\s+)?(?:(\d+\s*\/\s*\d+)|(\d+(?:\.\d+)?)|([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]))\s*/;
+// A whole number joins the next one only when that is a fraction: "4 6-ounce fillets" is four.
+const QTY_RE = /^\s*(?:(\d+)\s+(?=\d+\s*\/|[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]))?(?:(\d+\s*\/\s*\d+)|(\d+(?:\.\d+)?)|([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]))\s*/;
 
 export function parseQty(input: string): { value: number; rest: string } | null {
   if (!input) return null;
@@ -43,6 +44,8 @@ export function formatQty(n: number): string {
   if (!isFinite(n) || n <= 0) return '';
   // Pure integer
   if (Math.abs(n - Math.round(n)) < 0.005) return String(Math.round(n));
+  // "187 1/2 g" reads worse than "188 g".
+  if (n >= 20) return String(Math.round(n));
   // Try a tidy fraction
   try {
     const f = new Fraction(n).simplify(0.01);
@@ -80,7 +83,7 @@ const US_TO_METRIC: UnitConversion[] = [
 ];
 
 const METRIC_TO_US: UnitConversion[] = [
-  { fromUnits: ['ml', 'milliliter', 'milliliters'], toUnit: 'tsp', factor: 1 / 5, round: 0.25 },
+  { fromUnits: ['ml', 'milliliter', 'milliliters'], toUnit: 'cup', factor: 1 / 240, round: 0.25 },
   { fromUnits: ['l', 'liter', 'liters'], toUnit: 'cup', factor: 4.227, round: 0.25 },
   { fromUnits: ['g', 'gram', 'grams'], toUnit: 'oz', factor: 1 / 28.35, round: 0.1 },
   { fromUnits: ['kg', 'kilogram', 'kilograms'], toUnit: 'lb', factor: 2.205, round: 0.1 },
@@ -115,7 +118,12 @@ export function convertMeasure(measure: string, system: 'us' | 'metric'): string
   const table = system === 'metric' ? US_TO_METRIC : METRIC_TO_US;
   const found = findUnit(table, rest);
   if (!found) return `${formatQty(value)}${rest ? ' ' + rest.trim() : ''}`;
-  const newValue = round(value * found.conv.factor, found.conv.round);
+  // Below a quarter cup, spoons are the readable unit.
+  if (found.conv.toUnit === 'cup' && found.conv.factor === 1 / 240 && value < 60) {
+    const spoon = value < 15 ? { ml: 5, unit: 'tsp' } : { ml: 15, unit: 'tbsp' };
+    return `${formatQty(Math.max(0.25, round(value / spoon.ml, 0.25)))} ${spoon.unit}${found.tail}`;
+  }
+  const newValue = Math.max(found.conv.round, round(value * found.conv.factor, found.conv.round));
   return `${formatQty(newValue)} ${found.conv.toUnit}${found.tail}`;
 }
 
@@ -138,4 +146,32 @@ export function transformMeasure(
   let out = scaleMeasure(measure, factor);
   if (system !== 'original') out = convertMeasure(out, system);
   return out;
+}
+
+const HAS_AMOUNT = /[\d½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/;
+/** Weights and volumes inside a line: "2 cans tuna (340 g)", "علبة تونة (340 جرام)". */
+const INNER_WEIGHT = /(\d+(?:\.\d+)?)(?=\s?(?:g|kg|ml|oz|ounces?|جم|جرام|غرام|كغ|كيلو|مل)(?![A-Za-z\u0600-\u06FF]))/g;
+
+/**
+ * Scales an ingredient written as one line, amount and name together.
+ * `english` is the same ingredient in English: when an Arabic line spells its
+ * amount in words ("ملعقة كبيرة زيت"), it tells us an amount exists, and the
+ * factor is written after the line instead of being dropped.
+ */
+export function scaleLine(line: string, factor: number, system: 'us' | 'metric' | 'original', english = line): string {
+  const lead = parseQty(line);
+  let out = line;
+  if (Math.abs(factor - 1) > 0.001) {
+    const scaleInner = (s: string) => s.replace(INNER_WEIGHT, (n) => String(Math.round(Number(n) * factor)));
+    if (lead) {
+      // "4 6-ounce fillets": the count grows, the size of each does not.
+      const each = /^\(?\d+(?:\.\d+)?[ -](?:ounce|oz)/i.test(lead.rest);
+      const range = lead.rest.match(/^(-|–|to )\s*(\d+(?:\.\d+)?)/);
+      const rest = range ? `${range[1]}${formatQty(Number(range[2]) * factor)}${lead.rest.slice(range[0].length)}` : each ? lead.rest : scaleInner(lead.rest);
+      const glued = !/\s$/.test(line.slice(0, line.length - lead.rest.length)) || range;
+      out = `${formatQty(lead.value * factor)}${glued ? '' : ' '}${rest}`;
+    } else if (HAS_AMOUNT.test(line) && scaleInner(line) !== line) out = scaleInner(line);
+    else if (parseQty(english)) out = `${line} (× ${Number(factor.toFixed(2))})`;
+  }
+  return system === 'original' ? out : convertMeasure(out, system);
 }

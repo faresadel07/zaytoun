@@ -15,7 +15,7 @@
  * type interchangeably. Example: 'كرز' and 'كرز' (with shadda) both become
  * the same canonical form.
  */
-function normalizeArabic(s: string): string {
+export function normalizeArabic(s: string): string {
   return s
     .replace(/[ً-ٰٟ]/g, '') // tashkeel
     .replace(/[أإآٱ]/g, 'ا') // various alif → bare alif

@@ -71,7 +71,7 @@ export default function YouTubeEmbed({ url, title, thumbnail }: Props) {
             </span>
           </div>
           <div className="absolute bottom-0 start-0 end-0 p-5 text-start md:p-7">
-            <p className="text-[11px] uppercase tracking-widest text-cream-100/80">{t('recipe.watchTheRecipe')}</p>
+            <p className="text-[14px] text-cream-100/80">{t('recipe.watchTheRecipe')}</p>
             <p className="mt-1 text-lg font-semibold tracking-tight text-cream-50 md:text-xl">{title}</p>
           </div>
         </button>

@@ -8,7 +8,7 @@ import App from './App.tsx';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60 * 10, // 10 min — Spoonacular data is essentially static
+      staleTime: 1000 * 60 * 10, // 10 min: recipe data hardly changes
       gcTime: 1000 * 60 * 60, // 1 hr
       refetchOnWindowFocus: false,
       retry: (failureCount, err: unknown) => {

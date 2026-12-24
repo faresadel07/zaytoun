@@ -12,7 +12,8 @@ function readInitial(): Language {
   if (typeof window === 'undefined') return 'en';
   const stored = localStorage.getItem(STORAGE_KEY) as Language | null;
   if (stored === 'ar' || stored === 'en') return stored;
-  return 'en';
+  // First visit: follow the language the phone or browser is set to.
+  return navigator.language.toLowerCase().startsWith('ar') ? 'ar' : 'en';
 }
 
 function applyToDocument(lang: Language) {

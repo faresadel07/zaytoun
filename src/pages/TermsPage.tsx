@@ -1,101 +1,32 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Scale, Shield } from 'lucide-react';
 import { useTranslation } from '../i18n';
 
-const SECTIONS = [
-  's1', // Acceptance
-  's2', // Description
-  's3', // Use at own risk (recipes/health)
-  's4', // Intellectual property
-  's5', // Acceptable use
-  's6', // Third party content (YouTube, Spoonacular)
-  's7', // Donations (Ko-fi)
-  's8', // Disclaimer
-  's9', // Limitation of liability
-  's10', // Changes
-  's11', // Governing law
-  's12', // Contact
+const EMAIL = 'miggajigga6767@gmail.com';
+const TERMS: [title: [string, string], body: [string, string]][] = [
+  [['Free to use', 'الاستخدام مجاني'], ['Use the site for yourself, your family or your studies. Nothing here is sold.', 'استخدم الموقع لنفسك أو لعائلتك أو لدراستك. لا شيء هنا للبيع.']],
+  [['Not medical advice', 'ليس نصيحة طبية'], ['Plans and calories are estimates for healthy adults. Speak to a doctor first if you are pregnant, under 18, have a condition such as diabetes, heart or kidney disease, or take regular medicine. Stop an exercise that causes pain.', 'الخطط والسعرات تقديرات للبالغين الأصحاء. راجع طبيباً أولاً إن كنتِ حاملاً، أو كان عمرك أقل من 18، أو لديك مرض مثل السكري أو القلب أو الكلى، أو تأخذ دواءً دائماً. أوقف أي تمرين يسبب ألماً.']],
+  [['Check for allergens', 'انتبه للحساسية'], ['Filters read the ingredient names. They cannot see traces or what a brand adds, so read the packet if you have an allergy.', 'التصفية تقرأ أسماء المكونات فقط، ولا تعرف الآثار البسيطة أو ما تضيفه الشركات. إن كانت لديك حساسية فاقرأ العبوة.']],
+  [['Other people’s work', 'أعمال الآخرين'], ['Videos belong to their creators and play from YouTube. Many recipes and photos come from TheMealDB, TheCocktailDB, public health sites and Unsplash. Exercise photos come from the open Free Exercise DB. If something of yours should not be here, write to us and it will be removed.', 'الفيديوهات ملك لأصحابها وتُعرض من يوتيوب. كثير من الوصفات والصور من TheMealDB وTheCocktailDB ومواقع صحية عامة وUnsplash. صور التمارين من مكتبة Free Exercise DB المفتوحة. إن كان لك عمل لا تريده هنا فراسلنا ونحذفه.']],
+  [['No guarantee', 'بلا ضمان'], ['We correct mistakes when we find them, but the site is offered as it is.', 'نصحح الأخطاء عندما نجدها، لكن الموقع يُقدَّم كما هو.']],
 ];
 
 export default function TermsPage() {
-  const { t } = useTranslation();
+  const { language } = useTranslation();
+  const i = language === 'ar' ? 1 : 0;
+  useEffect(() => { document.title = ['Terms | Zaytoun', 'الشروط | زيتون'][i]; }, [i]);
 
   return (
-    <div>
-      {/* HERO */}
-      <section className="bg-cream-50 pt-10 pb-16 md:pt-16 md:pb-20">
-        <div className="container-narrow text-center">
-          <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-terracotta-500">
-            <Scale className="h-3 w-3" />
-            {t('terms.eyebrow')}
-          </p>
-          <h1 className="mt-5 text-[clamp(2.5rem,6vw,4.5rem)] font-bold leading-[1.05] tracking-tighter text-ink-900">
-            {t('terms.title1')}
-            <br />
-            <span className="text-terracotta-500">{t('terms.title2')}</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-ink-600 md:text-lg">
-            {t('terms.subtitle')}
-          </p>
-          <p className="mx-auto mt-4 text-[11px] uppercase tracking-widest text-ink-400">
-            {t('terms.lastUpdated')}
-          </p>
-        </div>
-      </section>
-
-      {/* INTRO CARD */}
-      <section className="container-wide -mt-4 md:-mt-6">
-        <div className="mx-auto max-w-3xl rounded-3xl border border-ink-100 bg-cream-100/60 p-6 md:p-8">
-          <div className="flex items-start gap-4">
-            <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-terracotta-50 text-terracotta-500">
-              <FileText className="h-5 w-5" />
-            </span>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-500">
-                {t('terms.introEyebrow')}
-              </p>
-              <p className="mt-2 text-[15px] leading-relaxed text-ink-900 md:text-[17px]">
-                {t('terms.intro')}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* NUMBERED SECTIONS */}
-      <section className="container-narrow mt-16 md:mt-24 space-y-12">
-        {SECTIONS.map((key, i) => (
-          <div key={key}>
-            <div className="flex items-baseline gap-4">
-              <span className="font-mono text-2xl font-bold tracking-tighter text-terracotta-500">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <h2 className="text-[clamp(1.4rem,2.5vw,1.75rem)] font-semibold leading-tight tracking-tighter text-ink-900">
-                {t(`terms.${key}Title`)}
-              </h2>
-            </div>
-            <p className="mt-4 ps-10 text-[15px] leading-relaxed text-ink-600 md:text-[17px]">
-              {t(`terms.${key}Body`)}
-            </p>
-          </div>
-        ))}
-      </section>
-
-      {/* CTA */}
-      <section className="container-narrow mt-20 py-16 text-center md:mt-28 md:py-24">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-terracotta-500">
-          {t('terms.ctaEyebrow')}
-        </p>
-        <p className="mt-5 text-2xl font-medium leading-snug tracking-tight text-ink-900 md:text-3xl">
-          {t('terms.ctaQuote')}
-        </p>
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-          <Link to="/privacy" className="btn-primary">
-            {t('terms.ctaPrivacy')}
-            <Shield className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
+    <div className="container-narrow pb-20 pt-8 text-[17px] leading-relaxed text-ink-600 md:pt-14">
+      <h1 className="text-3xl font-semibold leading-tight text-ink-900 md:text-5xl">{['Terms of use', 'شروط الاستخدام'][i]}</h1>
+      {TERMS.map(([title, body]) => (
+        <section key={title[0]} className="mt-8">
+          <h2 className="text-xl font-semibold text-ink-900">{title[i]}</h2>
+          <p className="mt-2">{body[i]}</p>
+        </section>
+      ))}
+      <p className="mt-8">{['Questions: ', 'للأسئلة: '][i]}<a href={`mailto:${EMAIL}`} className="font-medium text-ink-900 underline underline-offset-4"><bdi>{EMAIL}</bdi></a></p>
+      <p className="mt-10 text-[15px] text-ink-500">{['Last updated 24/12/2026.', 'آخر تحديث 24/12/2026.'][i]} <Link to="/privacy" className="font-medium text-ink-900 underline underline-offset-4">{['Privacy', 'الخصوصية'][i]}</Link></p>
     </div>
   );
 }

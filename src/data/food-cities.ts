@@ -7,16 +7,6 @@
 
 export type CityRegion = 'middle-east' | 'europe' | 'asia' | 'americas' | 'africa';
 
-export type CityVideoCategory = 'street' | 'restaurants' | 'market' | 'signature';
-
-export interface CityVideo {
-  videoId: string;
-  title: string;
-  titleAr?: string;
-  category: CityVideoCategory;
-  channel: string;
-}
-
 export interface FoodCity {
   id: string;
   name: string;
@@ -29,16 +19,15 @@ export interface FoodCity {
   blurbAr?: string;
   signatureDishes: string[];
   signatureDishesAr?: string[];
-  videos: CityVideo[];
   featured?: boolean;
 }
 
 export const CITY_REGIONS: { id: CityRegion; name: string; nameAr: string; tagline: string; taglineAr: string }[] = [
-  { id: 'middle-east', name: 'Middle East', nameAr: 'الشرق الأوسط', tagline: 'Where the spice routes still smell of cardamom.', taglineAr: 'حيث طرق التوابل لسا تفوح بهيل.' },
-  { id: 'europe', name: 'Europe', nameAr: 'أوروبا', tagline: 'Bistros, trattorias, and pintxos bars.', taglineAr: 'بيستروهات وتراتوريات وبارات بينتشوس.' },
-  { id: 'asia', name: 'Asia', nameAr: 'آسيا', tagline: 'Noodles before dawn, sushi at midnight.', taglineAr: 'نودلز قبل الفجر، سوشي بنص الليل.' },
-  { id: 'americas', name: 'Americas', nameAr: 'الأمريكتين', tagline: 'Pizza joints, taquerias, and parrilladas.', taglineAr: 'محلات بيتزا، تاكيريات، وباريّاداز.' },
-  { id: 'africa', name: 'Africa', nameAr: 'أفريقيا', tagline: 'Tagines, jollof, and street grills.', taglineAr: 'طاجين، جولوف، ومشاوي شارع.' },
+  { id: 'middle-east', name: 'Middle East', nameAr: 'الشرق الأوسط', tagline: 'Where the spice routes still smell of cardamom.', taglineAr: 'حيث ما زالت طرق التوابل تفوح برائحة الهيل.' },
+  { id: 'europe', name: 'Europe', nameAr: 'أوروبا', tagline: 'Bistros, trattorias, and pintxos bars.', taglineAr: 'مطاعم بيسترو، ومطاعم إيطالية شعبية، وحانات البينتشوس.' },
+  { id: 'asia', name: 'Asia', nameAr: 'آسيا', tagline: 'Noodles before dawn, sushi at midnight.', taglineAr: 'نودلز قبل الفجر، وسوشي في منتصف الليل.' },
+  { id: 'americas', name: 'Americas', nameAr: 'الأمريكتان', tagline: 'Pizza joints, taquerias, and parrilladas.', taglineAr: 'محلات البيتزا والتاكو والمشاوي.' },
+  { id: 'africa', name: 'Africa', nameAr: 'أفريقيا', tagline: 'Tagines, jollof, and street grills.', taglineAr: 'طواجن وأرز جولوف ومشاوي الشارع.' },
 ];
 
 export const FOOD_CITIES: FoodCity[] = [
@@ -53,14 +42,8 @@ export const FOOD_CITIES: FoodCity[] = [
     blurb: 'Foul, koshari, hawawshi, molokhia. The Nile valley kitchen at 1 a.m. is still going strong.',
     signatureDishes: ['Koshari', 'Ful medames', 'Hawawshi', 'Molokhia', 'Mahshi'],
     featured: true,
-    videos: [
-      { videoId: 'lH2OEqLNwTw', title: 'Cairo Street Food Tour - Egyptian breakfast', titleAr: 'جولة طعام شارع القاهرة - إفطار مصري', category: 'street', channel: 'Best Ever Food Review Show' },
-      { videoId: '_5gM6LeXSpA', title: 'Inside Egypt\'s most famous koshari restaurant', titleAr: 'داخل مطعم الكشري الأشهر في مصر', category: 'restaurants', channel: 'Mark Wiens' },
-      { videoId: 'UY3jPaLAA8E', title: 'Khan El Khalili spice market walk', titleAr: 'سوق التوابل خان الخليلي', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'pT0fpmuJzZ4', title: 'How real koshari is made', titleAr: 'كيف يتم صنع الكشري الحقيقي', category: 'signature', channel: 'Best Ever Food Review Show' },
-    ],
-    blurbAr: 'فول، كشري، حواوشي، ملوخية. مطبخ وادي النيل الساعة الواحدة صباحًا ما زال يعمل بقوة.',
-    signatureDishesAr: ['كشري', 'مدمس كامل', 'حواوشي', 'ملوخية', 'محشي'],
+    blurbAr: 'فول وكشري وحواوشي وملوخية. مطبخ وادي النيل ما زال في أوج نشاطه عند 1 بعد منتصف الليل.',
+    signatureDishesAr: ['كشري', 'فول مدمّس', 'حواوشي', 'ملوخية', 'محشي'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Cairo_Opera_House%2C_Al_Hurriyah_Park_and_the_Nile_river_%2814797782354%29.jpg/3840px-Cairo_Opera_House%2C_Al_Hurriyah_Park_and_the_Nile_river_%2814797782354%29.jpg',
   },
   {
@@ -73,14 +56,8 @@ export const FOOD_CITIES: FoodCity[] = [
     blurb: 'Mezze tables that never end. Falafel Sahyoun and Le Chef serve perfect manakish at sunrise.',
     signatureDishes: ['Mezze', 'Manakish', 'Falafel', 'Tabbouleh', 'Kibbeh'],
     featured: true,
-    videos: [
-      { videoId: 'qFlMEXcSPRY', title: 'Beirut food tour - Falafel Sahyoun + Manakish', titleAr: 'جولة طعام بيروت - فلافل صهيون + مناقيش', category: 'street', channel: 'Mark Wiens' },
-      { videoId: 'wQfQRTeNWUw', title: 'Lebanese mezze in Beirut', titleAr: 'المزة اللبنانية في بيروت', category: 'restaurants', channel: 'davidsbeenhere' },
-      { videoId: 'qFlMEXcSPRY', title: 'Souk in central Beirut', titleAr: 'سوق وسط بيروت', category: 'market', channel: 'Mark Wiens' },
-      { videoId: 'rGlrQfeSCBQ', title: 'How real tabbouleh is made', titleAr: 'كيف يتم صنع التبولة الحقيقية', category: 'signature', channel: 'Mediterranean Latin' },
-    ],
-    blurbAr: 'طاولات المزة التي لا تنتهي أبدًا. يقدم فلافل صهيون ولو شيف المناقيش المثالية عند شروق الشمس.',
-    signatureDishesAr: ['المزة', 'مناقيش', 'فلافل', 'تبولة', 'كبة'],
+    blurbAr: 'موائد مقبّلات لا تنتهي. وفلافل صهيون ومطعم لو شيف يقدّمان مناقيش متقنة مع شروق الشمس.',
+    signatureDishesAr: ['مازة', 'مناقيش', 'فلافل', 'تبولة', 'كبة'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/e/ea/Beyrouth_vue_a%C3%A9rienne.jpg',
   },
   {
@@ -92,14 +69,8 @@ export const FOOD_CITIES: FoodCity[] = [
     region: 'middle-east',
     blurb: 'Hummus served warm, kibbeh nayyeh, fattoush rich with dried sumac. The oldest continuously cooked kitchen on earth.',
     signatureDishes: ['Hummus', 'Fattoush', 'Kibbeh', 'Yabraq', 'Sheikh el-Mahshi'],
-    videos: [
-      { videoId: 'jVhlBQfvm8M', title: 'Damascus old city food walk', titleAr: 'دمشق المدينة القديمة طريق الطعام', category: 'street', channel: 'davidsbeenhere' },
-      { videoId: 'jOKupOiR0to', title: 'Syrian home cooking', titleAr: 'طبخ منزلي سوري', category: 'restaurants', channel: 'Joshua Weissman' },
-      { videoId: 'F1tShE_e3iY', title: 'Al-Hamidiyah souk', titleAr: 'سوق الحميدية', category: 'market', channel: 'Adventure Frigate' },
-      { videoId: 'qoEXgGOuFGw', title: 'Syrian kibbeh shaped by hand', titleAr: 'كبة سورية على شكل يدوي', category: 'signature', channel: 'Middle Eats' },
-    ],
-    blurbAr: 'يقدم الحمص دافئًا، كبة نية، فتوش غني بالسماق المجفف. أقدم مطبخ مطبوخ باستمرار على وجه الأرض.',
-    signatureDishesAr: ['حمص', 'فتوش', 'كبة', 'يبراق', 'الشيخ المحشي'],
+    blurbAr: 'حمّص يُقدّم دافئًا، وكبة نيّة، وفتوش غني بالسمّاق. أقدم مطبخ على وجه الأرض لم ينقطع الطبخ فيه.',
+    signatureDishesAr: ['حمّص', 'فتوش', 'كبة', 'يبرق', 'شيخ المحشي'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Damascus%2C_Syria%2C_Panoramic_view_of_Damascus.jpg/3840px-Damascus%2C_Syria%2C_Panoramic_view_of_Damascus.jpg',
   },
   {
@@ -112,14 +83,8 @@ export const FOOD_CITIES: FoodCity[] = [
     blurb: 'Kebab, simit, lokum, fish sandwiches by the Bosphorus. Two continents, one of the world\'s great food cities.',
     signatureDishes: ['Iskender', 'Lahmacun', 'Pide', 'Manti', 'Baklava'],
     featured: true,
-    videos: [
-      { videoId: 'cmAfg-aPmTQ', title: 'Istanbul street food guide', titleAr: 'دليل طعام الشارع في اسطنبول', category: 'street', channel: 'Mark Wiens' },
-      { videoId: '7snnRaC4t5c', title: 'Turkish kebab masters', titleAr: 'سادة الكباب التركي', category: 'restaurants', channel: 'Best Ever Food Review Show' },
-      { videoId: 'EZHQEHCfWcc', title: 'Egyptian Bazaar tour', titleAr: 'جولة البازار المصري', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'qpQHQyAahA0', title: 'How Iskender kebab is made', titleAr: 'طريقة عمل كباب اسكندر', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'كباب، سميت، حلقوم، شطائر السمك على مضيق البوسفور. قارتان، واحدة من أعظم مدن الطعام في العالم.',
-    signatureDishesAr: ['اسكندر', 'لحماكون', 'بيدا', 'مانتي', 'بقلاوة'],
+    blurbAr: 'كباب وسميت وراحة الحلقوم وساندويتش السمك على ضفاف البوسفور. مدينة في قارتين، ومن أعظم مدن الطعام في العالم.',
+    signatureDishesAr: ['إسكندر', 'لحم بعجين', 'بيده', 'مانتي', 'بقلاوة'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/c/cb/Historical_peninsula_and_modern_skyline_of_Istanbul.jpg',
   },
   {
@@ -131,14 +96,8 @@ export const FOOD_CITIES: FoodCity[] = [
     region: 'middle-east',
     blurb: 'Hashem hummus at 4 a.m., Habibah\'s kunafa, Sufra mansaf. A capital that wears its kitchen on its sleeve.',
     signatureDishes: ['Mansaf', 'Hummus', 'Kunafa', 'Maqluba', 'Shawarma'],
-    videos: [
-      { videoId: 'OuiTukvbBag', title: 'Amman street food tour - Hashem + Habibah', titleAr: 'جولة طعام شارع عمان - هاشم + حبيبة', category: 'street', channel: 'davidsbeenhere' },
-      { videoId: 'b4eq2qN2GdU', title: 'Jordanian mansaf at Sufra', titleAr: 'المنسف الأردني بالصفرة', category: 'restaurants', channel: 'Mark Wiens' },
-      { videoId: '7e_xFKxQgcQ', title: 'Downtown Amman souk', titleAr: 'سوق وسط عمان', category: 'market', channel: 'Best Ever Food Review Show' },
-      { videoId: '5kAfQrqmVOA', title: 'How mansaf is made', titleAr: 'كيف يصنع المنسف', category: 'signature', channel: 'Middle Eats' },
-    ],
-    blurbAr: 'حمص هاشم الساعة 4 صباحا، كنافة حبيبة، منسف سفرة. عاصمة ترتدي مطبخها على جعبتها.',
-    signatureDishesAr: ['منسف', 'حمص', 'كنافة', 'مقلوبة', 'شاورما'],
+    blurbAr: 'حمّص هاشم عند 4 فجرًا، وكنافة حبيبة، ومنسف سفرة. عاصمة تعتز بمطبخها ولا تخفيه.',
+    signatureDishesAr: ['منسف', 'حمّص', 'كنافة', 'مقلوبة', 'شاورما'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/2/24/New_Abdali_2024.png',
   },
   {
@@ -151,14 +110,8 @@ export const FOOD_CITIES: FoodCity[] = [
     blurb: 'Tagine bubbling in clay, mint tea poured from a meter up, Jemaa el-Fnaa stalls at sundown.',
     signatureDishes: ['Tagine', 'Couscous', 'Pastilla', 'Harira', 'Mechoui'],
     featured: true,
-    videos: [
-      { videoId: 'YvwTb3-h7tA', title: 'Marrakech street food at Jemaa el-Fnaa', titleAr: 'طعام الشارع في مراكش في جامع الفنا', category: 'street', channel: 'Mark Wiens' },
-      { videoId: 'ELvDM5LIqVU', title: 'Moroccan tagine restaurant tour', titleAr: 'جولة في مطعم الطاجين المغربي', category: 'restaurants', channel: 'davidsbeenhere' },
-      { videoId: 'IkbnPPYbCmw', title: 'Marrakech spice souk', titleAr: 'سوق التوابل بمراكش', category: 'market', channel: 'Best Ever Food Review Show' },
-      { videoId: 'pmlmlhmJhWk', title: 'Real Moroccan tagine cooking', titleAr: 'الطبخ المغربي الحقيقي الطاجين', category: 'signature', channel: 'Vincenzo\'s Plate' },
-    ],
-    blurbAr: 'الطاجين يغلي في الطين، والشاي بالنعناع يُسكب من ارتفاع متر واحد، وجامع الفنا متوقف عند غروب الشمس.',
-    signatureDishesAr: ['طاجين', 'الكسكس', 'باستيلا', 'حريرة', 'مشوي'],
+    blurbAr: 'طاجين يغلي في الفخار، وشاي بالنعناع يُصب من ارتفاع متر، وأكشاك ساحة جامع الفنا عند الغروب.',
+    signatureDishesAr: ['طاجين', 'كسكس', 'بسطيلة', 'حريرة', 'مشوي'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/9/9c/Pavillon_Menarag%C3%A4rten.jpg',
   },
   {
@@ -166,18 +119,12 @@ export const FOOD_CITIES: FoodCity[] = [
     name: 'Dubai',
     nameAr: 'دبي',
     country: 'UAE',
-    countryAr: 'الإمارات',
+    countryAr: 'الإمارات العربية المتحدة',
     region: 'middle-east',
     blurb: 'A global crossroads on a plate: Levantine, Emirati, Indian, Filipino, all kept high standard.',
     signatureDishes: ['Machboos', 'Harees', 'Luqaimat', 'Karak', 'Shawarma'],
-    videos: [
-      { videoId: 'GgSMt9F4n8U', title: 'Dubai street food tour', titleAr: 'جولة طعام شارع دبي', category: 'street', channel: 'davidsbeenhere' },
-      { videoId: 'OkOwSlT_NPI', title: 'Dubai fine dining scene', titleAr: 'مشهد تناول الطعام الفاخر في دبي', category: 'restaurants', channel: 'Mark Wiens' },
-      { videoId: 'RtKBM7nNbTA', title: 'Deira spice market', titleAr: 'سوق التوابل ديرة', category: 'market', channel: 'Best Ever Food Review Show' },
-      { videoId: 'k2-D-WUNbWE', title: 'Emirati machboos cooking', titleAr: 'طبخ المجبوس الإماراتي', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'مفترق طرق عالمي على طبق من ذهب: المشرقي، الإماراتي، الهندي، الفلبيني، جميعهم حافظوا على مستويات عالية.',
-    signatureDishesAr: ['مجبوس', 'هريس', 'اللقيمات', 'الكرك', 'شاورما'],
+    blurbAr: 'ملتقى العالم في طبق: شامي وإماراتي وهندي وفلبيني، وكلها بمستوى عالٍ.',
+    signatureDishesAr: ['مجبوس', 'هريس', 'لقيمات', 'كرك', 'شاورما'],
     image: 'https://upload.wikimedia.org/wikipedia/en/thumb/c/c7/Burj_Khalifa_2021.jpg/3840px-Burj_Khalifa_2021.jpg',
   },
   {
@@ -189,14 +136,8 @@ export const FOOD_CITIES: FoodCity[] = [
     region: 'middle-east',
     blurb: 'Souq Waqif perfumeries, fish at the Corniche, modern Qatari cooking at Idam and Al Mourjan.',
     signatureDishes: ['Machboos', 'Madrouba', 'Harees', 'Thareed', 'Luqaimat'],
-    videos: [
-      { videoId: 'Ds60GFsJTL8', title: 'Doha Souq Waqif walk', titleAr: 'الدوحة سوق واقف', category: 'street', channel: 'davidsbeenhere' },
-      { videoId: '6gN6QyT_mUk', title: 'Qatari home cooking', titleAr: 'طبخ منزلي قطري', category: 'restaurants', channel: 'Mark Wiens' },
-      { videoId: 'sP9DjLDxOew', title: 'Souq Waqif spices and gold', titleAr: 'سوق واقف بهارات و ذهب', category: 'market', channel: 'Best Ever Food Review Show' },
-      { videoId: '7nORIBYGz0c', title: 'Qatari machboos', titleAr: 'مجبوس قطري', category: 'signature', channel: 'Settle Down' },
-    ],
-    blurbAr: 'محلات العطور في سوق واقف، والأسماك على الكورنيش، والطبخ القطري الحديث في إدام والمرجان.',
-    signatureDishesAr: ['مجبوس', 'مضروبة', 'هريس', 'ثريد', 'اللقيمات'],
+    blurbAr: 'محلات العطور في سوق واقف، والسمك على الكورنيش، والمطبخ القطري العصري في إدام والمرجان.',
+    signatureDishesAr: ['مجبوس', 'مضروبة', 'هريس', 'ثريد', 'لقيمات'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/2/26/The_Pearl_Marina_in_Nov_2013.jpg',
   },
 
@@ -211,14 +152,8 @@ export const FOOD_CITIES: FoodCity[] = [
     blurb: 'Boulangeries from dawn. Bistros at lunch. Brasseries at midnight. The blueprint for the modern restaurant.',
     signatureDishes: ['Croissant', 'Steak frites', 'Cassoulet', 'Boeuf bourguignon', 'Tarte tatin'],
     featured: true,
-    videos: [
-      { videoId: 'lTYRDFRBJ_w', title: 'Paris food tour', titleAr: 'جولة باريس الغذائية', category: 'street', channel: 'Mark Wiens' },
-      { videoId: 'cMtkSAfFdHI', title: 'Best bistros in Paris', titleAr: 'أفضل الحانات الصغيرة في باريس', category: 'restaurants', channel: 'Eater' },
-      { videoId: '_OuzCgGgQEU', title: 'Rue Mouffetard market', titleAr: 'سوق شارع موفيتارد', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'lTYRDFRBJ_w', title: 'How real croissants are made', titleAr: 'كيف يتم صنع الكرواسون الحقيقي', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'بولانجيري من الفجر. الحانات الصغيرة في الغداء. الحانات في منتصف الليل. مخطط للمطعم الحديث.',
-    signatureDishesAr: ['كرواسون', 'شريحة لحم فريتس', 'كاسوليت', 'بوف بورغينيون', 'تارت تاتن'],
+    blurbAr: 'مخابز منذ الفجر، ومطاعم بيسترو في الغداء، ومطاعم براسري في منتصف الليل. إنها النموذج الأول للمطعم الحديث.',
+    signatureDishesAr: ['كرواسون', 'ستيك مع البطاطا المقلية', 'كاسوليه', 'لحم بقري على الطريقة البورغونية', 'تارت تاتان'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques%2C_Paris_ao%C3%BBt_2014_%282%29.jpg/3840px-La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques%2C_Paris_ao%C3%BBt_2014_%282%29.jpg',
   },
   {
@@ -230,14 +165,8 @@ export const FOOD_CITIES: FoodCity[] = [
     region: 'europe',
     blurb: 'Bouchons, salade lyonnaise, quenelles. Paul Bocuse\'s home town and the gastronomy capital of France.',
     signatureDishes: ['Quenelle', 'Salade lyonnaise', 'Andouillette', 'Tarte aux pralines', 'Cervelle de canut'],
-    videos: [
-      { videoId: 'F4bWGy2-bcA', title: 'Lyon bouchon tour', titleAr: 'جولة ليون بوشون', category: 'street', channel: 'Eater' },
-      { videoId: 'qsQ5mlGYIE0', title: 'Inside Paul Bocuse Auberge', titleAr: 'داخل بول بوكوز أوبيرج', category: 'restaurants', channel: 'Eater' },
-      { videoId: 'fjPJsKEZqAo', title: 'Les Halles Paul Bocuse', titleAr: 'ليه هالس بول بوكوز', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'kFOQwbLgJTM', title: 'Real coq au vin', titleAr: 'حقيقي كوك أو فين', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'بوشون، سلطة ليونيز، كوينيل. مسقط رأس بول بوكوز وعاصمة فن الطهو في فرنسا.',
-    signatureDishesAr: ['كوينيل', 'سلطة ليونيز', 'أندويليت', 'تارت أو حلوى الشيكولاتة', 'سيرفيل دي كانوت'],
+    blurbAr: 'مطاعم البوشون، وسلطة ليون، وأصابع الكينيل. مسقط رأس بول بوكوز وعاصمة فن الطهي في فرنسا.',
+    signatureDishesAr: ['كينيل', 'سلطة ليون', 'سجق على طريقة ليون', 'تارت اللوز المحلّى الوردي', 'سيرفيل دو كانو (جبن طازج بالأعشاب)'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Lyon-part-dieu-2023.jpg/3840px-Lyon-part-dieu-2023.jpg',
   },
   {
@@ -250,14 +179,8 @@ export const FOOD_CITIES: FoodCity[] = [
     blurb: 'Cacio e pepe, carbonara, amatriciana. Four simple pastas that defined a city.',
     signatureDishes: ['Cacio e pepe', 'Carbonara', 'Amatriciana', 'Saltimbocca', 'Maritozzo'],
     featured: true,
-    videos: [
-      { videoId: 'g30JEU54XEM', title: 'Rome pasta tour', titleAr: 'جولة المعكرونة في روما', category: 'street', channel: 'Mark Wiens' },
-      { videoId: 'ZHa3LSXcyOQ', title: 'Best trattorias in Rome', titleAr: 'أفضل المطاعم في روما', category: 'restaurants', channel: 'Eater' },
-      { videoId: 'h-iWAS_jJNg', title: 'Campo de\' Fiori market', titleAr: 'سوق كامبو دي فيوري', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: '3AAdKl1UYZs', title: 'How real carbonara is made', titleAr: 'كيف يتم صنع كاربونارا الحقيقية', category: 'signature', channel: 'Vincenzo\'s Plate' },
-    ],
-    blurbAr: 'كاسيو إي بيبي، كاربونارا، أماتريسيانا. أربع معكرونات بسيطة تحدد المدينة.',
-    signatureDishesAr: ['كاسيو إي بيبي', 'كاربونارا', 'أماتريسيانا', 'سالتيمبوككا', 'ماريتوزو'],
+    blurbAr: 'كاتشو إي بيبي وكاربونارا وأماتريتشانا. أربعة أصناف معكرونة بسيطة صنعت هوية مدينة.',
+    signatureDishesAr: ['كاتشو إي بيبي', 'كاربونارا', 'أماتريتشانا', 'سالتيمبوكا', 'ماريتوتسو'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/7/7e/Trevi_Fountain%2C_Rome%2C_Italy_2_-_May_2007.jpg',
   },
   {
@@ -270,14 +193,8 @@ export const FOOD_CITIES: FoodCity[] = [
     blurb: 'Pizza Margherita was born here. Sofia Loren\'s caprese, sfogliatelle, ragu napoletano.',
     signatureDishes: ['Pizza Margherita', 'Sfogliatella', 'Ragù napoletano', 'Pasta alla Genovese', 'Babà'],
     featured: true,
-    videos: [
-      { videoId: 'qzGxqkfzQq8', title: 'Naples pizza pilgrimage', titleAr: 'نابولي بيتزا الحج', category: 'street', channel: 'Mark Wiens' },
-      { videoId: 'KbsLLImg4cE', title: 'L\'Antica Pizzeria da Michele', titleAr: 'لانتيكا بيتزا دا ميشيل', category: 'restaurants', channel: 'Vincenzo\'s Plate' },
-      { videoId: '0e-LCNkkKpw', title: 'Pignasecca market', titleAr: 'سوق بيناسيكا', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'fM5sBaglI5g', title: 'Real Neapolitan pizza dough', titleAr: 'عجينة البيتزا النابولية الحقيقية', category: 'signature', channel: 'Vincenzo\'s Plate' },
-    ],
-    blurbAr: 'ولدت هنا بيتزا مارجريتا. كابريزي صوفيا لورين، sfogliatelle، راجو نابوليتانو.',
-    signatureDishesAr: ['بيتزا مارجريتا', 'سفوجلياتيلا', 'راجو نابوليتانو', 'معكرونة ألا جينوفيز', 'بابا'],
+    blurbAr: 'هنا وُلدت بيتزا مارغريتا. وهنا سلطة كابريزي صوفيا لورين، والسفولياتيلي، وصلصة الراغو النابولية.',
+    signatureDishesAr: ['بيتزا مارغريتا', 'سفولياتيلا', 'راغو نابولي', 'معكرونة على طريقة جنوة', 'بابا'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Napoli_-_Maschio_Angioino_-_202209302342_3.jpg/3840px-Napoli_-_Maschio_Angioino_-_202209302342_3.jpg',
   },
   {
@@ -289,14 +206,8 @@ export const FOOD_CITIES: FoodCity[] = [
     region: 'europe',
     blurb: 'Tapas at 11 p.m., bocadillo de calamares at 1 a.m., churros con chocolate at sunrise.',
     signatureDishes: ['Tapas', 'Cocido madrileño', 'Bocadillo de calamares', 'Churros con chocolate', 'Patatas bravas'],
-    videos: [
-      { videoId: 'OcuACiYsTRc', title: 'Madrid tapas crawl', titleAr: 'مدريد تاباس الزحف', category: 'street', channel: 'davidsbeenhere' },
-      { videoId: 'd0YkfQbBT0Y', title: 'Madrid tabernas', titleAr: 'تابيرناس مدريد', category: 'restaurants', channel: 'Eater' },
-      { videoId: 'Mt2YnYrZbHA', title: 'Mercado de San Miguel', titleAr: 'ميركادو دي سان ميغيل', category: 'market', channel: 'Mark Wiens' },
-      { videoId: 'KsDQH4O8B-A', title: 'Real Spanish paella', titleAr: 'الباييلا الاسبانية الحقيقية', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'تاباس في الساعة 11 مساءً، بوكاديلو دي كالاماريس في الساعة 1 صباحًا، تشوروس كون شوكولاتة عند شروق الشمس.',
-    signatureDishesAr: ['تاباس', 'كوكيدو مادريلينيو', 'بوكاديلو دي كالاماريس', 'تشوروس كون شوكولاتة', 'باتاتاس برافاس'],
+    blurbAr: 'تاباس عند 11 ليلًا، وساندويتش الحبّار عند 1 بعد منتصف الليل، وتشوروس بالشوكولاتة مع شروق الشمس.',
+    signatureDishesAr: ['تاباس', 'يخنة مدريد بالحمّص', 'ساندويتش الحبّار المقلي', 'تشوروس بالشوكولاتة', 'بطاطا برافاس'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/a/af/Plaza_Mayor_De_Madrid_%28215862629%29_edited.jpeg',
   },
   {
@@ -308,14 +219,8 @@ export const FOOD_CITIES: FoodCity[] = [
     region: 'europe',
     blurb: 'Bacalhau, pasteis de nata, sardines on the grill. A city that smells like the Atlantic at noon.',
     signatureDishes: ['Pastel de nata', 'Bacalhau à brás', 'Sardinhas assadas', 'Bifana', 'Caldo verde'],
-    videos: [
-      { videoId: 'M2GAFNXG7yU', title: 'Lisbon street food + pasteis', titleAr: 'طعام شارع لشبونة + باستيس', category: 'street', channel: 'davidsbeenhere' },
-      { videoId: 'Tnm7e88xlqQ', title: 'Lisbon taverns', titleAr: 'حانات لشبونة', category: 'restaurants', channel: 'Eater' },
-      { videoId: '0wWQcOgntbA', title: 'Time Out Market Lisbon', titleAr: 'تايم أوت ماركت لشبونة', category: 'market', channel: 'Mark Wiens' },
-      { videoId: 'fy9PCJcjY80', title: 'Pasteis de Belém secret', titleAr: 'سر باستيس دي بيليم', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'باكالهاو، باستيس دي ناتا، السردين على الشواية. مدينة تفوح منها رائحة المحيط الأطلسي عند الظهيرة.',
-    signatureDishesAr: ['باستيل دي ناتا', 'باكالهاو براس', 'ساردينهاس أساداس', 'بيفانا', 'كالدو الأخضر'],
+    blurbAr: 'باكالاو، وباستيل دي ناتا، وسردين على الشواية. مدينة تفوح برائحة الأطلسي عند الظهيرة.',
+    signatureDishesAr: ['باستيل دي ناتا', 'باكالاو على طريقة براس', 'سردين مشوي', 'بيفانا (ساندويتش لحم)', 'حساء كالدو فيردي الأخضر'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/f/f2/Lisboa_-_Portugal_%2852597836992%29.jpg',
   },
   {
@@ -327,14 +232,8 @@ export const FOOD_CITIES: FoodCity[] = [
     region: 'europe',
     blurb: 'Chicken tikka masala at Brick Lane, fish and chips at Poppies, salt beef bagels at Beigel Bake.',
     signatureDishes: ['Fish and chips', 'Chicken tikka masala', 'Sunday roast', 'Salt beef bagel', 'Cornish pasty'],
-    videos: [
-      { videoId: 'jjlmPNw50dQ', title: 'London street food at Borough', titleAr: 'طعام شوارع لندن في بورو', category: 'street', channel: 'Mark Wiens' },
-      { videoId: '8YjGCpvkLwY', title: 'Best London restaurants', titleAr: 'أفضل مطاعم لندن', category: 'restaurants', channel: 'Eater' },
-      { videoId: 'jOl1mFZxV-w', title: 'Borough Market tour', titleAr: 'جولة في سوق بورو', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'p4u_d_kI6Mc', title: 'Real fish and chips', titleAr: 'السمك الحقيقي وشرائح البطاطس المقلية', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'دجاج تيكا ماسالا في بريك لين، وسمك ورقائق البطاطس في بوبيز، وكعك اللحم البقري المملح في بيجيل بيك.',
-    signatureDishesAr: ['السمك وشرائح البطاطس المقلية', 'دجاج تكا ماسالا', 'مشوي يوم الأحد', 'خبز لحم البقر المملح', 'فطيرة الكورنيش'],
+    blurbAr: 'دجاج تيكا ماسالا في شارع بريك لين، والسمك والبطاطا في مطعم بوبيز، وبيغل اللحم المملّح في بيغل بيك.',
+    signatureDishesAr: ['سمك وبطاطا مقلية', 'دجاج تيكا ماسالا', 'مشوي يوم الأحد', 'بيغل باللحم المملّح', 'فطيرة كورنوال'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/6/67/London_Skyline_%28125508655%29.jpeg',
   },
   {
@@ -346,14 +245,8 @@ export const FOOD_CITIES: FoodCity[] = [
     region: 'europe',
     blurb: 'Noma. New Nordic cuisine. Smørrebrød and hot dogs and Torvehallerne market.',
     signatureDishes: ['Smørrebrød', 'Frikadeller', 'Stegt flæsk', 'Hot dog with crispy onions', 'Æbleskiver'],
-    videos: [
-      { videoId: 'XwhzVJ7nzGE', title: 'Copenhagen New Nordic tour', titleAr: 'جولة كوبنهاغن الجديدة في الشمال', category: 'street', channel: 'Eater' },
-      { videoId: '6t-vCsKWqLg', title: 'Inside Noma', titleAr: 'داخل نوما', category: 'restaurants', channel: 'Eater' },
-      { videoId: 'YzojCKDkU-w', title: 'Torvehallerne market', titleAr: 'سوق تورفيهاليرن', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'XwhzVJ7nzGE', title: 'Real smørrebrød', titleAr: 'صغير حقيقي', category: 'signature', channel: 'Mark Wiens' },
-    ],
-    blurbAr: 'نوما. المطبخ الاسكندنافي الجديد. Smørrebrød والهوت دوج وسوق Torvehallerne.',
-    signatureDishesAr: ['سموربرود', 'فريكادلر', 'ستيجت فلاسك', 'نقانق مع بصل مقرمش', 'إيبلسكيفر'],
+    blurbAr: 'نوما، والمطبخ الإسكندنافي الجديد، وساندويتشات سموربرود، والنقانق، وسوق تورفهالرنه.',
+    signatureDishesAr: ['سموربرود (ساندويتش مفتوح)', 'فريكاديلر (كرات لحم)', 'شرائح لحم مقلية مقرمشة', 'هوت دوغ بالبصل المقرمش', 'إيبلسكيفر (كرات فطائر)'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/2018_-_Christiansborg_from_the_Marble_Bridge.jpg/3840px-2018_-_Christiansborg_from_the_Marble_Bridge.jpg',
   },
 
@@ -368,14 +261,8 @@ export const FOOD_CITIES: FoodCity[] = [
     blurb: 'The most Michelin-starred city on earth. Sukiyabashi Jiro, Ryugin, Den, plus 200 ramen shops on one block.',
     signatureDishes: ['Sushi', 'Ramen', 'Tempura', 'Tonkatsu', 'Yakitori'],
     featured: true,
-    videos: [
-      { videoId: 'gQ4tHV6Co64', title: 'Tokyo street food tour', titleAr: 'جولة طعام شارع طوكيو', category: 'street', channel: 'Mark Wiens' },
-      { videoId: '3uFm2sLNDpY', title: 'Inside best Tokyo sushi', titleAr: 'داخل أفضل سوشي طوكيو', category: 'restaurants', channel: 'Eater' },
-      { videoId: 'AnVF3eqVx3Y', title: 'Tsukiji outer market', titleAr: 'سوق تسوكيجي الخارجي', category: 'market', channel: 'TabiEats' },
-      { videoId: 'JX1TQAIs2WI', title: 'How real tonkotsu ramen is made', titleAr: 'كيف يتم صنع تونكوتسو رامين الحقيقي', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'المدينة الأكثر حصولاً على نجمة ميشلان على وجه الأرض. سوكياباشي جيرو، ريوجين، دين، بالإضافة إلى 200 متجر رامين في مبنى واحد.',
-    signatureDishesAr: ['سوشي', 'رامين', 'تمبورا', 'تونكاتسو', 'ياكيتوري'],
+    blurbAr: 'أكثر مدن الأرض حصدًا لنجوم ميشلان. سوكياباشي جيرو وريوجين ودين، إضافة إلى 200 محل رامن في حي واحد.',
+    signatureDishesAr: ['سوشي', 'رامن', 'تمبورا', 'تونكاتسو (شرائح لحم مقلية)', 'ياكيتوري'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/b/b2/Skyscrapers_of_Shinjuku_2009_January.jpg',
   },
   {
@@ -387,14 +274,8 @@ export const FOOD_CITIES: FoodCity[] = [
     region: 'asia',
     blurb: 'Kuidaore, "eat until you drop." Takoyaki, okonomiyaki, kushikatsu. The food-first counterpart to refined Kyoto.',
     signatureDishes: ['Takoyaki', 'Okonomiyaki', 'Kushikatsu', 'Tako sashimi', 'Negiyaki'],
-    videos: [
-      { videoId: 'fz9G9yDBdRk', title: 'Osaka Dotonbori street food', titleAr: 'طعام شارع أوساكا دوتونبوري', category: 'street', channel: 'Mark Wiens' },
-      { videoId: 'qdRSkBZUlVU', title: 'Osaka okonomiyaki masters', titleAr: 'سادة أوساكا أوكونومياكي', category: 'restaurants', channel: 'TabiEats' },
-      { videoId: 'EHaIAGUBJ-Q', title: 'Kuromon market tour', titleAr: 'جولة سوق كورومون', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'X8mIkSpAxKs', title: 'How real okonomiyaki', titleAr: 'كم هو حقيقي أوكونوميياكي', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'كويدور، "تناول الطعام حتى تسقط." تاكوياكي، أوكونوميياكي، كوشيكاتسو. النظير الغذائي الأول لبروتوكول كيوتو المكرر.',
-    signatureDishesAr: ['تاكوياكي', 'أوكونومياكي', 'كوشيكاتسو', 'تاكو ساشيمي', 'نيجياكي'],
+    blurbAr: 'كويداوريه، أي «كُل حتى تسقط». تاكوياكي وأوكونومياكي وكوشيكاتسو. مدينة الأكل أولًا، في مقابل كيوتو الراقية.',
+    signatureDishesAr: ['تاكوياكي', 'أوكونومياكي', 'كوشيكاتسو', 'ساشيمي الأخطبوط', 'نيغياكي'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Osaka_Castle_02bs3200.jpg/3840px-Osaka_Castle_02bs3200.jpg',
   },
   {
@@ -407,14 +288,8 @@ export const FOOD_CITIES: FoodCity[] = [
     blurb: 'Boat noodles, pad thai, mango sticky rice. Jay Fai\'s Michelin-starred crab omelette is on a street corner.',
     signatureDishes: ['Pad thai', 'Boat noodles', 'Mango sticky rice', 'Tom yum', 'Khao soi'],
     featured: true,
-    videos: [
-      { videoId: '6vKaUq3epXg', title: 'Bangkok street food guide', titleAr: 'دليل طعام شوارع بانكوك', category: 'street', channel: 'Mark Wiens' },
-      { videoId: '8M7eXk_jJYE', title: 'Inside Jay Fai', titleAr: 'داخل جاي فاي', category: 'restaurants', channel: 'Best Ever Food Review Show' },
-      { videoId: 'TZyD3qiD5ks', title: 'Or Tor Kor market', titleAr: 'أو سوق تور كور', category: 'market', channel: 'Mark Wiens' },
-      { videoId: 'Z9XYR_dN5Q4', title: 'How real pad thai', titleAr: 'كيف وسادة التايلاندية الحقيقية', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'نودلز القارب، باد تاي، أرز مانجو. تقع عجة السلطعون الحائزة على نجمة ميشلان من جاي فاي على زاوية الشارع.',
-    signatureDishesAr: ['الوسادة التايلاندية', 'نودلز القارب', 'أرز مانجو لزج', 'توم يم', 'خاو سوي'],
+    blurbAr: 'نودلز القوارب، وباد تاي، وأرز لزج بالمانجو. وعجة السلطعون عند جاي فاي الحائزة نجمة ميشلان تجدها على ناصية شارع.',
+    signatureDishesAr: ['باد تاي', 'نودلز القوارب', 'أرز لزج بالمانجو', 'توم يام', 'خاو سوي'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/7/7d/4Y1A1159_Bangkok_%2833536795515%29.jpg',
   },
   {
@@ -427,14 +302,8 @@ export const FOOD_CITIES: FoodCity[] = [
     blurb: 'Pho for breakfast, bun cha for lunch, egg coffee at sunset. A walking food capital.',
     signatureDishes: ['Pho', 'Bun cha', 'Banh mi', 'Cha ca', 'Egg coffee'],
     featured: true,
-    videos: [
-      { videoId: 'TppoBOzfO7w', title: 'Hanoi street food walk', titleAr: 'مسيرة طعام شارع هانوي', category: 'street', channel: 'Mark Wiens' },
-      { videoId: 'OkSAY9oRHvA', title: 'Bun cha 100 years old', titleAr: 'بون تشا 100 سنة', category: 'restaurants', channel: 'Best Ever Food Review Show' },
-      { videoId: 'mU-T7lDxIFc', title: 'Hanoi old quarter market', titleAr: 'سوق الحي القديم في هانوي', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'rhwSp6dkMGw', title: 'Real pho recipe', titleAr: 'وصفة فو حقيقية', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'فو على الإفطار، بون تشا على الغداء، قهوة البيض عند غروب الشمس. رأس المال الغذائي المشي.',
-    signatureDishesAr: ['فو', 'بون تشا', 'بانه مي', 'تشا كاليفورنيا', 'قهوة البيض'],
+    blurbAr: 'حساء الفو على الفطور، وبون تشا على الغداء، وقهوة البيض عند الغروب. عاصمة طعام تكتشفها مشيًا.',
+    signatureDishesAr: ['حساء الفو', 'بون تشا', 'بان مي', 'تشا كا (سمك فيتنامي)', 'قهوة البيض'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/8/8e/Hanoi_skyline_with_Ba_Vi_Mountain.jpg',
   },
   {
@@ -446,15 +315,8 @@ export const FOOD_CITIES: FoodCity[] = [
     region: 'asia',
     blurb: 'Hawker centres with Michelin stars. Chicken rice, chilli crab, laksa, kaya toast.',
     signatureDishes: ['Hainanese chicken rice', 'Chilli crab', 'Laksa', 'Kaya toast', 'Char kway teow'],
-    videos: [
-      { videoId: 'a_1u2dxoMlw', title: 'Singapore hawker tour', titleAr: 'جولة الباعة المتجولين في سنغافورة', category: 'street', channel: 'Mark Wiens' },
-      { videoId: 'O0bN0vXAH00', title: 'Tian Tian chicken rice', titleAr: 'أرز دجاج تيان تيان', category: 'restaurants', channel: 'Mark Wiens' },
-      { videoId: 'k_C9LCRP9LU', title: 'Maxwell Food Centre', titleAr: 'مركز ماكسويل للأغذية', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'a5IigBmAFsk', title: 'How real chicken rice', titleAr: 'كيف أرز الدجاج الحقيقي', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'مراكز هوكر مع نجوم ميشلان. أرز دجاج، سلطعون بالفلفل الحار، لاكسا، توست كايا.',
-    signatureDishesAr: ['أرز دجاج هاينانيز', 'سلطعون الفلفل الحار', 'لاكسا', 'نخب كايا', 'شار كواي تيو'],
-    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Flag_of_Singapore.svg/960px-Flag_of_Singapore.svg.png',
+    blurbAr: 'أسواق أكل شعبية فيها نجوم ميشلان. أرز بالدجاج، وسلطعون بالفلفل الحار، ولاكسا، وتوست الكايا.',
+    signatureDishesAr: ['أرز الدجاج على طريقة هاينان', 'سلطعون بالفلفل الحار', 'لاكسا', 'توست الكايا', 'تشار كواي تيو'],
   },
   {
     id: 'hong-kong',
@@ -465,15 +327,8 @@ export const FOOD_CITIES: FoodCity[] = [
     region: 'asia',
     blurb: 'Dim sum trolleys at dawn, wonton noodles at midnight, roast goose all day long.',
     signatureDishes: ['Dim sum', 'Wonton noodles', 'Roast goose', 'Char siu', 'Egg tart'],
-    videos: [
-      { videoId: 'Bu7G3KZE5KE', title: 'Hong Kong dim sum tour', titleAr: 'جولة هونج كونج الديم سوم', category: 'street', channel: 'Mark Wiens' },
-      { videoId: '9fJDONJUlu8', title: 'Yat Lok roast goose', titleAr: 'يات لوك أوزة مشوية', category: 'restaurants', channel: 'Best Ever Food Review Show' },
-      { videoId: 'ulFnIYFn9eM', title: 'Sham Shui Po wet market', titleAr: 'سوق شام شوي بو الرطب', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'OQ2tUWg9pXk', title: 'Real char siu', titleAr: 'شار سيو الحقيقي', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'عربات الديم سوم عند الفجر، معكرونة فطيرة باللحم في منتصف الليل، أوزة مشوية طوال اليوم.',
-    signatureDishesAr: ['مبلغ خافت', 'نودلز وانتون', 'أوزة مشوية', 'شار سيو', 'تارت البيض'],
-    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Flag_of_Hong_Kong.svg/960px-Flag_of_Hong_Kong.svg.png',
+    blurbAr: 'عربات الديم سام عند الفجر، ونودلز الوونتون في منتصف الليل، وإوز مشوي طوال اليوم.',
+    signatureDishesAr: ['ديم سام', 'نودلز الوونتون', 'إوز مشوي', 'لحم تشار سيو', 'تارت البيض'],
   },
   {
     id: 'seoul',
@@ -484,14 +339,8 @@ export const FOOD_CITIES: FoodCity[] = [
     region: 'asia',
     blurb: 'Korean BBQ until midnight, then kimbap and tteokbokki on the way home. A 24-hour eating capital.',
     signatureDishes: ['Korean BBQ', 'Bibimbap', 'Kimchi jjigae', 'Tteokbokki', 'Naengmyeon'],
-    videos: [
-      { videoId: 'hCp4HZpFwlk', title: 'Seoul street food guide', titleAr: 'دليل طعام شارع سيول', category: 'street', channel: 'Mark Wiens' },
-      { videoId: 'OkS_q1pVwIM', title: 'Best Korean BBQ Seoul', titleAr: 'أفضل شواء كوري في سيول', category: 'restaurants', channel: 'Best Ever Food Review Show' },
-      { videoId: 'qZWBlsd1lyc', title: 'Gwangjang market', titleAr: 'سوق غوانغجانغ', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'm1NJpjkhWtg', title: 'How real bibimbap', titleAr: 'كيف البيبيمباب الحقيقي', category: 'signature', channel: 'Maangchi' },
-    ],
-    blurbAr: 'الشواء الكوري حتى منتصف الليل، ثم الكيمباب والتيوكبوكي في طريق العودة إلى المنزل. رأس مال الأكل على مدار 24 ساعة.',
-    signatureDishesAr: ['شواء كوري', 'بيبيمباب', 'كيمتشي جيجيجاي', 'تتوكبوككي', 'ناينغميون'],
+    blurbAr: 'مشاوي كورية حتى منتصف الليل، ثم كيمباب وتيوكبوكي في طريق العودة. عاصمة تأكل على مدار 24 ساعة.',
+    signatureDishesAr: ['المشاوي الكورية', 'بيبيمباب', 'يخنة الكيمتشي', 'تيوكبوكي', 'نينغميون'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/%EC%A4%91%ED%99%94%EC%A0%84%EC%9D%98_%EB%82%AE.jpg/3840px-%EC%A4%91%ED%99%94%EC%A0%84%EC%9D%98_%EB%82%AE.jpg',
   },
   {
@@ -503,14 +352,8 @@ export const FOOD_CITIES: FoodCity[] = [
     region: 'asia',
     blurb: 'Vada pav, pav bhaji, bhel puri. The street food capital of India, served at 100 stalls per block.',
     signatureDishes: ['Vada pav', 'Pav bhaji', 'Bhel puri', 'Misal pav', 'Bombay sandwich'],
-    videos: [
-      { videoId: 'pnSibVdmkVE', title: 'Mumbai street food tour', titleAr: 'جولة طعام شارع مومباي', category: 'street', channel: 'Mark Wiens' },
-      { videoId: 'KzHE9bEkPDA', title: 'Best Mumbai dining', titleAr: 'أفضل طعام مومباي', category: 'restaurants', channel: 'Best Ever Food Review Show' },
-      { videoId: 'SuT6ZmTzG3I', title: 'Crawford market spices', titleAr: 'بهارات سوق كروفورد', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'GllksOoZ0FY', title: 'How vada pav is made', titleAr: 'كيف يتم صنع فادا باف', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'فادا باف، باف باجي، بيل بوري. عاصمة طعام الشوارع في الهند، حيث يتم تقديمها في 100 كشك في كل مبنى.',
-    signatureDishesAr: ['فادا باف', 'باف باجي', 'بهيل بوري', 'ميسال باف', 'ساندويتش بومباي'],
+    blurbAr: 'فادا باف وباف بهاجي وبهيل بوري. عاصمة طعام الشارع في الهند، بمئة كشك في كل حي.',
+    signatureDishesAr: ['فادا باف', 'باف بهاجي', 'بهيل بوري', 'ميسال باف', 'ساندويتش بومباي'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/2/2b/Mumbai_Bandra-Worli_Sea_Link.jpg',
   },
 
@@ -525,33 +368,21 @@ export const FOOD_CITIES: FoodCity[] = [
     blurb: 'Pizza, bagels, pastrami, halal cart chicken over rice. Every cuisine on earth, on one island.',
     signatureDishes: ['NY-style pizza', 'Bagel with lox', 'Pastrami sandwich', 'Chicken over rice', 'Cheesecake'],
     featured: true,
-    videos: [
-      { videoId: 'wYRoF8MSPbk', title: 'NYC pizza tour', titleAr: 'جولة بيتزا مدينة نيويورك', category: 'street', channel: 'Eater' },
-      { videoId: 'AVN_iigmI3w', title: 'Katz\'s Delicatessen', titleAr: 'كاتز للأطعمة المعلبة', category: 'restaurants', channel: 'Eater' },
-      { videoId: '52qEHbCQq2g', title: 'Chelsea Market tour', titleAr: 'جولة سوق تشيلسي', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'sv3TXMSv6Lw', title: 'Real NY pizza dough', titleAr: 'عجينة بيتزا نيويورك الحقيقية', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'بيتزا، كعك، بسطرمة، عربة دجاج حلال فوق الأرز. كل مطبخ على وجه الأرض، في جزيرة واحدة.',
-    signatureDishesAr: ['بيتزا على طريقة نيويورك', 'باجل مع لوكس', 'ساندويتش بسطرمة', 'الدجاج فوق الأرز', 'تشيز كيك'],
+    blurbAr: 'بيتزا، وبيغل، وباسترامي، ودجاج مع الأرز من عربات الأكل الحلال. كل مطابخ الأرض في جزيرة واحدة.',
+    signatureDishesAr: ['بيتزا على طريقة نيويورك', 'خبز البيغل مع السلمون المدخّن', 'ساندويتش باسترامي', 'دجاج مع الأرز', 'تشيز كيك'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu_%28cropped%29.jpg/3840px-View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu_%28cropped%29.jpg',
   },
   {
     id: 'los-angeles',
     name: 'Los Angeles',
-    nameAr: 'لوس أنجلس',
+    nameAr: 'لوس أنجلوس',
     country: 'United States',
     countryAr: 'الولايات المتحدة',
     region: 'americas',
     blurb: 'Tacos al pastor, Korean BBQ, in-n-out animal style. America\'s most diverse food city.',
-    signatureDishes: ['Tacos al pastor', 'Korean BBQ', 'French dip', 'Animal-style burger', 'Carne asada'],
-    videos: [
-      { videoId: 'ZaIyHM5JdMU', title: 'LA street tacos guide', titleAr: 'دليل التاكو في شارع لوس أنجلوس', category: 'street', channel: 'Eater' },
-      { videoId: 'AYzZdGQYa5w', title: 'Mariscos Jalisco truck', titleAr: 'شاحنة ماريسكو خاليسكو', category: 'restaurants', channel: 'Best Ever Food Review Show' },
-      { videoId: 'EBoZj-7Hcyo', title: 'Grand Central Market', titleAr: 'السوق المركزي الكبير', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'm77FpZqMtQA', title: 'Real al pastor tacos', titleAr: 'سندويشات التاكو القس الحقيقية', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'تاكوس آل باستور، شواء كوري، على طراز الحيوانات الداخلية والخارجية. مدينة الطعام الأكثر تنوعًا في أمريكا.',
-    signatureDishesAr: ['سندويشات التاكو آل القس', 'شواء كوري', 'تراجع الفرنسية', 'برجر على الطريقة الحيوانية', 'كارني أسادا'],
+    signatureDishes: [ 'Korean BBQ', 'French dip', 'Animal-style burger', 'Carne asada'],
+    blurbAr: 'تاكو الباستور، ومشاوي كورية، وبرغر إن إن آوت على طريقة «أنيمال». أكثر مدن أمريكا تنوعًا في الطعام.',
+    signatureDishesAr: [ 'المشاوي الكورية', 'ساندويتش فرنش ديب', 'برغر على طريقة «أنيمال»', 'كارني أسادا (لحم مشوي)'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Hollywood_Sign_%28Zuschnitt%29.jpg/3840px-Hollywood_Sign_%28Zuschnitt%29.jpg',
   },
   {
@@ -562,16 +393,10 @@ export const FOOD_CITIES: FoodCity[] = [
     countryAr: 'المكسيك',
     region: 'americas',
     blurb: 'Tacos al pastor on every corner, mole at Pujol, esquites at the metro station. CDMX is one giant kitchen.',
-    signatureDishes: ['Tacos al pastor', 'Mole', 'Esquites', 'Tlacoyo', 'Tamales'],
+    signatureDishes: [ 'Mole', 'Esquites', 'Tlacoyo', 'Tamales'],
     featured: true,
-    videos: [
-      { videoId: 'iAB8w_4mwSc', title: 'Mexico City street tacos', titleAr: 'سندويشات التاكو في شوارع مكسيكو سيتي', category: 'street', channel: 'Mark Wiens' },
-      { videoId: 'mn7sgmRIpv4', title: 'Inside Pujol', titleAr: 'داخل بوجول', category: 'restaurants', channel: 'Eater' },
-      { videoId: 'piWLO7s7XGw', title: 'Mercado de San Juan', titleAr: 'ميركادو دي سان خوان', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: '7iJgL0SbXcU', title: 'Real mole negro', titleAr: 'زنجي الخلد الحقيقي', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'التاكو آل القس في كل زاوية، الخلد في بوجول، سكويتس في محطة المترو. CDMX هو مطبخ عملاق.',
-    signatureDishesAr: ['سندويشات التاكو آل القس', 'الخلد', 'إسكيتس', 'تلاكويو', 'تاماليس'],
+    blurbAr: 'تاكو الباستور على كل ناصية، والمولي في بوخول، وذرة الإسكيتيس في محطة المترو. مكسيكو سيتي مطبخ واحد عملاق.',
+    signatureDishesAr: [ 'مولي', 'إسكيتيس', 'تلاكويو', 'تامال'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Sobrevuelos_CDMX_HJ2A4913_%2825514321687%29_%28cropped%29.jpg/3840px-Sobrevuelos_CDMX_HJ2A4913_%2825514321687%29_%28cropped%29.jpg',
   },
   {
@@ -584,14 +409,8 @@ export const FOOD_CITIES: FoodCity[] = [
     blurb: 'Ceviche on the Pacific, lomo saltado from the Chinese-Peruvian kitchen, Maido and Central topping world lists.',
     signatureDishes: ['Ceviche', 'Lomo saltado', 'Aji de gallina', 'Anticuchos', 'Causa'],
     featured: true,
-    videos: [
-      { videoId: 'h7AALJUtX2k', title: 'Lima ceviche tour', titleAr: 'جولة ليما سيفيتشي', category: 'street', channel: 'Mark Wiens' },
-      { videoId: 'Q7JxFRR0RG0', title: 'Inside Central', titleAr: 'داخل سنترال', category: 'restaurants', channel: 'Eater' },
-      { videoId: 'wMElMTl_v3Q', title: 'Surquillo market', titleAr: 'سوق سوركيلو', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'DfvW3vu_C8E', title: 'Real ceviche', titleAr: 'سيفيتشي حقيقي', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'سيفيتشي على المحيط الهادئ، لومو سالتادو من المطبخ الصيني البيروفي، مايدو والوسطى يتصدران القوائم العالمية.',
-    signatureDishesAr: ['سيفيتشي', 'لومو سالتادو', 'آجي دي جالينا', 'أنتيكوتشوس', 'سبب'],
+    blurbAr: 'سيفيتشي على المحيط الهادئ، ولومو سالتادو من المطبخ الصيني البيروفي، ومايدو وسنترال يتصدّران القوائم العالمية.',
+    signatureDishesAr: ['سيفيتشي', 'لومو سالتادو', 'أخي دي غاينا (دجاج بصلصة الفلفل)', 'أنتيكوتشوس', 'كاوسا'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/6/69/Bas%C3%ADlica_Catedral_Metropolitana_de_Lima_%28cropped%29.jpg',
   },
   {
@@ -603,14 +422,8 @@ export const FOOD_CITIES: FoodCity[] = [
     region: 'americas',
     blurb: 'Parrilla after midnight, empanadas at lunch, dulce de leche on everything. South America\'s grill capital.',
     signatureDishes: ['Asado', 'Empanadas', 'Choripán', 'Milanesa', 'Dulce de leche'],
-    videos: [
-      { videoId: '5kpEt59lQQM', title: 'Buenos Aires parrilla tour', titleAr: 'جولة باريلا في بوينس آيرس', category: 'street', channel: 'Mark Wiens' },
-      { videoId: 'V7Bd_FvuLrA', title: 'Don Julio steakhouse', titleAr: 'مطعم دون جوليو ستيك هاوس', category: 'restaurants', channel: 'Eater' },
-      { videoId: 'L3DvFLeaB48', title: 'Mercado San Telmo', titleAr: 'ميركادو سان تيلمو', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'fEY9OqKcrhA', title: 'Argentine asado technique', titleAr: 'تقنية الاسادو الارجنتينية', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'باريلا بعد منتصف الليل، امباناداس في الغداء، دولسي دي ليتشي على كل شيء. عاصمة الشواء في أمريكا الجنوبية.',
-    signatureDishesAr: ['أسادو', 'امباناداس', 'تشوريبان', 'ميلانيسا', 'دولسي دي ليتشي'],
+    blurbAr: 'مشاوي بعد منتصف الليل، وإمباناداس على الغداء، ودولسي دي ليتشي على كل شيء. عاصمة الشواء في أمريكا الجنوبية.',
+    signatureDishesAr: ['أسادو (مشاوي أرجنتينية)', 'إمباناداس', 'تشوريبان', 'ميلانيزا', 'دولسي دي ليتشي'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/1/1e/Puerto_Madero%2C_Buenos_Aires_%2840689219792%29_%28cropped%29.jpg',
   },
 
@@ -624,33 +437,21 @@ export const FOOD_CITIES: FoodCity[] = [
     region: 'africa',
     blurb: 'Older than Marrakech, deeper kitchens. Pastilla baked with squab, harira soup, mrouzia with honey.',
     signatureDishes: ['Pastilla', 'Harira', 'Tagine bil hout', 'Mrouzia', 'Khlea'],
-    videos: [
-      { videoId: 'NzKAhA67vAA', title: 'Fez medina food tour', titleAr: 'جولة طعام بالمدينة المنورة بفاس', category: 'street', channel: 'davidsbeenhere' },
-      { videoId: 'q0gh0g6OvDM', title: 'Fez riad cooking', titleAr: 'طبخ فاس رياض', category: 'restaurants', channel: 'Mark Wiens' },
-      { videoId: 'IpXjTjsbIRk', title: 'Fez old medina market', titleAr: 'سوق المدينة القديمة بفاس', category: 'market', channel: 'Best Ever Food Review Show' },
-      { videoId: '9OYlsjFXmTQ', title: 'Real pastilla', titleAr: 'باستيلا حقيقية', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'أقدم من مراكش، مطابخ أعمق. بسطيلة مخبوزة بالسكاب، شوربة الحريرة، المروزية بالعسل.',
-    signatureDishesAr: ['باستيلا', 'حريرة', 'طاجين بيل الحوت', 'مروزية', 'خليا'],
+    blurbAr: 'أقدم من مراكش ومطبخها أعمق. بسطيلة مخبوزة بفراخ الحمام، وحساء الحريرة، ومروزية بالعسل.',
+    signatureDishesAr: ['بسطيلة', 'حريرة', 'طاجين الحوت', 'مروزية', 'خليع'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Bab_Bou_Jeloud_Frame_Minaret_Fes_Nov25_A7CR_09127-8_HDR3.jpg/3840px-Bab_Bou_Jeloud_Frame_Minaret_Fes_Nov25_A7CR_09127-8_HDR3.jpg',
   },
   {
     id: 'tunis',
     name: 'Tunis',
-    nameAr: 'تونس',
+    nameAr: 'تونس العاصمة',
     country: 'Tunisia',
     countryAr: 'تونس',
     region: 'africa',
     blurb: 'Brik, harissa, couscous with seven vegetables. North Africa with French timing.',
     signatureDishes: ['Brik', 'Couscous', 'Kafteji', 'Lablabi', 'Bambalouni'],
-    videos: [
-      { videoId: 'YGCAGDsRMrI', title: 'Tunis food tour', titleAr: 'جولة تونس الغذائية', category: 'street', channel: 'davidsbeenhere' },
-      { videoId: 'L9mGFOspuww', title: 'Tunisian home cooking', titleAr: 'الطبخ المنزلي التونسي', category: 'restaurants', channel: 'Mark Wiens' },
-      { videoId: '7gAQ9YQ2yI8', title: 'Medina of Tunis market', titleAr: 'سوق المدينة المنورة تونس', category: 'market', channel: 'Settle Down' },
-      { videoId: 'jVuLwL_t3rg', title: 'Real Tunisian brik', titleAr: 'بريك تونسي حقيقي', category: 'signature', channel: 'Middle Eats' },
-    ],
-    blurbAr: 'بريك، هريسة، كسكس مع سبع خضار. شمال أفريقيا بتوقيت فرنسي.',
-    signatureDishesAr: ['بريك', 'الكسكس', 'كافتيجي', 'لبلابي', 'بابلوني'],
+    blurbAr: 'بريك وهريسة وكسكس بسبع خضار. مطبخ شمال أفريقيا بلمسة فرنسية.',
+    signatureDishesAr: ['بريك', 'كسكس', 'كفتاجي', 'لبلابي', 'بمبلوني'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Minaret_et_patio_de_la_mosqu%C3%A9e_Zitouna_au_centre_de_la_M%C3%A9dina_de_Tunis.jpg/3840px-Minaret_et_patio_de_la_mosqu%C3%A9e_Zitouna_au_centre_de_la_M%C3%A9dina_de_Tunis.jpg',
   },
   {
@@ -662,14 +463,8 @@ export const FOOD_CITIES: FoodCity[] = [
     region: 'africa',
     blurb: 'Jollof rice debates, suya at midnight, egusi soup, pepper soup. West Africa\'s mega-kitchen.',
     signatureDishes: ['Jollof rice', 'Suya', 'Egusi soup', 'Pepper soup', 'Akara'],
-    videos: [
-      { videoId: 'aRfBhmF2_uE', title: 'Lagos street food', titleAr: 'طعام شارع لاغوس', category: 'street', channel: 'Mark Wiens' },
-      { videoId: 'IqAVjVcg4Mw', title: 'Best Nigerian restaurants', titleAr: 'أفضل المطاعم النيجيرية', category: 'restaurants', channel: 'Best Ever Food Review Show' },
-      { videoId: '6wOsfX7-uG4', title: 'Balogun market', titleAr: 'سوق بالوغون', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'Ev6Y2VOOoSI', title: 'Real Nigerian jollof', titleAr: 'الجولوف النيجيري الحقيقي', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'مناظرات أرز الجولوف، الصويا في منتصف الليل، حساء إيجوسي، حساء الفلفل. المطبخ الضخم في غرب أفريقيا.',
-    signatureDishesAr: ['أرز الجولوف', 'سويا', 'حساء ايجوسي', 'حساء الفلفل', 'أكارا'],
+    blurbAr: 'جدال لا ينتهي حول أرز جولوف، وسويا في منتصف الليل، وحساء الإيغوسي، وحساء الفلفل. المطبخ العملاق لغرب أفريقيا.',
+    signatureDishesAr: ['أرز جولوف', 'سويا (لحم مشوي بالبهارات)', 'حساء الإيغوسي', 'حساء الفلفل', 'أكارا (أقراص اللوبيا المقلية)'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/f/f4/Tafa_Balewa_Square_%28Onikan%29_in_Lagos._Nigeria.jpg',
   },
   {
@@ -681,13 +476,7 @@ export const FOOD_CITIES: FoodCity[] = [
     region: 'africa',
     blurb: 'Injera with twelve stews on one platter, tibs, kitfo, coffee ceremonies that take an hour.',
     signatureDishes: ['Injera', 'Doro wat', 'Tibs', 'Kitfo', 'Shiro'],
-    videos: [
-      { videoId: 'fyHBT0qXgZ0', title: 'Addis Ababa food tour', titleAr: 'جولة طعام أديس أبابا', category: 'street', channel: 'Mark Wiens' },
-      { videoId: 'IRdRkbsM5b8', title: 'Ethiopian home dining', titleAr: 'تناول الطعام في المنزل الإثيوبي', category: 'restaurants', channel: 'Best Ever Food Review Show' },
-      { videoId: 'tQDDFr_n65k', title: 'Merkato in Addis', titleAr: 'ميركاتو في أديس', category: 'market', channel: 'davidsbeenhere' },
-      { videoId: 'PfLcS-l4tHw', title: 'Ethiopian doro wat', titleAr: 'دورو وات الاثيوبية', category: 'signature', channel: 'Joshua Weissman' },
-    ],
-    blurbAr: 'إنجيرا مع اثني عشر طبقًا من اليخنة على طبق واحد، ووجبات خفيفة، وكيتفو، واحتفالات القهوة التي تستغرق ساعة.',
+    blurbAr: 'خبز الإنجيرا مع اثني عشر طبقًا من اليخنات على صينية واحدة، وتيبس وكيتفو، وطقوس قهوة تستغرق ساعة.',
     signatureDishesAr: ['إنجيرا', 'دورو وات', 'تيبس', 'كيتفو', 'شيرو'],
     image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Addis_in_night.jpg/3840px-Addis_in_night.jpg',
   },

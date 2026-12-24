@@ -1,34 +1,37 @@
-import { Route, Routes } from 'react-router-dom';
+import { lazy } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
-import RecipeDetailPage from './pages/RecipeDetailPage';
-import SearchPage from './pages/SearchPage';
-import CategoryPage from './pages/CategoryPage';
-import FavoritesPage from './pages/FavoritesPage';
-import DonatePage from './pages/DonatePage';
-import AboutPage from './pages/AboutPage';
-import PrivacyPage from './pages/PrivacyPage';
-import TermsPage from './pages/TermsPage';
-import VideosPage from './pages/VideosPage';
-import MagazinesPage from './pages/MagazinesPage';
-import FitnessPage from './pages/FitnessPage';
-import ArabCuisinePage from './pages/ArabCuisinePage';
-import FilmLibraryPage from './pages/FilmLibraryPage';
-import SkillsAcademyPage from './pages/SkillsAcademyPage';
-import WorldMarketsPage from './pages/WorldMarketsPage';
-import ChefHallPage from './pages/ChefHallPage';
-import DrinksLibraryPage from './pages/DrinksLibraryPage';
-import SaucesLibraryPage from './pages/SaucesLibraryPage';
-import ShortsLibraryPage from './pages/ShortsLibraryPage';
-import WorkoutLibraryPage from './pages/WorkoutLibraryPage';
-import MichelinPage from './pages/MichelinPage';
-import NotFoundPage from './pages/NotFoundPage';
+
+const PlanPage = lazy(() => import('./pages/PlanPage'));
+const RecipeDetailPage = lazy(() => import('./pages/RecipeDetailPage'));
+const SearchPage = lazy(() => import('./pages/SearchPage'));
+const CategoryPage = lazy(() => import('./pages/CategoryPage'));
+const FavoritesPage = lazy(() => import('./pages/FavoritesPage'));
+const DonatePage = lazy(() => import('./pages/DonatePage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
+const TermsPage = lazy(() => import('./pages/TermsPage'));
+const VideosPage = lazy(() => import('./pages/VideosPage'));
+const MagazinesPage = lazy(() => import('./pages/MagazinesPage'));
+const FitnessPage = lazy(() => import('./pages/FitnessPage'));
+const ArabCuisinePage = lazy(() => import('./pages/ArabCuisinePage'));
+const FilmLibraryPage = lazy(() => import('./pages/FilmLibraryPage'));
+const SkillsAcademyPage = lazy(() => import('./pages/SkillsAcademyPage'));
+const WorldMarketsPage = lazy(() => import('./pages/WorldMarketsPage'));
+const ChefHallPage = lazy(() => import('./pages/ChefHallPage'));
+const DrinksLibraryPage = lazy(() => import('./pages/DrinksLibraryPage'));
+const SaucesLibraryPage = lazy(() => import('./pages/SaucesLibraryPage'));
+const ShortsLibraryPage = lazy(() => import('./pages/ShortsLibraryPage'));
+const WorkoutLibraryPage = lazy(() => import('./pages/WorkoutLibraryPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
+        <Route path="plan" element={<PlanPage />} />
         <Route path="recipes" element={<SearchPage />} />
         <Route path="recipe/:id" element={<RecipeDetailPage />} />
         <Route path="category/:slug" element={<CategoryPage />} />
@@ -44,7 +47,7 @@ export default function App() {
         <Route path="sauces" element={<SaucesLibraryPage />} />
         <Route path="shorts" element={<ShortsLibraryPage />} />
         <Route path="workouts" element={<WorkoutLibraryPage />} />
-        <Route path="michelin" element={<MichelinPage />} />
+        <Route path="michelin" element={<Navigate to="/markets?view=restaurants" replace />} />
         <Route path="favorites" element={<FavoritesPage />} />
         <Route path="donate" element={<DonatePage />} />
         <Route path="about" element={<AboutPage />} />

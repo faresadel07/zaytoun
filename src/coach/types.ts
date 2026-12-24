@@ -1,0 +1,69 @@
+/** Shared types for the coach: one profile drives nutrition and training. */
+
+export type Goal = 'lose' | 'recomp' | 'maintain' | 'gain';
+export type Pace = 'gentle' | 'standard' | 'fast';
+export type Lifestyle = 'seated' | 'mixed' | 'active';
+export type Place = 'gym' | 'dumbbells' | 'home';
+export type Level = 'beginner' | 'intermediate' | 'advanced';
+export type Limit = 'knee' | 'back' | 'shoulder';
+export type Diet = 'all' | 'vegetarian' | 'vegan';
+export type Allergen = 'dairy' | 'gluten' | 'nuts' | 'egg' | 'fish';
+
+export interface Profile {
+  sex: 'male' | 'female';
+  age: number;
+  heightCm: number;
+  weightKg: number;
+  bodyFat?: number;
+  goal: Goal;
+  pace: Pace;
+  lifestyle: Lifestyle;
+  trainDays: 0 | 2 | 3 | 4 | 5 | 6;
+  minutes: 30 | 45 | 60 | 75;
+  place: Place;
+  level: Level;
+  limits: Limit[];
+  diet: Diet;
+  avoid: Allergen[];
+  carbs: 'balanced' | 'low';
+  mealsPerDay: 3 | 4 | 5;
+  /** 0 means no limit. */
+  maxMinutes: 0 | 20 | 35;
+  /** Cook dinner once, eat it again for lunch the next day. */
+  batch: boolean;
+  /** Shows the day as iftar, late meal and suhoor. */
+  ramadan?: boolean;
+}
+
+export interface Macros {
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+}
+
+export type Slot = 'breakfast' | 'lunch' | 'dinner' | 'snack1' | 'snack2';
+export const MACRO_KEYS = ['kcal', 'protein', 'carbs', 'fat'] as const;
+export const ZERO: Macros = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+
+/** Week days follow Date.getDay(): 0 is Sunday. */
+export const TRAINING_WEEKDAYS: Record<Profile['trainDays'], number[]> = {
+  0: [],
+  2: [0, 3],
+  3: [0, 2, 4],
+  4: [0, 1, 3, 4],
+  5: [0, 1, 2, 4, 6],
+  6: [0, 1, 2, 3, 4, 6],
+};
+
+/** Small seedable generator, so the same seed always gives the same plan. */
+export function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}

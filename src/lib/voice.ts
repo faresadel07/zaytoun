@@ -45,7 +45,7 @@ export interface VoiceController {
 export type VoiceState = 'idle' | 'speaking' | 'paused';
 
 export function createVoiceController(): VoiceController {
-  let listeners: ((s: VoiceState) => void)[] = [];
+  const listeners: ((s: VoiceState) => void)[] = [];
   function emit(s: VoiceState) {
     listeners.forEach((l) => l(s));
   }

@@ -35,7 +35,7 @@ export default function YouTubeShortPlayer({ videoId, active, className = '' }: 
   const [showTapHint, setShowTapHint] = useState(false);
   const [errored, setErrored] = useState(false);
   const audioUnlockedRef = useRef(audioUnlocked);
-  audioUnlockedRef.current = audioUnlocked;
+  useEffect(() => { audioUnlockedRef.current = audioUnlocked; }, [audioUnlocked]);
 
   // Mount the player only when this short is active so we keep the DOM
   // light. Calling destroy() when active flips false releases iframe
