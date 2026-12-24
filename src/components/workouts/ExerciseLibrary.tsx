@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { EXERCISE_BY_ID } from '../../coach/exercises';
+import { STEPS } from '../../coach/steps';
+import ExerciseMotion from '../../coach/ui/ExerciseMotion';
 import { useL } from '../../coach/ui/helpers';
 import {
   DEFAULT_FILTERS, EQUIPMENT_LABEL_AR, LEVEL_LABEL_AR, MUSCLE_LABEL_AR, computeCounts, exerciseImageUrl, filterExercises, loadExercises, type Exercise, type ExerciseFilters,
@@ -77,15 +79,24 @@ export default function ExerciseLibrary() {
 
       {open && (
         <Sheet title={nameOf(open)} onClose={() => setOpen(null)}>
-          <div className="grid grid-cols-2 gap-px bg-white">{open.images.slice(0, 2).map((i) => <img key={i} src={exerciseImageUrl(i)} alt="" className="aspect-[4/3] w-full object-contain" />)}</div>
+          {open.images.length > 1 ? <ExerciseMotion id={open.id} fit="object-contain" className="aspect-[3/2] w-full" /> : open.images[0] && <img src={exerciseImageUrl(open.images[0])} alt="" className="aspect-[4/3] w-full bg-white object-contain" />}
           {ar && own && <p className="mt-3 text-[15px] text-ink-500"><bdi>{open.name}</bdi></p>}
           <dl className="mt-4 grid gap-y-1 text-[15px]">
             {([[l('Main muscle', 'العضلة الأساسية'), open.primaryMuscles.map(muscle).join(ar ? '، ' : ', ')], [l('Also works', 'تعمل معها'), open.secondaryMuscles.map(muscle).join(ar ? '، ' : ', ')], [l('Equipment', 'الأداة'), tool(open.equipment)], [l('Level', 'المستوى'), ar ? LEVEL_LABEL_AR[open.level] : cap(open.level)]] as const)
               .filter(([, v]) => v).map(([k, v]) => <div key={k} className="flex gap-4 border-b border-ink-100 py-2.5"><dt className="w-32 flex-none text-ink-500">{k}</dt><dd className="font-medium">{v}</dd></div>)}
           </dl>
           {own && <p className="mt-5 bg-sage-50 p-4 text-[16px] leading-relaxed">{ar ? own.cueAr : own.cueEn}</p>}
-          <h3 className="mt-6 text-[17px] font-semibold">{l('How to do it', 'خطوات الأداء (بالإنجليزية)')}</h3>
-          <ol dir="ltr" lang="en" className="mt-2 list-decimal space-y-2 ps-5 text-start text-[15px] leading-relaxed text-ink-700">{open.instructions.map((s, i) => <li key={i}>{s}</li>)}</ol>
+          {ar && own ? (
+            <>
+              <h3 className="mt-6 text-[17px] font-semibold">طريقة الأداء</h3>
+              <ol className="mt-2 list-decimal space-y-2 ps-5 text-[16px] leading-relaxed text-ink-700">{STEPS[own.id]?.[1].map((s) => <li key={s}>{s}</li>)}</ol>
+            </>
+          ) : (
+            <>
+              <h3 className="mt-6 text-[17px] font-semibold">{l('How to do it', 'خطوات الأداء (بالإنجليزية)')}</h3>
+              <ol dir="ltr" lang="en" className="mt-2 list-decimal space-y-2 ps-5 text-start text-[15px] leading-relaxed text-ink-700">{open.instructions.map((s, i) => <li key={i}>{s}</li>)}</ol>
+            </>
+          )}
         </Sheet>
       )}
     </div>

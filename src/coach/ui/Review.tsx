@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, FileDown, Play, RefreshCw } from 'lucide-react';
 import RecipeImage from '../../components/RecipeImage';
 import { UNWANTED, WITHOUT } from '../diet';
-import { EXERCISE_BY_ID, exercisePhoto } from '../exercises';
+import { EXERCISE_BY_ID } from '../exercises';
 import { dayMacros, mealMacros, recipeById } from '../meals';
 import { refreshWeek, setFoodRules, targetsOf, type CoachState } from '../store';
 import type { Session } from '../training';
 import type { Allergen, Slot, Unwanted } from '../types';
-import ExerciseSwap from './ExerciseSwap';
+import ExerciseMotion from './ExerciseMotion';
+import ExerciseSheet, { type ExerciseView } from './ExerciseSheet';
 import { ALLERGENS, DAYS, inOrder, mealTitle, slotName, useL } from './helpers';
 import { Segments } from './parts';
 import { planStory } from '../story';
@@ -20,7 +21,7 @@ export default function Review({ s, onStart, onFile, onReplay }: { s: CoachState
   const k = ar ? 1 : 0;
   const [view, setView] = useState<'food' | 'training'>('food');
   const [swap, setSwap] = useState<{ weekday: number; slot: Slot } | null>(null);
-  const [move, setMove] = useState<{ session: Session; id: string } | null>(null);
+  const [move, setMove] = useState<{ session: Session; id: string; view: ExerciseView } | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const timer = useRef(0);
@@ -112,12 +113,17 @@ export default function Review({ s, onStart, onFile, onReplay }: { s: CoachState
                 {x.items.map((i) => {
                   const e = EXERCISE_BY_ID.get(i.id);
                   return e && (
-                    <li key={i.id} className="border-b border-ink-100">
-                      <button type="button" onClick={() => setMove({ session: x, id: i.id })} aria-label={l(`Change ${e.en}`, `بدّل ${e.ar}`)} className="flex w-full items-center gap-4 py-2.5 text-start">
-                        <img src={exercisePhoto(i.id)} alt="" loading="lazy" className="h-14 w-[74px] flex-none bg-white object-cover" />
-                        <span className="min-w-0 flex-1"><span className="block text-[16px] font-medium leading-snug">{ar ? e.ar : e.en}</span><bdi dir="ltr" className="mt-0.5 block text-[14px] tabular-nums text-ink-500 rtl:text-right">{i.sets} × {i.low}-{i.high}</bdi></span>
-                        <RefreshCw aria-hidden className="h-4 w-4 flex-none text-ink-500" />
+                    <li key={i.id} className="flex items-center border-b border-ink-100">
+                      <button type="button" onClick={() => setMove({ session: x, id: i.id, view: 'how' })} className="flex min-w-0 flex-1 items-center gap-4 py-3 text-start">
+                        <ExerciseMotion id={i.id} className="h-[84px] w-28 flex-none" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[16px] font-medium leading-snug">{ar ? e.ar : e.en}</span>
+                          <bdi dir="ltr" className="mt-0.5 block text-[14px] tabular-nums text-ink-500 rtl:text-right">{i.sets} × {i.low}-{i.high}</bdi>
+                          <span className="mt-0.5 block text-[14px] leading-snug text-ink-500">{ar ? e.cueAr : e.cueEn}</span>
+                          <span className="mt-1 block text-[14px] font-medium text-sage-600">{l('How to do it', 'طريقة الأداء')}</span>
+                        </span>
                       </button>
+                      <button type="button" onClick={() => setMove({ session: x, id: i.id, view: 'swap' })} aria-label={l(`Change ${e.en}`, `بدّل ${e.ar}`)} className="-me-3 grid h-12 w-12 flex-none place-items-center text-ink-500 hover:text-ink-900"><RefreshCw aria-hidden className="h-4 w-4" /></button>
                     </li>
                   );
                 })}
@@ -139,7 +145,7 @@ export default function Review({ s, onStart, onFile, onReplay }: { s: CoachState
         </div>
       </div>
       {swap && <SwapSheet s={s} {...swap} onClose={() => setSwap(null)} />}
-      {move && <ExerciseSwap s={s} {...move} onClose={() => setMove(null)} />}
+      {move && <ExerciseSheet s={s} {...move} onClose={() => setMove(null)} />}
     </div>
   );
 }

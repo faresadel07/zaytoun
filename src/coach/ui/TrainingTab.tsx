@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, RefreshCw, Timer } from 'lucide-react';
-import { EXERCISE_BY_ID, MUSCLES, exercisePhoto, type Muscle } from '../exercises';
+import { Check, ChevronDown, ListOrdered, RefreshCw, Timer } from 'lucide-react';
+import { EXERCISE_BY_ID, MUSCLES, type Muscle } from '../exercises';
 import { isoDay } from '../progress';
 import { blockWeekOf, lastSets, update, type CoachState } from '../store';
 import { blockWeek, nextLoad, setsInWeek, type PlannedExercise, type Session, type SetLog } from '../training';
 import { DAYS, useL } from './helpers';
-import ExerciseSwap from './ExerciseSwap';
+import ExerciseMotion from './ExerciseMotion';
+import ExerciseSheet, { type ExerciseView } from './ExerciseSheet';
 import { Bar, Card, Heading } from './parts';
 
 function RestTimer({ until, onEnd }: { until: number; onEnd: () => void }) {
@@ -31,7 +32,7 @@ function RestTimer({ until, onEnd }: { until: number; onEnd: () => void }) {
 
 function ExerciseCard({ s, session, item, week, onRest }: { s: CoachState; session: Session; item: PlannedExercise; week: 1 | 2 | 3 | 4; onRest: (sec: number) => void }) {
   const { ar, l } = useL();
-  const [swap, setSwap] = useState(false);
+  const [view, setView] = useState<ExerciseView | null>(null);
   const e = EXERCISE_BY_ID.get(item.id)!;
   const today = isoDay();
   const count = setsInWeek(item.sets, week);
@@ -69,17 +70,17 @@ function ExerciseCard({ s, session, item, week, onRest }: { s: CoachState; sessi
   return (
     <article className="border-b border-ink-100 py-6">
       <div className="grid grid-cols-[104px_1fr] gap-4 sm:grid-cols-[168px_1fr]">
-        <div className="relative aspect-square overflow-hidden bg-white">
-          <img src={exercisePhoto(e.id)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-          <img src={exercisePhoto(e.id, 1)} alt="" loading="lazy" className="coach-frame absolute inset-0 h-full w-full object-cover" />
-        </div>
+        <button type="button" onClick={() => setView('how')} aria-label={l(`How to do ${e.en}`, `طريقة أداء ${e.ar}`)} className="block self-start"><ExerciseMotion id={e.id} className="aspect-square w-full" /></button>
         <div className="min-w-0">
           <h3 className="text-[17px] font-semibold leading-snug">{ar ? e.ar : e.en}</h3>
           <p className="mt-1 text-[15px] tabular-nums text-ink-600">
             {l(`${count} sets of ${item.low} to ${item.high} ${unit}, rest ${item.restSec} s`, `${count} مجموعات، من ${item.low} إلى ${item.high} ${unit}، وراحة ${item.restSec} ثانية`)}
           </p>
           <p className="mt-1 text-[14px] leading-relaxed text-ink-500">{ar ? e.cueAr : e.cueEn}</p>
-          <button type="button" onClick={() => setSwap(true)} className="mt-1 inline-flex h-11 items-center gap-2 text-[14px] font-medium text-ink-600 hover:text-ink-900"><RefreshCw className="h-4 w-4" />{l('Swap', 'بدّل')}</button>
+          <div className="mt-1 flex flex-wrap gap-x-5">
+            <button type="button" onClick={() => setView('how')} className="inline-flex h-11 items-center gap-2 text-[14px] font-medium text-sage-600 hover:text-sage-700"><ListOrdered className="h-4 w-4" />{l('How to do it', 'طريقة الأداء')}</button>
+            <button type="button" onClick={() => setView('swap')} className="inline-flex h-11 items-center gap-2 text-[14px] font-medium text-ink-600 hover:text-ink-900"><RefreshCw className="h-4 w-4" />{l('Swap', 'بدّل')}</button>
+          </div>
         </div>
       </div>
 
@@ -111,7 +112,7 @@ function ExerciseCard({ s, session, item, week, onRest }: { s: CoachState; sessi
           </div>
         ))}
       </div>
-      {swap && <ExerciseSwap s={s} session={session} id={item.id} onClose={() => setSwap(false)} />}
+      {view && <ExerciseSheet s={s} session={session} id={item.id} view={view} onClose={() => setView(null)} />}
     </article>
   );
 }
