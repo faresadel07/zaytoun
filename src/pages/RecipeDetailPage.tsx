@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ChefHat,
@@ -42,6 +42,9 @@ type UnitSystem = 'original' | 'us' | 'metric';
 export default function RecipeDetailPage() {
   const { id = '' } = useParams<{ id: string }>();
 
+  const { state } = useLocation() as { state: { image?: unknown } | null };
+  const known = typeof state?.image === 'string' ? state.image : undefined;
+
   const recipeQ = useQuery({
     queryKey: ['recipe', id],
     queryFn: () => getRecipeById(id),
@@ -57,7 +60,12 @@ export default function RecipeDetailPage() {
   if (recipeQ.isLoading) {
     return (
       <div className="container-wide pt-8">
-        <Skeleton className="h-[55vh] w-full" />
+        {known ? (
+          <div className="mt-[46px] grid gap-8 md:grid-cols-12 md:gap-12">
+            <div className="relative aspect-[4/3] overflow-hidden bg-cream-200 md:col-span-7 md:aspect-[5/4]" style={{ viewTransitionName: 'dish' }}><img src={known} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" /></div>
+            <div className="md:col-span-5 md:pt-6"><Skeleton className="h-12 w-4/5" /><Skeleton className="mt-4 h-5 w-1/2" /></div>
+          </div>
+        ) : <Skeleton className="h-[55vh] w-full" />}
       </div>
     );
   }
@@ -188,7 +196,7 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
 
         <div className="container-wide mt-5 grid gap-8 md:grid-cols-12 md:gap-12">
           <div className="md:col-span-7">
-            <div className="relative aspect-[4/3] overflow-hidden bg-cream-200 md:aspect-[5/4]">
+            <div className="relative aspect-[4/3] overflow-hidden bg-cream-200 md:aspect-[5/4]" style={{ viewTransitionName: 'dish' }}>
               <RecipeImage src={r.image} alt={displayTitle} eager className="absolute inset-0 h-full w-full object-cover" />
               {r.youtube && (
                 <div className="absolute end-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-cream-50/90 px-3 py-1.5 text-[14px] font-medium tracking-tight text-ink-900 backdrop-blur-md">
@@ -434,7 +442,7 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
             <h2 className="text-display-md">{t('recipe.moreToCook')}</h2>
             <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-12 lg:grid-cols-4">
               {similar.map((s, i) => (
-                <RecipeCard key={s.id} recipe={s} index={i} />
+                <RecipeCard key={s.id} recipe={s} index={i} still />
               ))}
             </div>
           </div>

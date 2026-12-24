@@ -666,12 +666,6 @@ export const en = {
     notFoundTitle: 'Recipe not found',
     notFoundBody: 'This recipe may have moved or been removed.',
   },
-  notFound: {
-    eyebrow: '404',
-    title1: 'Lost',
-    title2: 'in the pantry.',
-    body: "We couldn't find what you were looking for.",
-  },
   sauces: {
     eyebrow: 'Sauces, dips, and dressings',
     title: 'The sauce shelf.',
@@ -1609,12 +1603,6 @@ export const ar: typeof en = {
     networkBody: 'تعذّر الوصول لخوادم الوصفات. تحقق من اتصالك وحاول مرة أخرى.',
     notFoundTitle: 'الوصفة غير موجودة',
     notFoundBody: 'قد تكون هذه الوصفة قد نُقلت أو حُذفت.',
-  },
-  notFound: {
-    eyebrow: '٤٠٤',
-    title1: 'تائه',
-    title2: 'في المخزن.',
-    body: 'لم نتمكن من إيجاد ما كنت تبحث عنه.',
   },
   sauces: {
     eyebrow: 'صلصات وغموسات وتتبيلات',

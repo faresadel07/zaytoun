@@ -1,187 +1,245 @@
-import { useMemo, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react';
+import { Check, ChevronRight } from 'lucide-react';
+import Wheel from '../../components/Wheel';
+import { UNWANTED, WITHOUT } from '../diet';
+import { choicesLeft } from '../meals';
 import { LIMITS, createPlan } from '../store';
 import { computeTargets } from '../targets';
 import { isoDay } from '../progress';
-import type { Allergen, Limit, Profile } from '../types';
-import { DEFAULT_PROFILE, GOALS, noticeText, useL } from './helpers';
-import { Choice, MultiChoice } from './parts';
+import type { Allergen, Limit, Profile, Unwanted } from '../types';
+import { ALLERGENS, DEFAULT_PROFILE, GOALS, noticeText, useL } from './helpers';
+import { Choice, MultiChoice, type Option } from './parts';
 
-type NumKey = keyof typeof LIMITS;
+const NONE = new Set<string>();
+
+/** Full-width answers, one under another. A single answer moves on by itself. */
+function Answers<T extends string | number>({ label, options, picked, multi, onPick }: { label: string; options: Option<T>[]; picked: (v: T) => boolean; multi?: boolean; onPick: (v: T) => void }) {
+  return (
+    <div role={multi ? 'group' : 'radiogroup'} aria-label={label} className="border-y border-ink-100">
+      {options.map((o) => {
+        const on = picked(o.value);
+        return (
+          <button key={o.value} type="button" role={multi ? 'checkbox' : 'radio'} aria-checked={on} onClick={() => onPick(o.value)}
+            className={`flex min-h-[64px] w-full items-center justify-between gap-4 border-b border-ink-100 px-4 py-3 text-start transition-colors duration-150 last:border-b-0 ${on ? 'bg-sage-50' : 'hover:bg-cream-100'}`}>
+            <span>
+              <span className={`block text-[17px] text-ink-900 ${on ? 'font-semibold' : 'font-medium'}`}>{o.label}</span>
+              {o.hint && <span className="mt-0.5 block text-[14px] leading-snug text-ink-500">{o.hint}</span>}
+            </span>
+            <span aria-hidden className={`grid h-6 w-6 flex-none place-items-center border transition-colors ${on ? 'border-sage-600 bg-sage-600 text-white' : 'border-ink-200'}`}>{on && <Check className="pop h-4 w-4" strokeWidth={3} />}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+interface Question { id: string; title: string; note?: string; answer: string; body: ReactNode; skip?: boolean; auto?: boolean }
 
 export default function Onboarding({ initial, onDone, onCancel }: { initial?: Profile; onDone: () => void; onCancel?: () => void }) {
   const { ar, l } = useL();
-  const [step, setStep] = useState(0);
+  const k = ar ? 1 : 0;
   const [p, setP] = useState<Profile>(initial ?? DEFAULT_PROFILE);
-  const [text, setText] = useState<Record<NumKey, string>>(() => {
-    const s = initial;
-    return { age: s ? String(s.age) : '', heightCm: s ? String(s.heightCm) : '', weightKg: s ? String(s.weightKg) : '', bodyFat: s?.bodyFat ? String(s.bodyFat) : '' };
-  });
-  const [tried, setTried] = useState(false);
+  // Changing answers opens a list of them; the first time, the questions come one by one.
+  const editing = Boolean(initial);
+  const [at, setAt] = useState<string | null>(editing ? null : 'goal');
+  const [back, setBack] = useState(false);
+  const [seen, setSeen] = useState<string[]>([]);
+  const [fat, setFat] = useState(initial?.bodyFat ? String(initial.bodyFat) : '');
   const [busy, setBusy] = useState(false);
-  const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setP((o) => ({ ...o, [k]: v }));
+  const [answered, setAnswered] = useState<string | null>(null);
+  const set = <K extends keyof Profile>(key: K, v: Profile[K]) => setP((o) => ({ ...o, [key]: v }));
 
-  const errors = (Object.keys(LIMITS) as NumKey[]).filter((k) => {
-    if (k === 'bodyFat' && !text.bodyFat.trim()) return false;
-    const n = Number(text[k]);
-    return !text[k].trim() || !Number.isFinite(n) || n < LIMITS[k][0] || n > LIMITS[k][1];
-  });
-  const profile = useMemo<Profile>(() => ({
-    ...p,
-    age: Number(text.age) || p.age, heightCm: Number(text.heightCm) || p.heightCm, weightKg: Number(text.weightKg) || p.weightKg,
-    bodyFat: text.bodyFat.trim() ? Number(text.bodyFat) : undefined,
-  }), [p, text]);
-  const preview = useMemo(() => (errors.length ? null : computeTargets(profile)), [profile, errors.length]);
+  const t = useMemo(() => computeTargets(p), [p]);
+  const few = useMemo(() => choicesLeft(p, NONE) < 4, [p]);
+  const trains = p.trainDays > 0;
+  const pick = <T extends string | number>(id: keyof Profile, options: Option<T>[], label: string) => (
+    <Answers label={label} options={options} picked={(v) => seen.includes(id) || editing ? p[id] === v : false} onPick={(v) => {
+      setP((o) => ({ ...o, [id]: v }));
+      setSeen((x) => [...x, id]);
+      setAnswered(id);
+    }} />
+  );
+  const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-  const field = (k: NumKey, label: string, unit: string, optional?: boolean) => {
-    const bad = tried && errors.includes(k);
-    return (
-      <div>
-        <label htmlFor={`c-${k}`} className="mb-2 block text-[15px] font-semibold text-ink-900">
-          {label}{optional && <span className="font-normal text-ink-500"> {l('(optional)', '(اختياري)')}</span>}
-        </label>
-        <div className={`flex items-center border ${bad ? 'border-terracotta-500' : 'border-ink-200'} focus-within:border-sage-600`}>
-          <input
-            id={`c-${k}`} inputMode="decimal" dir="ltr" value={text[k]} aria-invalid={bad} aria-describedby={bad ? `e-${k}` : undefined}
-            onChange={(e) => {
-              // Arabic keyboards type Arabic digits.
-              const v = e.target.value.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[,٫]/g, '.').replace(/[^\d.]/g, '').slice(0, 5);
-              setText((o) => ({ ...o, [k]: v }));
-            }}
-            className="h-12 w-full min-w-0 bg-transparent px-3.5 text-start text-lg tabular-nums text-ink-900 outline-none rtl:text-right"
-          />
-          <span className="flex-none px-3 text-[15px] text-ink-500">{unit}</span>
+  const goals: Option<Profile['goal']>[] = [
+    { value: 'lose', label: GOALS.lose[k], hint: l('Eat less than you burn, keep your muscle', 'سعرات أقل من استهلاكك مع حماية العضل') },
+    { value: 'gain', label: GOALS.gain[k], hint: l('A small surplus with rising loads', 'زيادة بسيطة في السعرات وأوزان متصاعدة') },
+    { value: 'recomp', label: GOALS.recomp[k], hint: l('A light deficit with high protein', 'عجز خفيف مع بروتين عالٍ') },
+    { value: 'maintain', label: GOALS.maintain[k], hint: l('Balanced food and steady training', 'أكل متوازن وتمرين منتظم') },
+  ];
+  const sexes: Option<Profile['sex']>[] = [{ value: 'male', label: l('Male', 'ذكر') }, { value: 'female', label: l('Female', 'أنثى') }];
+  const lives: Option<Profile['lifestyle']>[] = [
+    { value: 'seated', label: l('Mostly sitting', 'أغلبه جلوس'), hint: l('Study or desk work', 'دراسة أو عمل مكتبي') },
+    { value: 'mixed', label: l('Some walking', 'بعض الحركة'), hint: l('5 to 10 thousand steps', '5 إلى 10 آلاف خطوة') },
+    { value: 'active', label: l('On my feet', 'أغلبه وقوف'), hint: l('Physical work', 'عمل يحتاج مجهودًا') },
+  ];
+  const days: Option<Profile['trainDays']>[] = [
+    { value: 3, label: l('3 days', '3 أيام'), hint: l('The best start for most people', 'أفضل بداية لأغلب الناس') }, { value: 4, label: l('4 days', '4 أيام') }, { value: 5, label: l('5 days', '5 أيام') },
+    { value: 6, label: l('6 days', '6 أيام') }, { value: 2, label: l('2 days', 'يومان') }, { value: 0, label: l('Food only, no training', 'أكل فقط، بدون تمرين') },
+  ];
+  const places: Option<Profile['place']>[] = [
+    { value: 'gym', label: l('Gym', 'نادٍ رياضي'), hint: l('Bars, cables and machines', 'بارات وكيبل وأجهزة') },
+    { value: 'dumbbells', label: l('Dumbbells at home', 'دمبل في البيت'), hint: l('With a bench or chair', 'مع مقعد أو كرسي') },
+    { value: 'home', label: l('Home, no weights', 'البيت بدون أوزان'), hint: l('Bodyweight and a band', 'وزن الجسم وشريط مطاطي') },
+  ];
+  const levels: Option<Profile['level']>[] = [
+    { value: 'beginner', label: l('New', 'مبتدئ'), hint: l('Under 6 months', 'أقل من 6 أشهر') },
+    { value: 'intermediate', label: l('Intermediate', 'متوسط'), hint: l('6 months to 2 years', '6 أشهر إلى سنتين') },
+    { value: 'advanced', label: l('Advanced', 'متقدم'), hint: l('Over 2 years', 'أكثر من سنتين') },
+  ];
+  const times: Option<Profile['minutes']>[] = ([30, 45, 60, 75] as const).map((n) => ({ value: n, label: l(`${n} minutes`, `${n} دقيقة`) }));
+  const limits: Option<Limit>[] = [{ value: 'knee', label: l('Knee', 'الركبة') }, { value: 'back', label: l('Lower back', 'أسفل الظهر') }, { value: 'shoulder', label: l('Shoulder', 'الكتف') }];
+  const diets: Option<Profile['diet']>[] = [
+    { value: 'all', label: l('Everything', 'كل شيء') }, { value: 'vegetarian', label: l('Vegetarian', 'نباتي'), hint: l('Eggs and dairy are fine', 'مع البيض والألبان') }, { value: 'vegan', label: l('Vegan', 'نباتي صرف'), hint: l('Nothing from animals', 'بدون أي منتج حيواني') },
+  ];
+  const counts: Option<Profile['mealsPerDay']>[] = [
+    { value: 3, label: l('3 meals', '3 وجبات') }, { value: 4, label: l('3 meals and a snack', '3 وجبات وسناك') }, { value: 5, label: l('3 meals and 2 snacks', '3 وجبات وسناكان') },
+  ];
+  const nameOf = <T,>(options: Option<T>[], v: T) => options.find((o) => o.value === v)?.label ?? '';
+  const join = (list: string[]) => list.join(ar ? '، ' : ', ') || l('Nothing', 'لا شيء');
+
+  const questions: Question[] = [
+    { id: 'goal', auto: true, title: l('What do you want?', 'ما هدفك؟'), answer: nameOf(goals, p.goal), body: pick('goal', goals, l('Goal', 'الهدف')) },
+    { id: 'sex', auto: true, title: l('Male or female?', 'ذكر أم أنثى؟'), note: l('The energy formula needs it.', 'معادلة السعرات تعتمد عليه.'), answer: nameOf(sexes, p.sex), body: pick('sex', sexes, l('Sex', 'الجنس')) },
+    {
+      id: 'body', title: l('Your numbers', 'قياساتك'), note: l('Scroll each wheel.', 'حرّك كل عجلة إلى رقمك.'),
+      answer: l(`${p.age} years, ${p.heightCm} cm, ${p.weightKg} kg`, `${p.age} سنة، ${p.heightCm} سم، ${p.weightKg} كغ`),
+      body: (
+        <div className="grid grid-cols-3 gap-3 sm:gap-6">
+          <Wheel label={l('Age', 'العمر')} unit={l('years', 'سنة')} min={LIMITS.age[0]} max={LIMITS.age[1]} value={p.age} onChange={(v) => set('age', v)} />
+          <Wheel label={l('Height', 'الطول')} unit={l('cm', 'سم')} min={LIMITS.heightCm[0]} max={LIMITS.heightCm[1]} value={p.heightCm} onChange={(v) => set('heightCm', v)} />
+          <Wheel label={l('Weight', 'الوزن')} unit={l('kg', 'كغ')} min={LIMITS.weightKg[0]} max={LIMITS.weightKg[1]} value={p.weightKg} onChange={(v) => set('weightKg', v)} />
         </div>
-        {bad && <p id={`e-${k}`} className="mt-1.5 text-[13px] text-terracotta-600">{l(`Enter a number from ${LIMITS[k][0]} to ${LIMITS[k][1]}.`, `اكتب رقمًا بين ${LIMITS[k][0]} و${LIMITS[k][1]}.`)}</p>}
-      </div>
-    );
-  };
-
-  const steps = [
+      ),
+    },
+    { id: 'lifestyle', auto: true, title: l('How is your day, outside training?', 'كيف يومك خارج التمرين؟'), answer: nameOf(lives, p.lifestyle), body: pick('lifestyle', lives, l('Your day', 'يومك')) },
+    { id: 'trainDays', auto: true, title: l('How many days will you train?', 'كم يومًا ستتمرن في الأسبوع؟'), answer: nameOf(days, p.trainDays), body: pick('trainDays', days, l('Training days', 'أيام التمرين')) },
+    { id: 'place', auto: true, skip: !trains, title: l('Where?', 'أين تتمرن؟'), answer: nameOf(places, p.place), body: pick('place', places, l('Place', 'المكان')) },
+    { id: 'minutes', auto: true, skip: !trains, title: l('How long is a session?', 'كم مدة التمرين الواحد؟'), answer: nameOf(times, p.minutes), body: pick('minutes', times, l('Minutes', 'المدة')) },
+    { id: 'level', auto: true, skip: !trains, title: l('How long have you been training?', 'منذ متى تتمرن؟'), answer: nameOf(levels, p.level), body: pick('level', levels, l('Experience', 'الخبرة')) },
     {
-      title: l('What do you want?', 'ما هدفك؟'),
+      id: 'limits', skip: !trains, title: l('Does anything hurt?', 'هل يؤلمك شيء؟'), note: l('We leave out exercises that load it.', 'نستبعد التمارين التي تضغط عليه.'), answer: join(limits.filter((o) => p.limits.includes(o.value)).map((o) => o.label)),
+      body: <Answers multi label={l('Pain', 'الألم')} options={limits} picked={(v) => p.limits.includes(v)} onPick={(v) => set('limits', toggle(p.limits, v))} />,
+    },
+    { id: 'diet', auto: true, title: l('What do you eat?', 'ما نوع أكلك؟'), note: l('Every recipe is free of pork and alcohol.', 'كل الوصفات خالية من لحم الخنزير والكحول.'), answer: nameOf(diets, p.diet), body: pick('diet', diets, l('Diet', 'نوع الأكل')) },
+    {
+      id: 'avoid', title: l('Any allergies, or food you do not eat?', 'عندك حساسية، أو شيء لا تأكله؟'), note: l('Tap everything we should leave out. You can change it later.', 'اضغط على كل ما تريد استبعاده، وتقدر تغيّره لاحقًا.'),
+      answer: join([...ALLERGENS.filter((a) => p.avoid.includes(a.value)).map((a) => a.label[k]), ...(p.without ?? []).map((w) => (ar ? WITHOUT[w].ar : WITHOUT[w].en))]),
       body: (
-        <>
-          <Choice label={l('Goal', 'الهدف')} value={p.goal} onChange={(v) => set('goal', v)} columns="sm:grid-cols-2" options={[
-            { value: 'lose', label: GOALS.lose[ar ? 1 : 0], hint: l('Eat less than you burn, keep your muscle', 'سعرات أقل من استهلاكك مع حماية العضل') },
-            { value: 'gain', label: GOALS.gain[ar ? 1 : 0], hint: l('A small surplus with rising loads', 'زيادة بسيطة في السعرات وأوزان متصاعدة') },
-            { value: 'recomp', label: GOALS.recomp[ar ? 1 : 0], hint: l('A light deficit with high protein', 'عجز خفيف مع بروتين عالٍ') },
-            { value: 'maintain', label: GOALS.maintain[ar ? 1 : 0], hint: l('Balanced food and steady training', 'أكل متوازن وتمرين منتظم') },
-          ]} />
+        <div className="space-y-7">
+          <MultiChoice<Allergen> label={l('Common allergies', 'الحساسيات الشائعة')} value={p.avoid} onChange={(v) => set('avoid', v)} options={ALLERGENS.map((a) => ({ value: a.value, label: a.label[k] }))} />
+          <MultiChoice<Unwanted> label={l('Other food', 'أطعمة أخرى')} value={p.without ?? []} onChange={(v) => set('without', v)} options={UNWANTED.map((w) => ({ value: w, label: ar ? WITHOUT[w].ar : WITHOUT[w].en }))} />
+          <p className="text-[14px] leading-relaxed text-ink-500">{l('We read the ingredient lists for you. With a serious allergy, check every label yourself too.', 'نفحص قوائم المكونات عنك. وإن كانت حساسيتك شديدة، فتأكد بنفسك أيضًا من كل عبوة.')}</p>
+        </div>
+      ),
+    },
+    { id: 'mealsPerDay', auto: true, title: l('How many meals a day?', 'كم وجبة في اليوم؟'), answer: nameOf(counts, p.mealsPerDay), body: pick('mealsPerDay', counts, l('Meals', 'الوجبات')) },
+    {
+      id: 'more', title: l('Your daily numbers', 'أرقامك اليومية'), answer: l('Pace, cooking time, Ramadan', 'السرعة ووقت الطبخ ورمضان'),
+      body: (
+        <div className="space-y-8">
+          <dl className="grid grid-cols-2 gap-px border border-ink-100 bg-ink-100 sm:grid-cols-4">
+            {([[t.average.kcal, l('kcal', 'سعرة')], [t.average.protein, l('g protein', 'غ بروتين')], [t.average.carbs, l('g carbs', 'غ كربوهيدرات')], [t.average.fat, l('g fat', 'غ دهون')]] as const).map(([n, name]) => (
+              <div key={name} className="flex flex-col-reverse bg-cream-50 px-4 py-4"><dt className="text-[14px] text-ink-500">{name}</dt><dd className="text-3xl font-semibold tabular-nums">{n}</dd></div>
+            ))}
+          </dl>
+          {t.notices.length > 0 && <div className="space-y-1.5 border-s-2 border-sage-600 ps-4 text-[15px] leading-relaxed text-ink-700">{t.notices.map((n) => <p key={n}>{noticeText(n, l)}</p>)}</div>}
           {(p.goal === 'lose' || p.goal === 'gain') && (
-            <Choice label={l('Pace', 'السرعة')} value={p.pace} onChange={(v) => set('pace', v)} columns="grid-cols-3" options={[
-              { value: 'gentle', label: l('Gentle', 'هادئة') }, { value: 'standard', label: l('Balanced', 'متوازنة') }, { value: 'fast', label: l('Faster', 'أسرع') },
-            ]} />
+            <Choice label={l('Pace', 'السرعة')} value={p.pace} onChange={(v) => set('pace', v)} columns="grid-cols-3" options={[{ value: 'gentle', label: l('Gentle', 'هادئة') }, { value: 'standard', label: l('Balanced', 'متوازنة') }, { value: 'fast', label: l('Faster', 'أسرع') }]} />
           )}
-        </>
-      ),
-    },
-    {
-      title: l('About you', 'معلوماتك'),
-      body: (
-        <>
-          <Choice label={l('Sex, used in the energy formula', 'الجنس، لأن معادلة السعرات تعتمد عليه')} value={p.sex} onChange={(v) => set('sex', v)} options={[{ value: 'male', label: l('Male', 'ذكر') }, { value: 'female', label: l('Female', 'أنثى') }]} />
-          <div className="grid grid-cols-2 gap-x-4 gap-y-5">
-            {field('age', l('Age', 'العمر'), l('years', 'سنة'))}
-            {field('heightCm', l('Height', 'الطول'), l('cm', 'سم'))}
-            {field('weightKg', l('Weight', 'الوزن'), l('kg', 'كغ'))}
-            {field('bodyFat', l('Body fat', 'نسبة الدهون'), '%', true)}
+          <Choice label={l('Cooking time per meal', 'وقت الطبخ للوجبة')} value={p.maxMinutes} onChange={(v) => set('maxMinutes', v)} columns="grid-cols-3" options={[{ value: 20, label: l('20 min', '20 دقيقة') }, { value: 35, label: l('35 min', '35 دقيقة') }, { value: 0, label: l('Any', 'مفتوح') }]} />
+          <div>
+            <label htmlFor="c-fat" className="mb-3 block text-[15px] font-semibold text-ink-900">{l('Body fat, if you know it', 'نسبة الدهون، إن كنت تعرفها')}</label>
+            <div className="flex h-[52px] max-w-[180px] items-center border border-ink-200 focus-within:border-sage-600">
+              <input id="c-fat" inputMode="decimal" dir="ltr" value={fat} className="h-full w-full min-w-0 bg-transparent px-3.5 text-lg tabular-nums outline-none rtl:text-right" onChange={(e) => {
+                // Arabic keyboards type Arabic digits.
+                const v = e.target.value.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[,٫]/g, '.').replace(/[^\d.]/g, '').slice(0, 4);
+                const n = Number(v);
+                setFat(v);
+                set('bodyFat', v && n >= LIMITS.bodyFat[0] && n <= LIMITS.bodyFat[1] ? n : undefined);
+              }} />
+              <span className="px-3 text-ink-500">%</span>
+            </div>
           </div>
-          <Choice label={l('Your day outside training', 'يومك خارج التمرين')} value={p.lifestyle} onChange={(v) => set('lifestyle', v)} columns="sm:grid-cols-3" options={[
-            { value: 'seated', label: l('Mostly sitting', 'أغلبه جلوس'), hint: l('Study or desk work', 'دراسة أو عمل مكتبي') },
-            { value: 'mixed', label: l('Some walking', 'بعض الحركة'), hint: l('5 to 10 thousand steps', '5 إلى 10 آلاف خطوة') },
-            { value: 'active', label: l('On my feet', 'أغلبه وقوف'), hint: l('Physical work', 'عمل يحتاج مجهودًا') },
-          ]} />
-        </>
-      ),
-    },
-    {
-      title: l('Your training', 'تمرينك'),
-      body: (
-        <>
-          <Choice label={l('Days per week', 'أيام التمرين في الأسبوع')} value={p.trainDays} onChange={(v) => set('trainDays', v)} columns="grid-cols-3 sm:grid-cols-6" options={([0, 2, 3, 4, 5, 6] as const).map((n) => ({ value: n, label: n === 0 ? l('None', 'بدون') : String(n) }))} />
-          {p.trainDays > 0 && (
-            <>
-              <Choice label={l('Where', 'المكان')} value={p.place} onChange={(v) => set('place', v)} columns="sm:grid-cols-3" options={[
-                { value: 'gym', label: l('Gym', 'نادٍ رياضي'), hint: l('Bars, cables and machines', 'بارات وكيبل وأجهزة') },
-                { value: 'dumbbells', label: l('Dumbbells', 'دمبل في البيت'), hint: l('With a bench or chair', 'مع مقعد أو كرسي') },
-                { value: 'home', label: l('No weights', 'بدون أوزان'), hint: l('Bodyweight and a band', 'وزن الجسم وشريط مطاطي') },
-              ]} />
-              <Choice label={l('Minutes per session', 'مدة التمرين بالدقائق')} value={p.minutes} onChange={(v) => set('minutes', v)} columns="grid-cols-4" options={([30, 45, 60, 75] as const).map((n) => ({ value: n, label: String(n) }))} />
-              <Choice label={l('Experience', 'الخبرة')} value={p.level} onChange={(v) => set('level', v)} columns="sm:grid-cols-3" options={[
-                { value: 'beginner', label: l('New', 'مبتدئ'), hint: l('Under 6 months', 'أقل من 6 أشهر') },
-                { value: 'intermediate', label: l('Intermediate', 'متوسط'), hint: l('6 months to 2 years', '6 أشهر إلى سنتين') },
-                { value: 'advanced', label: l('Advanced', 'متقدم'), hint: l('Over 2 years', 'أكثر من سنتين') },
-              ]} />
-              <MultiChoice<Limit> label={l('Anything that hurts? We leave out risky exercises.', 'هل يؤلمك شيء؟ نستبعد التمارين غير المناسبة.')} value={p.limits} onChange={(v) => set('limits', v)} options={[
-                { value: 'knee', label: l('Knee', 'الركبة') }, { value: 'back', label: l('Lower back', 'أسفل الظهر') }, { value: 'shoulder', label: l('Shoulder', 'الكتف') },
-              ]} />
-            </>
-          )}
-        </>
-      ),
-    },
-    {
-      title: l('Your food', 'أكلك'),
-      body: (
-        <>
-          <Choice label={l('Diet. All recipes in the plan are free of pork and alcohol.', 'نوع الأكل. كل وصفات الخطة خالية من لحم الخنزير والكحول.')} value={p.diet} onChange={(v) => set('diet', v)} columns="grid-cols-3" options={[
-            { value: 'all', label: l('Everything', 'كل شيء') }, { value: 'vegetarian', label: l('Vegetarian', 'نباتي') }, { value: 'vegan', label: l('Vegan', 'نباتي صرف') },
-          ]} />
-          <MultiChoice<Allergen> label={l('Leave out', 'استبعد')} value={p.avoid} onChange={(v) => set('avoid', v)} options={[
-            { value: 'dairy', label: l('Dairy', 'الألبان') }, { value: 'gluten', label: l('Gluten', 'الجلوتين') }, { value: 'nuts', label: l('Nuts', 'المكسرات') }, { value: 'egg', label: l('Eggs', 'البيض') }, { value: 'fish', label: l('Fish and seafood', 'السمك والبحريات') },
-          ]} />
-          <Choice label={l('Meals per day', 'عدد الوجبات')} value={p.mealsPerDay} onChange={(v) => set('mealsPerDay', v)} columns="grid-cols-3" options={([3, 4, 5] as const).map((n) => ({ value: n, label: String(n) }))} />
-          <Choice label={l('Cooking time per meal', 'وقت الطبخ للوجبة')} value={p.maxMinutes} onChange={(v) => set('maxMinutes', v)} columns="grid-cols-3" options={[
-            { value: 20, label: l('20 min', '20 دقيقة') }, { value: 35, label: l('35 min', '35 دقيقة') }, { value: 0, label: l('Any', 'مفتوح') },
-          ]} />
-          <Choice label={l('Carbohydrate', 'الكربوهيدرات')} value={p.carbs} onChange={(v) => set('carbs', v)} options={[
-            { value: 'balanced', label: l('Balanced', 'متوازنة') }, { value: 'low', label: l('Low', 'منخفضة') },
-          ]} />
-          <MultiChoice<'batch' | 'ramadan'> label={l('Extras', 'إضافات')} value={[...(p.batch ? ['batch' as const] : []), ...(p.ramadan ? ['ramadan' as const] : [])]}
-            onChange={(v) => setP((o) => ({ ...o, batch: v.includes('batch'), ramadan: v.includes('ramadan') }))} options={[
-              { value: 'batch', label: l('Cook once, eat twice', 'اطبخ مرة وكُل مرتين') }, { value: 'ramadan', label: l('Ramadan schedule', 'جدول رمضان') },
+          <MultiChoice<'low' | 'batch' | 'ramadan'> label={l('Extras', 'إضافات')} value={[...(p.carbs === 'low' ? ['low' as const] : []), ...(p.batch ? ['batch' as const] : []), ...(p.ramadan ? ['ramadan' as const] : [])]}
+            onChange={(v) => setP((o) => ({ ...o, carbs: v.includes('low') ? 'low' : 'balanced', batch: v.includes('batch'), ramadan: v.includes('ramadan') }))} options={[
+              { value: 'batch', label: l('Cook once, eat twice', 'اطبخ مرة وكُل مرتين') }, { value: 'low', label: l('Low carbohydrate', 'كربوهيدرات منخفضة') }, { value: 'ramadan', label: l('Ramadan schedule', 'جدول رمضان') },
             ]} />
-        </>
+        </div>
       ),
     },
   ];
-  const last = step === steps.length - 1;
+  const open = questions.filter((q) => !q.skip);
+  const i = open.findIndex((q) => q.id === at);
+  const q = open[i];
+  const last = i === open.length - 1;
 
-  function next() {
-    if (step === 1 && errors.length) { setTried(true); document.getElementById(`c-${errors[0]}`)?.focus(); return; }
-    if (!last) { setStep(step + 1); window.scrollTo({ top: 0 }); return; }
+  const show = (id: string | null, backwards = false) => { setBack(backwards); setAt(id); window.scrollTo({ top: 0, behavior: 'instant' }); };
+  function advance(id: string) {
+    if (editing) { show(null, true); return; }
+    // The answer decides which questions are left: no training means no questions about it.
+    const order = questions.filter((x) => !['place', 'minutes', 'level', 'limits'].includes(x.id) || trains).map((x) => x.id);
+    const n = order[order.indexOf(id) + 1];
+    if (n) show(n);
+  }
+  const moveOn = useEffectEvent((id: string) => { setAnswered(null); advance(id); });
+  useEffect(() => {
+    if (!answered) return;
+    // Long enough to see the answer being marked, short enough to feel immediate.
+    const id = window.setTimeout(() => moveOn(answered), 220);
+    return () => window.clearTimeout(id);
+  }, [answered]);
+  function build() {
     setBusy(true);
     // Let the button paint its busy state before the planner runs.
-    window.setTimeout(() => { createPlan(profile, isoDay()); setBusy(false); onDone(); window.scrollTo({ top: 0 }); }, 40);
+    window.setTimeout(() => { createPlan(p, isoDay()); setBusy(false); onDone(); window.scrollTo({ top: 0, behavior: 'instant' }); }, 60);
   }
 
-  return (
-    <div className="mx-auto max-w-2xl px-5 pb-32 pt-8 md:pt-14">
-      <div className="mb-8 grid grid-cols-4 gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={4} aria-valuenow={step + 1} aria-label={l('Step', 'الخطوة')}>
-        {steps.map((s, i) => <span key={s.title} className={`h-1 ${i <= step ? 'bg-sage-600' : 'bg-ink-100'}`} />)}
-      </div>
-      <h1 className="mb-8 text-3xl font-semibold text-ink-900 md:text-4xl">{steps[step].title}</h1>
-      <div className="space-y-8">{steps[step].body}</div>
+  const fewText = few && <p role="alert" className="mt-6 border-s-2 border-terracotta-500 ps-4 text-[15px] leading-relaxed text-ink-700">{l('Too few recipes are left with these choices. Bring one of them back.', 'بقيت وصفات قليلة جدًا مع هذه الاختيارات. أرجع واحدًا منها.')}</p>;
+  const goBack = q ? (editing ? () => show(null, true) : i > 0 ? () => show(open[i - 1].id, true) : undefined) : onCancel;
+  const main = 'flex h-[52px] flex-1 items-center justify-center bg-sage-600 text-[16px] font-semibold text-white hover:bg-sage-700 disabled:opacity-60';
 
-      {preview && step > 0 && (
-        <div className="mt-8 border-s-2 border-sage-600 ps-4 text-[15px] leading-relaxed text-ink-700">
-          <p className="tabular-nums">{l(`About ${preview.average.kcal} kcal and ${preview.average.protein} g protein a day.`, `نحو ${preview.average.kcal} سعرة و${preview.average.protein} غ بروتين يوميًا.`)}</p>
-          {preview.notices.map((n) => <p key={n} className="mt-1 text-ink-600">{noticeText(n, l)}</p>)}
+  return (
+    <div className="mx-auto max-w-2xl px-5 pb-36 pt-6 md:pt-12">
+      {q && !editing && (
+        <div className="mb-7 h-1 bg-ink-100" role="progressbar" aria-valuemin={1} aria-valuemax={open.length} aria-valuenow={i + 1} aria-label={l('Progress', 'التقدم')}>
+          <div className="h-full bg-sage-600 transition-[width] duration-500 ease-out" style={{ width: `${((i + 1) / open.length) * 100}%` }} />
         </div>
       )}
+      <div key={at ?? 'list'} className={back ? 'step-back' : 'step-on'}>
+        {q ? (
+          <>
+            <h1 className="text-[1.75rem] font-semibold leading-tight text-ink-900 md:text-4xl">{q.title}</h1>
+            {q.note && <p className="mt-2 text-[16px] leading-relaxed text-ink-500">{q.note}</p>}
+            <div className="mt-7">{q.body}</div>
+            {(q.id === 'avoid' || q.id === 'more') && fewText}
+          </>
+        ) : (
+          <>
+            <h1 className="text-[1.75rem] font-semibold text-ink-900 md:text-4xl">{l('Your answers', 'إجاباتك')}</h1>
+            <p className="mt-2 text-[16px] leading-relaxed text-ink-500">{l('Change what you want. The plan is made again with the new answers.', 'غيّر ما تريد، ثم نبني الخطة من جديد على إجاباتك.')}</p>
+            <ul className="mt-7 border-y border-ink-100">
+              {open.map((x) => (
+                <li key={x.id} className="border-b border-ink-100 last:border-b-0">
+                  <button type="button" onClick={() => show(x.id)} className="flex min-h-[64px] w-full items-center justify-between gap-4 px-1 py-3 text-start">
+                    <span><span className="block text-[14px] text-ink-500">{x.title}</span><span className="mt-0.5 block text-[17px] font-medium text-ink-900">{x.answer}</span></span>
+                    <ChevronRight className="rtl-flip h-5 w-5 flex-none text-ink-300" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {fewText}
+          </>
+        )}
+      </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ink-100 bg-cream-50 pb-[env(safe-area-inset-bottom)]">
+      <div className="glass fixed inset-x-0 bottom-0 z-30 border-t border-ink-100 pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex max-w-2xl gap-3 px-5 py-3">
-          {(step > 0 || onCancel) && (
-            <button type="button" onClick={() => (step > 0 ? setStep(step - 1) : onCancel?.())} className="h-12 border border-ink-200 px-6 text-[15px] font-medium text-ink-900 hover:border-ink-900">
-              {step > 0 ? l('Back', 'رجوع') : l('Cancel', 'إلغاء')}
-            </button>
-          )}
-          <button type="button" onClick={next} disabled={busy} className="flex h-12 flex-1 items-center justify-center gap-2 bg-sage-600 text-[15px] font-semibold text-white hover:bg-sage-700 disabled:opacity-60">
-            {busy ? l('Building your plan', 'نجهز خطتك') : last ? l('Build my plan', 'ابنِ خطتي') : l('Next', 'التالي')}
-            {!last && <ArrowRight className="rtl-flip h-4 w-4" />}
-          </button>
+          {goBack && !(q && editing) && <button type="button" onClick={goBack} className="h-[52px] border border-ink-200 px-6 text-[16px] font-medium text-ink-900 hover:border-ink-900">{q ? l('Back', 'رجوع') : l('Cancel', 'إلغاء')}</button>}
+          {!q || (last && !editing)
+            ? <button type="button" onClick={build} disabled={busy || few} className={main}>{busy ? l('Building your schedules', 'نجهّز جدوليك') : editing ? l('Make the plan again', 'ابنِ الخطة من جديد') : trains ? l('Build both schedules', 'ابنِ الجدولين') : l('Build my schedule', 'ابنِ جدولي')}</button>
+            : editing ? <button type="button" onClick={() => show(null, true)} className={main}>{l('Done', 'تم')}</button>
+              : <button type="button" onClick={() => advance(q.id)} disabled={(q.auto && !seen.includes(q.id)) || (q.id === 'avoid' && few)} className={main}>{l('Next', 'التالي')}</button>}
         </div>
       </div>
     </div>

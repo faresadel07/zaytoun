@@ -3,9 +3,9 @@ import { Check, ChevronDown, RefreshCw, Timer } from 'lucide-react';
 import { EXERCISE_BY_ID, MUSCLES, exercisePhoto, type Muscle } from '../exercises';
 import { isoDay } from '../progress';
 import { blockWeekOf, lastSets, update, type CoachState } from '../store';
-import { blockWeek, exerciseSwaps, nextLoad, setsInWeek, weeklyVolume, type PlannedExercise, type Session, type SetLog } from '../training';
+import { blockWeek, nextLoad, setsInWeek, type PlannedExercise, type Session, type SetLog } from '../training';
 import { DAYS, useL } from './helpers';
-import { Sheet } from '../../components/Sheet';
+import ExerciseSwap from './ExerciseSwap';
 import { Bar, Card, Heading } from './parts';
 
 function RestTimer({ until, onEnd }: { until: number; onEnd: () => void }) {
@@ -64,15 +64,6 @@ function ExerciseCard({ s, session, item, week, onRest }: { s: CoachState; sessi
     setDraft((d) => Object.fromEntries(Object.entries(d).filter(([k]) => !k.startsWith(String(i)))));
     if (on) onRest(item.restSec);
   };
-  const replace = (id: string) => {
-    const next = EXERCISE_BY_ID.get(id)!;
-    update((o) => {
-      const sessions = o.training.sessions.map((x) => (x.weekday !== session.weekday ? x : { ...x, items: x.items.map((q) => (q.id === item.id
-        ? { ...q, id, ...(next.timed ? { low: 30, high: 60 } : next.jump === 0 ? { low: 8, high: 20 } : e.timed || e.jump === 0 ? { low: 8, high: 12 } : {}) } : q)) }));
-      return { training: { ...o.training, sessions, volume: weeklyVolume(sessions) } };
-    });
-    setSwap(false);
-  };
   const num = (v: string) => v.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[,٫]/g, '.').replace(/[^\d.]/g, '').slice(0, 5);
 
   return (
@@ -120,19 +111,7 @@ function ExerciseCard({ s, session, item, week, onRest }: { s: CoachState; sessi
           </div>
         ))}
       </div>
-      {swap && (
-        <Sheet title={l('Swap this exercise', 'بدّل هذا التمرين')} onClose={() => setSwap(false)}>
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {exerciseSwaps(s.profile, session, item.id).map((x) => (
-              <li key={x.id}><button type="button" onClick={() => replace(x.id)} className="block w-full text-start">
-                <img src={exercisePhoto(x.id)} alt="" loading="lazy" className="aspect-[4/3] w-full bg-white object-cover" />
-                <span className="mt-2 block text-[15px] font-semibold leading-snug">{ar ? x.ar : x.en}</span>
-              </button></li>
-            ))}
-          </ul>
-          {exerciseSwaps(s.profile, session, item.id).length === 0 && <p className="text-ink-600">{l('This is the only move that suits your equipment and limits.', 'هذا هو التمرين الوحيد المناسب لأدواتك وحالتك.')}</p>}
-        </Sheet>
-      )}
+      {swap && <ExerciseSwap s={s} session={session} id={item.id} onClose={() => setSwap(false)} />}
     </article>
   );
 }

@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router-dom';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 
@@ -26,35 +26,36 @@ const ShortsLibraryPage = lazy(() => import('./pages/ShortsLibraryPage'));
 const WorkoutLibraryPage = lazy(() => import('./pages/WorkoutLibraryPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
+// Page transitions need the pages to be known to the router itself.
+const router = createBrowserRouter(createRoutesFromElements(
+  <Route element={<Layout />}>
+    <Route index element={<HomePage />} />
+    <Route path="plan" element={<PlanPage />} />
+    <Route path="recipes" element={<SearchPage />} />
+    <Route path="recipe/:id" element={<RecipeDetailPage />} />
+    <Route path="category/:slug" element={<CategoryPage />} />
+    <Route path="videos" element={<VideosPage />} />
+    <Route path="magazines" element={<MagazinesPage />} />
+    <Route path="fitness" element={<FitnessPage />} />
+    <Route path="arab-cuisine" element={<ArabCuisinePage />} />
+    <Route path="films" element={<FilmLibraryPage />} />
+    <Route path="academy" element={<SkillsAcademyPage />} />
+    <Route path="markets" element={<WorldMarketsPage />} />
+    <Route path="chefs" element={<ChefHallPage />} />
+    <Route path="drinks" element={<DrinksLibraryPage />} />
+    <Route path="sauces" element={<SaucesLibraryPage />} />
+    <Route path="shorts" element={<ShortsLibraryPage />} />
+    <Route path="workouts" element={<WorkoutLibraryPage />} />
+    <Route path="michelin" element={<Navigate to="/markets?view=restaurants" replace />} />
+    <Route path="favorites" element={<FavoritesPage />} />
+    <Route path="donate" element={<DonatePage />} />
+    <Route path="about" element={<AboutPage />} />
+    <Route path="privacy" element={<PrivacyPage />} />
+    <Route path="terms" element={<TermsPage />} />
+    <Route path="*" element={<NotFoundPage />} />
+  </Route>,
+));
+
 export default function App() {
-  return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<HomePage />} />
-        <Route path="plan" element={<PlanPage />} />
-        <Route path="recipes" element={<SearchPage />} />
-        <Route path="recipe/:id" element={<RecipeDetailPage />} />
-        <Route path="category/:slug" element={<CategoryPage />} />
-        <Route path="videos" element={<VideosPage />} />
-        <Route path="magazines" element={<MagazinesPage />} />
-        <Route path="fitness" element={<FitnessPage />} />
-        <Route path="arab-cuisine" element={<ArabCuisinePage />} />
-        <Route path="films" element={<FilmLibraryPage />} />
-        <Route path="academy" element={<SkillsAcademyPage />} />
-        <Route path="markets" element={<WorldMarketsPage />} />
-        <Route path="chefs" element={<ChefHallPage />} />
-        <Route path="drinks" element={<DrinksLibraryPage />} />
-        <Route path="sauces" element={<SaucesLibraryPage />} />
-        <Route path="shorts" element={<ShortsLibraryPage />} />
-        <Route path="workouts" element={<WorkoutLibraryPage />} />
-        <Route path="michelin" element={<Navigate to="/markets?view=restaurants" replace />} />
-        <Route path="favorites" element={<FavoritesPage />} />
-        <Route path="donate" element={<DonatePage />} />
-        <Route path="about" element={<AboutPage />} />
-        <Route path="privacy" element={<PrivacyPage />} />
-        <Route path="terms" element={<TermsPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
-  );
+  return <RouterProvider router={router} />;
 }

@@ -4,7 +4,7 @@
  * egg, and "peanut butter" is not dairy.
  */
 import type { FitnessRecipe } from '../data/fitness-recipes';
-import type { Allergen, Profile } from './types';
+import type { Allergen, Profile, Unwanted } from './types';
 
 export type ProteinSource = 'chicken' | 'beef' | 'fish' | 'egg' | 'plant' | 'dairy' | 'mixed';
 export interface DietInfo {
@@ -13,6 +13,8 @@ export interface DietInfo {
   vegan: boolean;
   contains: Set<Allergen>;
   source: ProteinSource;
+  /** Title and ingredients in lower case, for single foods. */
+  text: string;
 }
 
 const FALSE_FRIENDS = /\b(?:butter ?beans?|butternut|butter lettuce|cream of tartar|egg ?plants?|nutmeg|coconut (?:milk|cream|yogh?urt|flour|oil)|(?:almond|soy|oat|rice|cashew) milk|(?:peanut|almond|cashew|nut) butter|(?:rice|corn|almond|chickpea) flour|rice noodles?|corn tortillas?|rice (?:paper|cakes?|vinegar)|gluten[- ]free [a-z]+|(?:vegan|dairy[- ]free) [a-z]+|(?:turkey|beef|chicken) (?:bacon|ham|sausages?|pepperoni|chorizo)|(?:red|white|rice)? ?wine vinegar|mirin substitute|non[- ]?dairy|cocoa butter|oyster mushrooms?|water chestnuts?)\b/g;
@@ -30,6 +32,23 @@ const HAS = {
   honey: /\bhoney\b/,
   plant: /\b(?:tofu|tempeh|seitan|lentils?|chickpeas?|garbanzo|edamame|beans?|pea protein|quinoa|hummus|falafel|soy)\b/,
 };
+
+const RED_IN_TURKEY = /\b(?:turkey|chicken) (?:mince|sausages?|meatballs?|bacon|hot dogs?)\b/g;
+export const WITHOUT: Record<Unwanted, { en: string; ar: string; re: RegExp }> = {
+  sesame: { en: 'Sesame', ar: 'السمسم والطحينة', re: /sesame|tahini|hummus|halva|za'?atar|dukkah/ },
+  soy: { en: 'Soy', ar: 'الصويا', re: /\bsoy|soya|tofu|tempeh|edamame|teriyaki|\bmiso\b/ },
+  shellfish: { en: 'Shrimp and shellfish', ar: 'الروبيان والمحار', re: /shrimp|prawn|\bcrab|lobster|oyster(?! mushroom)|clam|mussel|squid|calamari|octopus|scallop/ },
+  legumes: { en: 'Beans and lentils', ar: 'البقوليات', re: /(?<!green )(?<!vanilla )(?<!coffee )(?<!cocoa )\bbeans?\b|lentil|chickpea|garbanzo|hummus|falafel|\bful\b|edamame|\bpeas?\b|koshari/ },
+  spicy: { en: 'Spicy food', ar: 'الحار', re: /chill?i|jalape|cayenne|sriracha|hot sauce|hot pepper|harissa|gochu|shatta|red pepper flakes|habanero|serrano/ },
+  mushroom: { en: 'Mushrooms', ar: 'الفطر', re: /mushroom|shiitake|portobello/ },
+  eggplant: { en: 'Eggplant', ar: 'الباذنجان', re: /egg ?plant|aubergine|moutabal|baba gh?an/ },
+  redmeat: { en: 'Red meat', ar: 'اللحوم الحمراء', re: HAS.red },
+  chicken: { en: 'Chicken', ar: 'الدجاج', re: HAS.poultry },
+  coconut: { en: 'Coconut', ar: 'جوز الهند', re: /coconut/ },
+  avocado: { en: 'Avocado', ar: 'الأفوكادو', re: /avocado|guacamole/ },
+};
+export const UNWANTED = Object.keys(WITHOUT) as Unwanted[];
+export const mentions = (text: string, w: Unwanted) => WITHOUT[w].re.test(w === 'redmeat' ? text.replace(RED_IN_TURKEY, ' ') : text);
 
 export function analyse(title: string, ingredients: string[]): DietInfo {
   const raw = `${title} ; ${ingredients.join(' ; ')}`.toLowerCase();
@@ -56,6 +75,7 @@ export function analyse(title: string, ingredients: string[]): DietInfo {
     vegan: !meat && !contains.has('dairy') && !contains.has('egg') && !HAS.honey.test(t),
     contains,
     source,
+    text: raw,
   };
 }
 
@@ -66,9 +86,10 @@ export function dietOf(r: FitnessRecipe): DietInfo {
   return d;
 }
 
-export function allowed(d: DietInfo, p: Pick<Profile, 'diet' | 'avoid'>): boolean {
+export function allowed(d: DietInfo, p: Pick<Profile, 'diet' | 'avoid' | 'without'>): boolean {
   if (!d.halal) return false;
   if (p.diet === 'vegetarian' && !d.vegetarian) return false;
   if (p.diet === 'vegan' && !d.vegan) return false;
+  if (p.without?.some((w) => mentions(d.text, w))) return false;
   return !p.avoid.some((a) => d.contains.has(a));
 }

@@ -2,6 +2,8 @@
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   darkMode: 'class',
+  // On a touch screen a tapped button would otherwise keep its hover look.
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     // The house style has square corners everywhere, so every rounded class resolves to 0.
     borderRadius: { none: '0', sm: '0', DEFAULT: '0', md: '0', lg: '0', xl: '0', '2xl': '0', '3xl': '0', full: '0' },

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { Macros } from '../types';
 import { useL } from './helpers';
 
@@ -97,3 +97,16 @@ export const Heading = ({ children, note }: { children: ReactNode; note?: ReactN
     {note && <p className="mt-1 text-[15px] leading-relaxed text-ink-500">{note}</p>}
   </div>
 );
+
+/** Two or three views of the same thing. The mark slides to the chosen one. */
+export function Segments<T extends string>({ label, options, value, onChange }: { label: string; options: Option<T>[]; value: T; onChange: (v: T) => void }) {
+  const at = options.findIndex((o) => o.value === value);
+  return (
+    <div role="radiogroup" aria-label={label} className="segments relative grid bg-ink-100 p-0.5" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+      <span aria-hidden className="segments-mark absolute inset-y-0.5 start-0.5 bg-cream-50 shadow-[0_1px_4px_rgba(0,0,0,0.16)] dark:bg-ink-500" style={{ width: `calc((100% - 4px) / ${options.length})`, '--at': at } as CSSProperties} />
+      {options.map((o) => (
+        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} onClick={() => onChange(o.value)} className={`relative h-10 text-[15px] ${o.value === value ? 'font-semibold text-ink-900' : 'font-medium text-ink-600'}`}>{o.label}</button>
+      ))}
+    </div>
+  );
+}

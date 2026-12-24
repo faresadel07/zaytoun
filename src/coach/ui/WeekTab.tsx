@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dumbbell, Printer, RefreshCw } from 'lucide-react';
+import { Dumbbell, FileDown, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { accuracy, dayMacros } from '../meals';
 import { refreshWeek, update, type CoachState } from '../store';
 import type { Slot } from '../types';
@@ -8,7 +8,7 @@ import MealRow from './MealRow';
 import { Card, MacroBars } from './parts';
 import SwapSheet from './SwapSheet';
 
-export default function WeekTab({ s }: { s: CoachState }) {
+export default function WeekTab({ s, onReview, onFile }: { s: CoachState; onReview: () => void; onFile: () => void }) {
   const { ar, l } = useL();
   const today = new Date().getDay();
   const [w, setW] = useState(today);
@@ -25,7 +25,8 @@ export default function WeekTab({ s }: { s: CoachState }) {
     <div>
       <div className="mb-5 flex flex-wrap gap-2">
         <button type="button" onClick={renew} disabled={busy} className={action}><RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />{l('New meals', 'وجبات جديدة')}</button>
-        <button type="button" onClick={() => window.print()} className={action}><Printer className="h-4 w-4" />{l('Print or save PDF', 'اطبع أو احفظ PDF')}</button>
+        <button type="button" onClick={onFile} className={action}><FileDown className="h-4 w-4" />{l('Download PDF', 'نزّل PDF')}</button>
+        <button type="button" onClick={onReview} className={action}><SlidersHorizontal className="h-4 w-4" />{l('Change the plan', 'عدّل الخطة')}</button>
       </div>
       <div className="grid grid-cols-7 border border-ink-100" role="tablist" aria-label={l('Days', 'الأيام')}>
         {DAYS.map((d, i) => {

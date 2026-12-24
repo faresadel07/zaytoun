@@ -44,6 +44,8 @@ export default defineConfig({
         // Install only the app itself. Photos and recipe texts are kept as they
         // are opened, so a first visit does not download the whole site.
         globPatterns: ['index.html', 'assets/**/*.{js,css,woff2}'],
+        // Only needed by people who download a file; kept once they do.
+        globIgnores: ['**/make-*.js', '**/jspdf*.js', '**/html2canvas-*.js', '**/purify*.js'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // Always try the network for navigations first so users see the
         // latest deploy. Fall back to the cached index.html only when
@@ -54,6 +56,11 @@ export default defineConfig({
         skipWaiting: true,
         cleanupOutdatedCaches: true,
         runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }: { url: URL; sameOrigin: boolean }) => sameOrigin && /^\/assets\/.*\.(?:js|ttf|woff)$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'file-tools', expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 60 } },
+          },
           {
             // HTML pages: always fetch fresh, fall back to cache.
             urlPattern: ({ request }: { request: Request }) => request.mode === 'navigate',

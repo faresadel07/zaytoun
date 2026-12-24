@@ -1,3 +1,4 @@
+import { plain } from '../lib/plain';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
@@ -40,7 +41,6 @@ interface Props {
   children?: ReactNode;
 }
 
-const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 
 /** One page layout for every collection: search, filter, a card grid, and details in a sheet. */
 export default function Library({ title, intro, searchLabel, items, groups, detail, rows, portrait, children }: Props) {

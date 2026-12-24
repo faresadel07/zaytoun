@@ -7,7 +7,7 @@
  * the macro target, meal size balance, number of sides, and repetition.
  */
 import { FITNESS_RECIPES, NOT_A_MEAL, type FitnessRecipe } from '../data/fitness-recipes';
-import { allowed, dietOf } from './diet';
+import { allowed, dietOf, mentions } from './diet';
 import { FOODS, FOOD_BY_ID, SALAD, type Food, type FoodSlot } from './foods';
 import { targetFor, type Targets } from './targets';
 import { MACRO_KEYS, ZERO, rng, type Macros, type Profile, type Slot } from './types';
@@ -76,12 +76,14 @@ export function eligible(p: Profile, kind: FoodSlot, disliked: ReadonlySet<strin
   });
 }
 
+const foodAllowed = (x: Food, p: Profile) => !x.contains.some((a) => p.avoid.includes(a)) && !p.without?.some((w) => mentions(x.en.toLowerCase(), w));
+
 function sidesFor(p: Profile, kind: FoodSlot): Food[] {
   return FOODS.filter((x) =>
     x.slots.includes(kind)
     && (p.diet === 'all' ? x.id !== 'soychunks' && x.id !== 'peaprotein' && x.id !== 'tofu' : x.diet === 'vegan' || (p.diet === 'vegetarian' && x.diet === 'vegetarian'))
     && !(p.carbs === 'low' && (x.group === 'starch' || x.id === 'dates' || x.id === 'lentils'))
-    && !x.contains.some((a) => p.avoid.includes(a)))
+    && foodAllowed(x, p))
     .map((x) => (p.carbs === 'low' && x.group === 'fat' ? { ...x, max: x.max * 1.5 } : x));
 }
 
@@ -183,6 +185,8 @@ function solve(choices: Choice[], sides: Record<FoodSlot, Food[]>, target: Macro
 
 interface DayInput {
   p: Profile; target: Macros; weekday: number; random: () => number; tries: number;
+  /** Plan only these meals; their shares grow to fill the target. */
+  only?: ReadonlySet<Slot>;
   used: Map<string, number>; pools: Record<FoodSlot, FitnessRecipe[]>; sides: Record<FoodSlot, Food[]>;
   fixed?: Partial<Record<Slot, { recipeId: string; leftover?: boolean; meal?: PlannedMeal }>>;
 }
@@ -197,10 +201,13 @@ function buildDay(o: DayInput): PlannedDay {
     const fresh = from.filter((r) => (o.used.get(r.id) ?? 0) === least);
     return fresh[Math.floor(o.random() * fresh.length)];
   };
+  const slots = SHARES[o.p.mealsPerDay].filter(([slot]) => !o.only || o.only.has(slot));
+  const whole = slots.reduce((n, [, share]) => n + share, 0);
   for (let i = 0; i < o.tries; i++) {
     const taken = new Set<string>();
     const choices: Choice[] = [];
-    for (const [slot, share] of SHARES[o.p.mealsPerDay]) {
+    for (const [slot, part] of slots) {
+      const share = part / whole;
       const fx = o.fixed?.[slot];
       const recipe = (fx && BY_ID.get(fx.recipeId)) ?? draw(o.pools[kindOf(slot)], taken);
       if (!recipe) continue;
@@ -247,19 +254,90 @@ export function planWeek(p: Profile, t: Targets, seed: number, disliked: Readonl
 
 export interface Alternative { recipe: FitnessRecipe; day: PlannedDay; accuracy: number }
 
-/** Best replacements for one meal; the other recipes of the day stay the same. */
-export function alternatives(p: Profile, week: PlannedDay[], weekday: number, slot: Slot, disliked: ReadonlySet<string>, limit = 8): Alternative[] {
-  const day = week[weekday];
+/** The smallest number of recipes left for any meal of the day. */
+export function choicesLeft(p: Profile, disliked: ReadonlySet<string>): number {
+  const { pools } = setup(p, disliked);
+  return Math.min(pools.breakfast.length, pools.main.length, ...(p.mealsPerDay > 3 ? [pools.snack.length] : []));
+}
+
+/**
+ * Fits a week to changed food rules. Days that already follow them stay as they
+ * are; on the others only the meals that break a rule get a new recipe, and the
+ * amounts of that day are worked out again.
+ */
+export function adaptWeek(p: Profile, week: PlannedDay[], seed: number, disliked: ReadonlySet<string>): { week: PlannedDay[]; changed: number } {
   const shared = setup(p, disliked);
+  const random = rng(seed);
+  const used = new Map<string, number>();
+  const count = (id: string) => used.set(id, (used.get(id) ?? 0) + 1);
+  const bad = (id: string) => { const r = BY_ID.get(id); return !r || disliked.has(id) || !allowed(dietOf(r), p); };
+  const badSide = (m: PlannedMeal) => m.sides.some((s) => { const f = FOOD_BY_ID.get(s.foodId); return !f || !foodAllowed(f, p); });
+  week.forEach((d) => d.meals.forEach((m) => !bad(m.recipeId) && count(m.recipeId)));
+  let changed = 0;
+  const next: PlannedDay[] = [];
+  week.forEach((d, i) => {
+    const dinner = next[i - 1]?.meals.find((m) => m.slot === 'dinner')?.recipeId;
+    const stale = (m: PlannedMeal) => Boolean(m.leftover && dinner && dinner !== m.recipeId);
+    if (!d.meals.some((m) => bad(m.recipeId) || badSide(m) || stale(m))) { next.push(d); return; }
+    const fixed: DayInput['fixed'] = {};
+    d.meals.forEach((m) => {
+      if (stale(m)) fixed[m.slot] = { recipeId: dinner!, leftover: true };
+      else if (!bad(m.recipeId)) fixed[m.slot] = { recipeId: m.recipeId, leftover: m.leftover, meal: m.locked && !badSide(m) ? m : undefined };
+    });
+    const day = buildDay({ p, target: d.target, weekday: d.weekday, random, tries: 24, used, fixed, ...shared });
+    day.meals.forEach((m) => {
+      const before = d.meals.find((x) => x.slot === m.slot);
+      if (before?.recipeId === m.recipeId) { if (before.locked) m.locked = true; return; }
+      changed += 1; count(m.recipeId);
+    });
+    next.push(day);
+  });
+  return { week: next, changed };
+}
+
+/**
+ * Works out the rest of today again after something unplanned: a meal eaten
+ * out, or a meal that was skipped. Eaten meals stay, the other recipes stay,
+ * their amounts change. A snack is dropped only when there is no room for it.
+ */
+export function repairDay(p: Profile, day: PlannedDay, done: ReadonlySet<Slot>, skipped: ReadonlySet<Slot>, had: Macros, disliked: ReadonlySet<string>): PlannedMeal[] {
+  const open = day.meals.filter((m) => !done.has(m.slot) && !skipped.has(m.slot));
+  if (!open.length) return day.meals;
+  const room = add(day.target, had, -1);
+  const target: Macros = { kcal: Math.max(150, room.kcal), protein: Math.max(0, room.protein), carbs: Math.max(0, room.carbs), fat: Math.max(0, room.fat) };
+  const shared = setup(p, disliked);
+  const fixed: DayInput['fixed'] = {};
+  open.forEach((m) => { fixed[m.slot] = { recipeId: m.recipeId, leftover: m.leftover }; });
+  const fit = (meals: PlannedMeal[]) => buildDay({ p, target, weekday: day.weekday, random: rng(day.weekday * 7919 + 17), tries: 16, used: new Map(), fixed, only: new Set(meals.map((m) => m.slot)), ...shared }).meals;
+  let kept = fit(open);
+  const total = (meals: PlannedMeal[]) => meals.reduce((n, m) => n + mealMacros(m).kcal, 0);
+  const mains = open.filter((m) => !m.slot.startsWith('snack'));
+  if (total(kept) > target.kcal * 1.06 && mains.length && mains.length < open.length) kept = fit(mains);
+  const plain = new Map(kept.map((m) => [m.slot, m]));
+  return day.meals.flatMap((m) => (open.includes(m) ? (plain.has(m.slot) ? [plain.get(m.slot)!] : []) : [m]));
+}
+
+/** Recipes that could take a meal. With `any`, also dishes usually eaten at another time of day. */
+export function candidates(p: Profile, week: PlannedDay[], slot: Slot, disliked: ReadonlySet<string>, any = false): FitnessRecipe[] {
+  const { pools } = setup(p, disliked);
   const inWeek = new Set(week.flatMap((d) => d.meals.map((m) => m.recipeId)));
-  const pool = shared.pools[kindOf(slot)].filter((r) => !inWeek.has(r.id));
-  const list = pool.map((recipe) => {
+  const own = pools[kindOf(slot)];
+  return [...new Set(any ? [...own, ...pools.main, ...pools.breakfast, ...pools.snack] : own)].filter((r) => !inWeek.has(r.id));
+}
+
+/** The day with each of these recipes in one meal, best fit first; the other recipes of the day stay the same. */
+export function fitAll(recipes: FitnessRecipe[], p: Profile, day: PlannedDay, slot: Slot, disliked: ReadonlySet<string>): Alternative[] {
+  const shared = setup(p, disliked);
+  return recipes.map((recipe) => {
     const fixed: DayInput['fixed'] = {};
     day.meals.forEach((m) => { fixed[m.slot] = m.slot === slot ? { recipeId: recipe.id } : { recipeId: m.recipeId, leftover: m.leftover, meal: m.locked ? m : undefined }; });
-    const next = buildDay({ p, target: day.target, weekday, random: rng(recipe.id.length * 7919 + weekday), tries: 5, used: new Map(), fixed, ...shared });
+    const next = buildDay({ p, target: day.target, weekday: day.weekday, random: rng(recipe.id.length * 7919 + day.weekday), tries: 5, used: new Map(), fixed, ...shared });
     return { recipe, day: next, accuracy: accuracy(next) };
   }).sort((a, b) => b.accuracy - a.accuracy);
-  // Offer different proteins, not eight chicken dishes.
+}
+
+/** A short choice with different proteins, not eight chicken dishes. */
+export function pickAlternatives(list: Alternative[], limit = 8): Alternative[] {
   const out: Alternative[] = []; const per = new Map<string, number>();
   for (const a of list) {
     const s = dietOf(a.recipe).source;
@@ -270,3 +348,6 @@ export function alternatives(p: Profile, week: PlannedDay[], weekday: number, sl
   for (const a of list) { if (out.length === limit) break; if (!out.includes(a)) out.push(a); }
   return out;
 }
+
+export const alternatives = (p: Profile, week: PlannedDay[], weekday: number, slot: Slot, disliked: ReadonlySet<string>, limit = 8) =>
+  pickAlternatives(fitAll(candidates(p, week, slot, disliked), p, week[weekday], slot, disliked), limit);

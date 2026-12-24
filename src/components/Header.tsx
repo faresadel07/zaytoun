@@ -66,7 +66,7 @@ function Bar({ pathname }: { pathname: string }) {
 
   return (
     <>
-      <header data-site-header className="sticky top-0 z-40 border-b border-ink-100 bg-cream-50">
+      <header data-site-header className="glass sticky top-0 z-40 border-b border-ink-100">
         <div className="container-wide flex h-14 items-center gap-2 md:h-16">
           <Link to="/" className="flex h-11 flex-none items-center gap-2.5" aria-label={ar ? 'زيتون، الصفحة الرئيسية' : 'Zaytoun home'}>
             <img src="/zaytoun-logo.jpg" alt="" width={28} height={28} className="h-7 w-7 object-cover" />
@@ -75,7 +75,7 @@ function Bar({ pathname }: { pathname: string }) {
 
           <nav aria-label={ar ? 'أقسام الموقع' : 'Site sections'} className="ms-6 hidden flex-1 items-center gap-1 lg:flex">
             {MAIN.map((i) => (
-              <NavLink key={i.to} to={i.to} className={({ isActive }) => `inline-flex h-11 items-center whitespace-nowrap px-3 text-[15px] font-medium ${isActive ? 'text-sage-600' : 'text-ink-600 hover:text-ink-900'}`}>{name(i)}</NavLink>
+              <NavLink key={i.to} to={i.to} viewTransition className={({ isActive }) => `inline-flex h-11 items-center whitespace-nowrap px-3 text-[15px] font-medium ${isActive ? 'text-sage-600' : 'text-ink-600 hover:text-ink-900'}`}>{name(i)}</NavLink>
             ))}
             <div className="relative">
               <button type="button" aria-expanded={open === 'more'} onClick={() => setOpen(open === 'more' ? null : 'more')} className={`inline-flex h-11 items-center gap-1 px-3 text-[15px] font-medium ${MORE.some((i) => i.to === pathname) ? 'text-sage-600' : 'text-ink-600 hover:text-ink-900'}`}>
@@ -84,7 +84,7 @@ function Bar({ pathname }: { pathname: string }) {
               {open === 'more' && (
                 <ul className="absolute start-0 top-full grid w-[420px] grid-cols-2 border border-ink-100 bg-cream-50 p-2 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.25)]">
                   {MORE.map((i) => (
-                    <li key={i.to}><NavLink to={i.to} className={({ isActive }) => `flex h-12 items-center gap-3 px-3 text-[15px] hover:bg-ink-50 ${isActive ? 'text-sage-600' : 'text-ink-900'}`}><i.icon className="h-4 w-4 text-ink-500" />{name(i)}</NavLink></li>
+                    <li key={i.to}><NavLink viewTransition to={i.to} className={({ isActive }) => `flex h-12 items-center gap-3 px-3 text-[15px] hover:bg-ink-50 ${isActive ? 'text-sage-600' : 'text-ink-900'}`}><i.icon className="h-4 w-4 text-ink-500" />{name(i)}</NavLink></li>
                   ))}
                 </ul>
               )}
@@ -114,7 +114,7 @@ function Bar({ pathname }: { pathname: string }) {
         <Sheet title={brand} onClose={() => setOpen(null)}>
           <nav aria-label={ar ? 'كل الأقسام' : 'All sections'} className="grid grid-cols-2 gap-x-4">
             {[...MAIN, ...MORE, { to: '/about', en: 'About', ar: 'عن الموقع', icon: Info }].map((i) => (
-              <NavLink key={i.to} to={i.to} onClick={() => setOpen(null)} className={({ isActive }) => `flex h-14 items-center gap-3 border-b border-ink-100 text-[16px] ${isActive ? 'font-semibold text-sage-600' : 'text-ink-900'}`}><i.icon className="h-5 w-5 flex-none text-ink-500" strokeWidth={1.7} />{name(i)}</NavLink>
+              <NavLink key={i.to} to={i.to} viewTransition onClick={() => setOpen(null)} className={({ isActive }) => `flex h-14 items-center gap-3 border-b border-ink-100 text-[16px] ${isActive ? 'font-semibold text-sage-600' : 'text-ink-900'}`}><i.icon className="h-5 w-5 flex-none text-ink-500" strokeWidth={1.7} />{name(i)}</NavLink>
             ))}
           </nav>
           <div className="mt-6 grid grid-cols-2 gap-3">
@@ -124,9 +124,9 @@ function Bar({ pathname }: { pathname: string }) {
         </Sheet>
       )}
 
-      <nav aria-label={ar ? 'التنقل السريع' : 'Quick navigation'} className="site-tabs fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-ink-100 bg-cream-50 pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label={ar ? 'التنقل السريع' : 'Quick navigation'} className="site-tabs fixed inset-x-0 bottom-0 glass z-30 grid grid-cols-5 border-t border-ink-100 pb-[env(safe-area-inset-bottom)] lg:hidden">
         {TABS.map((i) => (
-          <NavLink key={i.to} to={i.to} end={i.to === '/'} className={({ isActive }) => `flex h-16 flex-col items-center justify-center gap-1 text-[12px] ${isActive ? 'font-semibold text-sage-600' : 'text-ink-500'}`}><i.icon className="h-5 w-5" strokeWidth={1.8} />{name(i)}</NavLink>
+          <NavLink key={i.to} to={i.to} viewTransition end={i.to === '/'} className={({ isActive }) => `flex h-16 flex-col items-center justify-center gap-1 text-[12px] ${isActive ? 'font-semibold text-sage-600' : 'text-ink-500'}`}><i.icon className="h-5 w-5" strokeWidth={1.8} />{name(i)}</NavLink>
         ))}
       </nav>
     </>

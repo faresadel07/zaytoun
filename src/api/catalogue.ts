@@ -5,6 +5,7 @@ import { LOCAL_RECIPES } from '../data/local-recipes';
 import { analyse, dietOf } from '../coach/diet';
 import { arArea, arCategory } from '../i18n/data-translations';
 import type { RecipeSummary, SearchFilters } from '../types/recipe';
+import { dishImage } from '../lib/dish-image';
 import { cdbAllSummaries } from './cocktaildb';
 import { fold, matchRecipes, type Entry } from './match';
 import { mealdbList } from './mealdb';
@@ -32,7 +33,7 @@ const dietSafe = (title: string, ingredients: string[]) => analyse(title, ingred
 function own(): Entry[][] {
   const arabic = new Set(ARAB_FIT_RECIPES.map((r) => r.id));
   const dishes = [...FAMOUS_DISHES, ...PALESTINIAN_DISHES].map((d) => entry(
-    { id: `ar-${d.id}`, source: 'local', title: d.name, titleAr: d.nameAr, image: `https://img.youtube.com/vi/${d.videoId}/hqdefault.jpg`, category: 'Arabic', categoryAr: 'عربي', area: 'Arabic', areaAr: 'عربي', hasVideo: true, href: `/arab-cuisine#dish-${d.id}` },
+    { id: `ar-${d.id}`, source: 'local', title: d.name, titleAr: d.nameAr, image: dishImage(d), category: 'Arabic', categoryAr: 'عربي', area: 'Arabic', areaAr: 'عربي', hasVideo: true, href: `/arab-cuisine#dish-${d.id}` },
     [d.name, d.nameAr, d.origin, d.ingredients.join(' '), d.ingredientsAr?.join(' ')].join(' '),
   ));
   const fitness = FITNESS_RECIPES.map((r) => {

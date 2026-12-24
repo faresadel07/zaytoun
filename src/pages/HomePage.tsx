@@ -45,10 +45,10 @@ export default function HomePage() {
         <div>
           <h1 className="max-w-[14ch] text-[2.5rem] font-semibold leading-[1.1] md:text-6xl">{l('Your meals and training, in one plan', 'وصفاتك وتمارينك في خطة واحدة')}</h1>
           <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-ink-600 md:text-lg">
-            {l('Tell us your goal, your body and the days you train. You get a week of meals measured in grams, a training schedule and a shopping list.', 'أخبرنا بهدفك وجسمك وأيام تمرينك، فتحصل على أسبوع من الوجبات محسوبة بالغرام، وجدول تمارين، وقائمة تسوق.')}
+            {l('Answer a few questions and get two schedules: meals measured in grams, and training. Change any meal, leave out what you are allergic to, then download it all as a PDF in Arabic or English.', 'أجب عن أسئلة قصيرة وخذ جدولين: وجبات محسوبة بالغرام، وتمارين. غيّر أي وجبة، واستبعد ما عندك حساسية منه، ثم نزّل كل شيء ملف PDF بالعربية أو الإنجليزية.')}
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link to="/plan" className="btn-primary">{mine ? l('Open my plan', 'افتح خطتي') : l('Make my plan', 'اصنع خطتي')}</Link>
+            <Link to="/plan" className="btn-primary">{mine ? l('Open my plan', 'افتح خطتي') : l('Make my two schedules', 'اصنع جدوليّ')}</Link>
             <Link to="/recipes" className="btn-outline">{l('Browse recipes', 'تصفح الوصفات')}</Link>
           </div>
           <p className="mt-5 text-[14px] text-ink-500">{l('Free, with no account. Your data stays on your device.', 'مجاني وبلا حساب، وبياناتك تبقى على جهازك.')}</p>

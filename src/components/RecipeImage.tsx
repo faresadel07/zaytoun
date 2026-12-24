@@ -44,6 +44,8 @@ export default function RecipeImage({ src, alt, className = '', eager = false }:
         />
       )}
       <img
+        // A photo the browser already has shows at once, without the fade.
+        ref={(el) => { if (el?.complete && el.naturalWidth > 0 && !loaded) setLoaded(true); }}
         src={src}
         alt={alt}
         loading={eager ? 'eager' : 'lazy'}

@@ -5,7 +5,7 @@ import Library, { LibraryDetail, type LibraryItem } from '../components/Library'
 import { FAMOUS_DISHES, PALESTINIAN_DISHES } from '../data/arab-cuisine';
 import { ARAB_CHANNELS, ARAB_COOKBOOKS, ARAB_REGIONS, ARAB_SPICES, HERITAGE_NOTES } from '../data/arab-heritage';
 import { useTranslation } from '../i18n';
-import { videoImage } from '../lib/video-image';
+import { dishImage } from '../lib/dish-image';
 
 const PALESTINE = new Set(PALESTINIAN_DISHES.map((d) => d.id));
 const mansaf = FAMOUS_DISHES.filter((d) => d.id === 'mansaf');
@@ -38,7 +38,7 @@ export default function ArabCuisinePage() {
     id: `dish-${d.id}`,
     title: l(d.name, d.nameAr),
     sub: l(d.origin, d.originAr ?? d.origin),
-    image: videoImage(d.videoId),
+    image: dishImage(d),
     groups: REGIONS.filter(([id, , , test]) => test.test(d.origin) || (PALESTINE.has(d.id) && (id === 'palestine' || id === 'levant'))).map(([id]) => id),
     words: [d.name, d.nameAr, d.origin, d.originAr, ...d.ingredients, ...(d.ingredientsAr ?? [])].join(' '),
   }));

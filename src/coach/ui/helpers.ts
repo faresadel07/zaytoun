@@ -4,7 +4,7 @@ import type { PlannedMeal, Side } from '../meals';
 import { recipeById } from '../meals';
 import { countAr } from '../shopping';
 import type { Notice } from '../targets';
-import type { Profile, Slot } from '../types';
+import type { Allergen, Profile, Slot } from '../types';
 
 export function useL() {
   const { language } = useTranslation();
@@ -39,11 +39,11 @@ export const mealTitle = (m: PlannedMeal, ar: boolean) => {
 };
 export const recipeHref = (id: string, portion?: number) => `/recipe/fr-${id}${portion ? `?portion=${portion}` : ''}`;
 
-const FRACTIONS: Record<string, [string, string]> = { '0.5': ['half', 'نصف'], '0.25': ['a quarter', 'ربع'], '0.75': ['three quarters', 'ثلاثة أرباع'] };
+const FRACTIONS: Record<string, [string, string]> = { '0.5': ['a half', 'نصف'], '0.25': ['a quarter', 'ربع'], '0.75': ['three quarters', 'ثلاثة أرباع'] };
 export function portionText(n: number, ar: boolean): string {
   const whole = Math.trunc(n); const part = n - whole;
   const f = part ? FRACTIONS[String(part)]?.[ar ? 1 : 0] : '';
-  if (!ar) return whole === 0 ? `${f} serving`.replace('a quarter', 'quarter') : `${whole}${f ? ` and ${f}` : ''} ${n === 1 ? 'serving' : 'servings'}`;
+  if (!ar) return whole === 0 ? (part === 0.5 ? 'half a serving' : `${f} of a serving`) : `${whole}${f ? ` and ${f}` : ''} ${n === 1 ? 'serving' : 'servings'}`;
   if (whole === 0) return `${f} حصة`;
   const base = countAr(whole, 'حصة واحدة', 'حصتان', 'حصص');
   return f ? `${whole === 1 ? 'حصة' : base} و${f}` : base;
@@ -56,8 +56,10 @@ export function sideText(s: Side, ar: boolean): string {
   const units = Math.round((s.grams / food.unitG) * 2) / 2;
   const name = ar ? food.ar : food.en;
   if (/^100/.test(food.unitEn) || units < 0.5) return `${name} ${grams} ${ar ? 'غ' : 'g'}`;
-  const n = units === 0.5 ? (ar ? 'نصف' : 'half') : units % 1 ? `${Math.trunc(units)}½` : `${units}`;
-  return ar ? `${name} ${grams} غ (${units === 1 ? '' : `${n} × `}${food.unitAr})` : `${name} ${grams} g (${n} × ${food.unitEn})`;
+  const n = units % 1 ? `${Math.trunc(units)}½` : `${units}`;
+  const unit = ar ? food.unitAr : food.unitEn;
+  const much = units === 1 ? (ar ? unit : `1 ${unit}`) : units === 0.5 ? (ar ? `نصف ${unit}` : `half a ${unit}`) : `${n} × ${unit}`;
+  return `${name} ${grams} ${ar ? 'غ' : 'g'} (${much})`;
 }
 
 export const noticeText = (n: Notice, l: L): string => ({
@@ -72,6 +74,11 @@ export const DEFAULT_PROFILE: Profile = {
   sex: 'male', age: 22, heightCm: 172, weightKg: 72, goal: 'lose', pace: 'standard', lifestyle: 'mixed', trainDays: 3, minutes: 60, place: 'gym', level: 'beginner',
   limits: [], diet: 'all', avoid: [], carbs: 'balanced', mealsPerDay: 4, maxMinutes: 0, batch: false,
 };
+
+export const ALLERGENS: { value: Allergen; label: [en: string, ar: string] }[] = [
+  { value: 'dairy', label: ['Dairy', 'الألبان'] }, { value: 'gluten', label: ['Gluten', 'الجلوتين'] }, { value: 'nuts', label: ['Nuts', 'المكسرات'] },
+  { value: 'egg', label: ['Eggs', 'البيض'] }, { value: 'fish', label: ['Fish and seafood', 'السمك والبحريات'] },
+];
 
 export const GOALS: Record<Profile['goal'], [en: string, ar: string]> = {
   lose: ['Lose fat', 'إنقاص الدهون'], recomp: ['Lose fat and build muscle', 'شد الجسم وبناء العضل'], maintain: ['Stay healthy', 'المحافظة على الصحة'], gain: ['Build muscle', 'زيادة العضل'],

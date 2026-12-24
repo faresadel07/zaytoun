@@ -4,11 +4,13 @@
  */
 import { useSyncExternalStore } from 'react';
 import { EXERCISE_BY_ID } from './exercises';
-import { planWeek, recipeById, type PlannedDay } from './meals';
+import { UNWANTED } from './diet';
+import { adaptWeek, choicesLeft, planWeek, recipeById, repairDay, type PlannedDay, type PlannedMeal } from './meals';
+import { extraMacros, validExtra, type Extra } from './outside';
 import { learn, type WeighIn } from './progress';
 import { computeTargets, type Targets } from './targets';
-import { planTraining, type SetLog, type TrainingWeek } from './training';
-import type { Profile, Slot } from './types';
+import { planTraining, weeklyVolume, type SetLog, type TrainingWeek } from './training';
+import { ZERO, type Macros, type Profile, type Slot } from './types';
 
 const KEY = 'zaytoun:coach:v1';
 
@@ -26,6 +28,10 @@ export interface CoachState {
   /** date -> meals ticked, with the energy they had when ticked. */
   eaten: Record<string, Partial<Record<Slot, [kcal: number, protein: number, carbs: number, fat: number]>>>;
   water: Record<string, number>;
+  /** date -> food that was not in the plan. */
+  extras?: Record<string, Extra[]>;
+  /** Today after a change: the meals that are left, with new amounts. */
+  fix?: { date: string; meals: PlannedMeal[]; skipped: Slot[] };
   workouts: WorkoutLog[];
   weights: WeighIn[];
   bought: string[];
@@ -46,6 +52,7 @@ export function validProfile(v: unknown): v is Profile {
     && oneOf(v.trainDays, [0, 2, 3, 4, 5, 6]) && oneOf(v.minutes, [30, 45, 60, 75]) && oneOf(v.place, ['gym', 'dumbbells', 'home'])
     && oneOf(v.level, ['beginner', 'intermediate', 'advanced']) && Array.isArray(v.limits) && v.limits.every((x) => oneOf(x, ['knee', 'back', 'shoulder']))
     && oneOf(v.diet, ['all', 'vegetarian', 'vegan']) && Array.isArray(v.avoid) && v.avoid.every((x) => oneOf(x, ['dairy', 'gluten', 'nuts', 'egg', 'fish']))
+    && (v.without === undefined || (Array.isArray(v.without) && v.without.every((x) => oneOf(x, UNWANTED))))
     && oneOf(v.carbs, ['balanced', 'low']) && oneOf(v.mealsPerDay, [3, 4, 5]) && oneOf(v.maxMinutes, [0, 20, 35]) && typeof v.batch === 'boolean';
 }
 
@@ -63,6 +70,8 @@ export function parseState(raw: string | null): CoachState | null {
       seed: num(state.seed, 0, 2 ** 32) ? state.seed : 1,
       blockStart: typeof state.blockStart === 'string' ? state.blockStart : '2026-01-01',
       disliked: Array.isArray(state.disliked) ? state.disliked : [], eaten: isObj(state.eaten) ? state.eaten : {}, water: isObj(state.water) ? state.water : {},
+      extras: isObj(state.extras) ? Object.fromEntries(Object.entries(state.extras).map(([d, list]) => [d, Array.isArray(list) ? list.filter(validExtra) : []])) : {},
+      fix: isObj(state.fix) && Array.isArray(state.fix.meals) && Array.isArray(state.fix.skipped) && state.fix.meals.every((m) => Array.isArray(m.sides) && recipeById(m.recipeId)) ? state.fix : undefined,
       workouts: Array.isArray(state.workouts) ? state.workouts.filter((w) => isObj(w) && Array.isArray(w.sets)) : [],
       weights: Array.isArray(state.weights) ? state.weights.filter((w) => isObj(w) && num(w.kg, 20, 400) && /^\d{4}-\d\d-\d\d$/.test(String(w.date))) : [],
       bought: Array.isArray(state.bought) ? state.bought : [], people: num(state.people, 1, 8) ? state.people : 1,
@@ -116,7 +125,7 @@ export function createPlan(profile: Profile, today: string) {
     week: planWeek(profile, t, seed, new Set(disliked)),
     training: trainingChanged ? planTraining(profile, seed) : old.training,
     blockStart: trainingChanged ? today : old.blockStart,
-    eaten: old?.eaten ?? {}, water: old?.water ?? {}, workouts: old?.workouts ?? [], bought: [], people: old?.people ?? 1,
+    extras: old?.extras ?? {}, eaten: old?.eaten ?? {}, water: old?.water ?? {}, workouts: old?.workouts ?? [], bought: [], people: old?.people ?? 1,
   });
 }
 
@@ -125,6 +134,64 @@ export function refreshWeek() {
   update((s) => {
     const seed = newSeed();
     return { seed, bought: [], week: planWeek(s.profile, targetsOf(s), seed, new Set(s.disliked), s.week) };
+  });
+}
+
+/** New food rules: only the meals that break them change. Null when too few recipes would be left. */
+export function setFoodRules(rules: Pick<Profile, 'avoid' | 'without'>): number | null {
+  if (!state) return null;
+  const s = state;
+  const profile = { ...s.profile, ...rules };
+  const disliked = new Set(s.disliked);
+  if (choicesLeft(profile, disliked) < 4) return null;
+  const { week, changed } = adaptWeek(profile, s.week, newSeed(), disliked);
+  setState({ ...s, profile, week, fix: undefined, bought: changed ? [] : s.bought });
+  return changed;
+}
+
+/** Puts a chosen day in the week and keeps next-day leftovers in step with it. */
+export function replaceDay(day: PlannedDay, never?: string) {
+  update((s) => {
+    const disliked = never ? [...new Set([...s.disliked, never])] : s.disliked;
+    const week = s.week.map((d) => (d.weekday === day.weekday ? day : d));
+    return { disliked, fix: undefined, week: s.profile.batch ? adaptWeek(s.profile, week, s.seed, new Set(disliked)).week : week };
+  });
+}
+
+export function replaceExercise(weekday: number, from: string, to: string) {
+  const old = EXERCISE_BY_ID.get(from); const next = EXERCISE_BY_ID.get(to);
+  if (!old || !next) return;
+  // The rep range follows the kind of move: holds in seconds, bodyweight moves with more reps.
+  const range = next.timed ? { low: 30, high: 60 } : next.jump === 0 ? { low: 8, high: 20 } : old.timed || old.jump === 0 ? { low: 8, high: 12 } : {};
+  update((s) => {
+    const sessions = s.training.sessions.map((x) => (x.weekday === weekday ? { ...x, items: x.items.map((i) => (i.id === from ? { ...i, id: to, ...range } : i)) } : x));
+    return { training: { ...s.training, sessions, volume: weeklyVolume(sessions) } };
+  });
+}
+
+export const mealsToday = (s: CoachState, today: string, weekday: number): PlannedMeal[] => (s.fix?.date === today ? s.fix.meals : s.week[weekday].meals);
+
+/** Everything eaten on a date, in the plan or outside it. */
+export function eatenOn(s: CoachState, date: string): Macros {
+  const total = { ...ZERO };
+  for (const m of Object.values(s.eaten[date] ?? {})) if (m) { total.kcal += m[0]; total.protein += m[1]; total.carbs += m[2]; total.fat += m[3]; }
+  for (const x of s.extras?.[date] ?? []) { const m = extraMacros(x); total.kcal += m.kcal; total.protein += m.protein; total.carbs += m.carbs; total.fat += m.fat; }
+  return total;
+}
+
+/** Food outside the plan or a skipped meal: the rest of today is worked out again. */
+export function changeToday(today: string, weekday: number, change: { extras?: Extra[]; skipped?: Slot[] }) {
+  update((s) => {
+    const extras = { ...s.extras, [today]: change.extras ?? s.extras?.[today] ?? [] };
+    const skipped = change.skipped ?? (s.fix?.date === today ? s.fix.skipped : []);
+    if (!extras[today].length && !skipped.length) return { extras, fix: undefined };
+    const eaten = s.eaten[today] ?? {};
+    const done = new Set(Object.keys(eaten) as Slot[]);
+    // A meal already eaten keeps the amounts it was eaten with.
+    const now = s.fix?.date === today ? s.fix.meals : [];
+    const day = { ...s.week[weekday], meals: s.week[weekday].meals.map((m) => (done.has(m.slot) ? now.find((x) => x.slot === m.slot) ?? m : m)) };
+    const meals = repairDay(s.profile, day, done, new Set(skipped), eatenOn({ ...s, extras }, today), new Set(s.disliked));
+    return { extras, fix: { date: today, meals, skipped } };
   });
 }
 
@@ -137,7 +204,7 @@ export function blockWeekOf(start: string, today: string): 1 | 2 | 3 | 4 {
 /** What the weigh-ins say about real expenditure, or null when it is too early. */
 export function learnedOf(s: CoachState) {
   const t = targetsOf(s);
-  const days = Object.values(s.eaten).map((d) => Object.values(d).reduce((a, m) => a + (m?.[0] ?? 0), 0));
+  const days = Object.keys(s.eaten).map((d) => eatenOn(s, d).kcal);
   // A day with only one meal ticked says nothing about real intake.
   const full = days.filter((k) => k > t.average.kcal * 0.6);
   const eaten = full.length >= 7 ? full.reduce((a, b) => a + b, 0) / full.length : t.average.kcal;

@@ -8,6 +8,8 @@ export type Level = 'beginner' | 'intermediate' | 'advanced';
 export type Limit = 'knee' | 'back' | 'shoulder';
 export type Diet = 'all' | 'vegetarian' | 'vegan';
 export type Allergen = 'dairy' | 'gluten' | 'nuts' | 'egg' | 'fish';
+/** Single foods some people react to or simply do not eat. */
+export type Unwanted = 'sesame' | 'soy' | 'shellfish' | 'legumes' | 'spicy' | 'mushroom' | 'eggplant' | 'redmeat' | 'chicken' | 'coconut' | 'avocado';
 
 export interface Profile {
   sex: 'male' | 'female';
@@ -25,6 +27,7 @@ export interface Profile {
   limits: Limit[];
   diet: Diet;
   avoid: Allergen[];
+  without?: Unwanted[];
   carbs: 'balanced' | 'low';
   mealsPerDay: 3 | 4 | 5;
   /** 0 means no limit. */

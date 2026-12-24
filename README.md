@@ -9,7 +9,7 @@ backed by more than 1,000 recipes. Works offline, no account, no server.
 
 [Live site](https://zaytoun.online) · [Features](#features) · [Engineering](#engineering) · [Run locally](#run-locally)
 
-![Zaytoun](./public/og-image.jpg)
+![Zaytoun](./public/og-dishes.jpg)
 
 </div>
 

@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import Header from './Header';
 import Footer from './Footer';
 import OfflineNotice from './OfflineNotice';
+import { warmPages } from '../lib/warm';
 
 /** Where each visited page was scrolled to, so Back returns to the same spot. */
 const positions = new Map<string, number>();
@@ -44,6 +45,7 @@ function ScrollManager() {
 export default function Layout() {
   const { pathname } = useLocation();
   const inPlan = pathname === '/plan';
+  useEffect(() => { const id = window.setTimeout(warmPages, 2500); return () => window.clearTimeout(id); }, []);
   return (
     <div className="flex min-h-[100dvh] flex-col bg-cream-50">
       <ScrollManager />
