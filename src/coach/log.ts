@@ -1,0 +1,75 @@
+/** The running log beside a plan being built: what is done, on what, and what came out. All of it from the plan. */
+import { EXERCISE_BY_ID } from './exercises';
+import { dayMacros, eligible, type ScanRow } from './meals';
+import { countAr, shoppingList } from './shopping';
+import { targetsOf, type CoachState } from './store';
+import { DAYS, GOALS, inOrder, mealTitle } from './ui/helpers';
+import type { FoodSlot } from './foods';
+import type { Goal } from './types';
+
+export type Act = 'think' | 'read' | 'sum' | 'search' | 'drop' | 'keep' | 'place' | 'train' | 'check';
+export interface LogLine { act: Act; name: string; text: string }
+
+const WHY: Record<Goal, [en: string, ar: string]> = {
+  lose: ['To lose fat I go below what you burn, and keep protein high to protect your muscle.', 'لإنقاص الدهون أنزل عن حرقك قليلًا، وأبقي البروتين عاليًا لأحمي عضلك.'],
+  recomp: ['A small cut with high protein: fat goes down while muscle has what it needs.', 'نقص بسيط مع بروتين عالٍ: تنزل الدهون ويأخذ العضل حاجته.'],
+  maintain: ['I match what you burn, so your weight stays where it is.', 'أساوي ما تأكله بما تحرقه، فيبقى وزنك ثابتًا.'],
+  gain: ['To build muscle I go a little above what you burn, not more, so little of it is fat.', 'لبناء العضل أزيد قليلًا فوق حرقك، دون مبالغة، حتى لا يتحول إلى دهون.'],
+};
+
+export function planLog(s: CoachState, scan: ScanRow[], ar: boolean): Record<string, LogLine[]> {
+  const l = (en: string, arText: string) => (ar ? arText : en);
+  const k = ar ? 1 : 0;
+  const { profile: p, week, training } = s;
+  const t = targetsOf(s);
+  const join = (list: string[]) => list.join(ar ? '، ' : ', ');
+  const N = {
+    think: l('Thinking', 'أفكر'), read: l('Reading', 'أقرأ'), sum: l('Calculating', 'أحسب'), search: l('Searching', 'أبحث'), drop: l('Leaving out', 'أستبعد'),
+    keep: l('Found', 'وجدت'), place: l('Placing', 'أرتّب'), train: l('Building', 'أبني'), check: l('Checking', 'أراجع'),
+  };
+  const line = (act: Act, text: string): LogLine => ({ act, name: N[act], text });
+  const name = (r: ScanRow) => (ar ? r.recipe.titleAr : r.recipe.title);
+  const found = (n: number) => l(`${n} recipes`, countAr(n, 'وصفة واحدة', 'وصفتين', 'وصفات', 'وصفة'));
+  const disliked = new Set(s.disliked);
+  const inPlan = new Set(week.flatMap((d) => d.meals.map((m) => m.recipeId)));
+  const look = (kind: FoodSlot, en: string, arText: string) => [line('search', l(en, arText)), line('keep', found(eligible(p, kind, disliked).length))];
+  const drops = scan.filter((r) => r.why).slice(0, 40).filter((_, i) => i % 9 === 0).slice(0, 3);
+  const keeps = scan.filter((r) => inPlan.has(r.recipe.id)).slice(0, 2);
+  const list = shoppingList(week, s.people);
+
+  return {
+    read: [
+      line('read', l(`${p.sex === 'male' ? 'Male' : 'Female'}, ${p.age} years, ${p.heightCm} cm, ${p.weightKg} kg`, `${p.sex === 'male' ? 'ذكر' : 'أنثى'}، العمر ${p.age}، الطول ${p.heightCm} سم، الوزن ${p.weightKg} كغ`)),
+      line('read', l(`Goal: ${GOALS[p.goal][0].toLowerCase()}`, `الهدف: ${GOALS[p.goal][1]}`)),
+    ],
+    energy: [
+      line('think', l('First what your body burns at rest, then I add your day and your training.', 'أبدأ بما يحرقه جسمك وهو مرتاح، ثم أضيف حركة يومك وتمرينك.')),
+      line('sum', l(`At rest: ${Math.round(t.bmr)} kcal`, `في الراحة: ${Math.round(t.bmr)} سعرة`)),
+      line('sum', l(`Whole day: ${Math.round(t.tdee)} kcal`, `في اليوم كله: ${Math.round(t.tdee)} سعرة`)),
+    ],
+    target: [
+      line('think', WHY[t.goal][k]),
+      line('sum', l(`${t.average.kcal} kcal and ${t.average.protein} g protein a day`, `${t.average.kcal} سعرة و${t.average.protein} غ بروتين في اليوم`)),
+    ],
+    recipes: [
+      line('think', l(`I go through all ${scan.length} recipes and read what is in each one.`, `أمر على ${found(scan.length)} وأقرأ مكونات كل واحدة.`)),
+      ...look('breakfast', 'Breakfasts that suit your goal', 'فطور يناسب هدفك'),
+      ...drops.map((r) => line('drop', l(`${name(r)}, has ${r.why![0].toLowerCase()}`, `${name(r)}، فيها ${r.why![1]}`))),
+      ...look('main', 'Lunches and dinners with enough protein', 'غداء وعشاء فيهما بروتين كافٍ'),
+      ...keeps.map((r) => line('keep', l(`${name(r)}, ${r.recipe.protein} g protein`, `${name(r)}، ${r.recipe.protein} غ بروتين`))),
+      ...look('snack', 'Light snacks', 'سناكات خفيفة'),
+    ],
+    meals: [
+      line('think', l('I vary the dishes over the week, and set portions in grams so every day adds up.', 'أنوّع الأطباق بين الأيام، وأضبط الكميات بالغرام ليكتمل حساب كل يوم.')),
+      ...week.map((d) => line('place', `${DAYS[d.weekday][k]}: ${join(inOrder(d.meals, p.ramadan).map((m) => mealTitle(m, ar)))}`)),
+    ],
+    training: [
+      line('think', p.limits.length ? l('I leave out moves that load where it hurts, then spread the muscles over the week.', 'أبتعد عن الحركات التي تضغط على مكان الألم، ثم أوزع العضلات على الأسبوع.') : l('I spread the muscles over the week, so each one gets time to recover.', 'أوزع العضلات على الأسبوع لتأخذ كل عضلة وقتها في الراحة.')),
+      ...training.sessions.map((x) => line('train', `${DAYS[x.weekday][k]}، ${x.name[k]}: ${join(x.items.slice(0, 4).map((i) => EXERCISE_BY_ID.get(i.id)?.[ar ? 'ar' : 'en'] ?? ''))}`.replace('، ', ar ? '، ' : ', '))),
+    ],
+    check: [
+      ...week.filter((_, i) => i % 3 === 0).map((d) => line('check', l(`${DAYS[d.weekday][0]}: ${Math.round(dayMacros(d).kcal)} of ${d.target.kcal} kcal`, `${DAYS[d.weekday][1]}: ${Math.round(dayMacros(d).kcal)} من ${d.target.kcal} سعرة`))),
+      { act: 'keep', name: l('Ready', 'جاهزة'), text: l(`Shopping list with ${list.aisles.reduce((n, a) => n + a.lines.length, 0)} items`, `قائمة تسوق فيها ${countAr(list.aisles.reduce((n, a) => n + a.lines.length, 0), 'غرض واحد', 'غرضان', 'أغراض', 'غرضًا')}`) },
+    ],
+  };
+}

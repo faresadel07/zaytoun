@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown, FileDown, RefreshCw } from 'lucide-react';
+import { ArrowRight, ChevronDown, FileDown, Play, RefreshCw } from 'lucide-react';
 import RecipeImage from '../../components/RecipeImage';
 import { UNWANTED, WITHOUT } from '../diet';
 import { EXERCISE_BY_ID, exercisePhoto } from '../exercises';
@@ -15,7 +15,7 @@ import { StepBody } from './Building';
 import SwapSheet from './SwapSheet';
 
 /** The whole plan on one page, to change before it is kept or downloaded. */
-export default function Review({ s, onStart, onFile }: { s: CoachState; onStart: () => void; onFile: () => void }) {
+export default function Review({ s, onStart, onFile, onReplay }: { s: CoachState; onStart: () => void; onFile: () => void; onReplay: () => void }) {
   const { ar, l } = useL();
   const k = ar ? 1 : 0;
   const [view, setView] = useState<'food' | 'training'>('food');
@@ -51,7 +51,9 @@ export default function Review({ s, onStart, onFile }: { s: CoachState; onStart:
         {l(`About ${t.average.kcal} kcal and ${t.average.protein} g protein a day. Tap anything you do not like to change it, then download the file.`, `نحو ${t.average.kcal} سعرة و${t.average.protein} غ بروتين في اليوم. اضغط على أي شيء لا يعجبك لتبدّله، ثم نزّل الملف.`)}
       </p>
 
-      {trains && <div className="mt-6 max-w-md"><Segments label={l('Schedule', 'الجدول')} value={view} onChange={setView} options={[{ value: 'food', label: l('Food', 'الأكل') }, { value: 'training', label: l('Training', 'التمرين') }]} /></div>}
+      <button type="button" onClick={onReplay} className="mt-3 inline-flex h-11 items-center gap-2 text-[15px] font-medium text-sage-600 hover:text-sage-700"><Play className="h-4 w-4" />{l('Watch how it was built', 'شاهد كيف بُنيت خطتك')}</button>
+
+      {trains && <div className="mt-4 max-w-md"><Segments label={l('Schedule', 'الجدول')} value={view} onChange={setView} options={[{ value: 'food', label: l('Food', 'الأكل') }, { value: 'training', label: l('Training', 'التمرين') }]} /></div>}
 
       {view === 'food' ? (
         <div key="food" className="step-on">

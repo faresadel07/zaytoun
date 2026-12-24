@@ -46,7 +46,7 @@ export default function PlanPage() {
   if (building) return <Building s={s} onDone={built} />;
 
   const pdf = file && <Suspense fallback={null}><PdfSheet s={s} onClose={() => setFile(false)} /></Suspense>;
-  if (params.get('tab') === 'review') return <><Review s={s} onStart={() => go('today', false)} onFile={() => setFile(true)} />{pdf}</>;
+  if (params.get('tab') === 'review') return <><Review s={s} onStart={() => go('today', false)} onFile={() => setFile(true)} onReplay={() => { setBuilding(true); window.scrollTo({ top: 0, behavior: 'instant' }); }} />{pdf}</>;
 
   const items: [Tab, string, typeof Sun][] = [
     ['today', l('Today', 'اليوم'), Sun], ['week', l('Week', 'الأسبوع'), CalendarDays], ['training', l('Training', 'التمرين'), Dumbbell],

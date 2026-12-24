@@ -7,7 +7,7 @@
  * the macro target, meal size balance, number of sides, and repetition.
  */
 import { FITNESS_RECIPES, NOT_A_MEAL, type FitnessRecipe } from '../data/fitness-recipes';
-import { allowed, dietOf, mentions } from './diet';
+import { allowed, dietOf, mentions, WITHOUT } from './diet';
 import { FOODS, FOOD_BY_ID, SALAD, type Food, type FoodSlot } from './foods';
 import { targetFor, type Targets } from './targets';
 import { MACRO_KEYS, ZERO, rng, type Macros, type Profile, type Slot } from './types';
@@ -262,6 +262,21 @@ export function foodFunnel(p: Profile, disliked: ReadonlySet<string>): { all: nu
     all: BY_ID.size, blocked: [...BY_ID.values()].filter((r) => !allowed(dietOf(r), p)).length,
     left: new Set([...pools.breakfast, ...pools.main, ...pools.snack].map((r) => r.id)).size,
   };
+}
+
+export interface ScanRow { recipe: FitnessRecipe; fits: boolean; why?: [en: string, ar: string] }
+const AVOID_NAME: Record<Profile['avoid'][number], [en: string, ar: string]> = { dairy: ['Dairy', 'ألبان'], gluten: ['Gluten', 'جلوتين'], nuts: ['Nuts', 'مكسرات'], egg: ['Eggs', 'بيض'], fish: ['Fish', 'سمك'] };
+/** Every recipe with the planner's verdict on it, in library order. */
+export function scanRecipes(p: Profile, disliked: ReadonlySet<string>): ScanRow[] {
+  const { pools } = setup(p, disliked);
+  const fits = new Set([...pools.breakfast, ...pools.main, ...pools.snack].map((r) => r.id));
+  return [...BY_ID.values()].map((recipe) => {
+    if (fits.has(recipe.id)) return { recipe, fits: true };
+    const d = dietOf(recipe);
+    const a = p.avoid.find((v) => !allowed(d, { diet: 'all', avoid: [v] }));
+    const w = p.without?.find((v) => !allowed(d, { diet: 'all', avoid: [], without: [v] }));
+    return { recipe, fits: false, why: a ? AVOID_NAME[a] : w ? [WITHOUT[w].en, WITHOUT[w].ar] : undefined };
+  });
 }
 
 export function choicesLeft(p: Profile, disliked: ReadonlySet<string>): number {
