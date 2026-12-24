@@ -37,7 +37,7 @@ export function plan(p: Partial<Profile>, seed: number): CoachState {
 
 /** The ink box of a line, a little smaller than its line height. */
 const box = (t: TextOp) => ({ l: t.x, r: t.x + t.width, t: t.y - t.size * 0.72, b: t.y + t.size * 0.2 });
-function problems(ops: Op[]): string[] {
+export function problems(ops: Op[]): string[] {
   const out: string[] = [];
   const texts = ops.filter((o): o is TextOp => o.kind === 'text');
   const boxes = texts.map(box);

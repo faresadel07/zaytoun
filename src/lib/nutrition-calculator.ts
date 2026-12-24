@@ -74,3 +74,10 @@ export function nutritionConfidence(est: NutritionEstimate): number {
   if (total === 0) return 0;
   return est.matchedItems / total;
 }
+
+/** What the site shows for one serving. Nothing when too few lines were understood: wrong numbers are worse than none. */
+export function recipeNutrition(ingredients: Parameters<typeof calculateRecipeNutrition>[0], servings: number, known?: Macro): (Macro & { estimated: boolean }) | undefined {
+  if (known) return known.calories > 0 ? { ...known, estimated: false } : undefined;
+  const guess = calculateRecipeNutrition(ingredients, servings);
+  return guess.calories > 0 && nutritionConfidence(guess) >= 0.7 ? { calories: guess.calories, protein: guess.protein, carbs: guess.carbs, fat: guess.fat, estimated: true } : undefined;
+}

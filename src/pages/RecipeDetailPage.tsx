@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -6,13 +6,13 @@ import {
   ChefHat,
   ClipboardList,
   ExternalLink,
+  FileDown,
   Heart,
   Minus,
   Pause,
   Play,
   PlayCircle,
   Plus,
-  Printer,
   Salad,
   Share2,
   Square,
@@ -36,6 +36,10 @@ import YouTubeEmbed from '../components/YouTubeEmbed';
 import NutritionCard from '../components/NutritionCard';
 import Skeleton from '../components/Skeleton';
 import ErrorState from '../components/ErrorState';
+import type { RecipeSheet } from '../coach/pdf/recipe';
+import { recipeNutrition } from '../lib/nutrition-calculator';
+
+const RecipeFile = lazy(() => import('../components/RecipeFile'));
 
 type UnitSystem = 'original' | 'us' | 'metric';
 
@@ -92,9 +96,6 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
     ? r.categoryAr || r.category
     : r.category;
   const displayArea = isAr ? r.areaAr || r.area : r.area;
-  const displayIngredients = isAr
-    ? r.ingredientsAr || r.ingredients
-    : r.ingredients;
   const displaySteps = isAr
     ? r.stepsAr || r.steps
     : r.steps;
@@ -124,11 +125,7 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
     return injectSchema(schema, 'recipe-schema');
   }, [r]);
 
-  // Print
-  const handlePrint = () => {
-    // Use the browser print dialog with a print-tuned stylesheet (see <style> below), where the user can also save as PDF
-    window.print();
-  };
+  const [file, setFile] = useState(false);
 
   // Shopping list copy
   const [copied, setCopied] = useState(false);
@@ -154,11 +151,29 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
     }
   };
 
-  const ingredientLines = (displayIngredients ?? []).map((i, n) =>
+  const linesIn = (arabic: boolean) => ((arabic && r.ingredientsAr) || r.ingredients || []).map((i, n) =>
     i.measure
-      ? isAr ? measureAr(transformMeasure(i.measure, factor, system), i.name) : { measure: transformMeasure(i.measure, factor, system), name: i.name }
+      ? arabic ? measureAr(transformMeasure(i.measure, factor, system), i.name) : { measure: transformMeasure(i.measure, factor, system), name: i.name }
       : { measure: '', name: scaleLine(i.name, factor, system, r.ingredients?.[n]?.original) },
   );
+
+  const ingredientLines = linesIn(isAr);
+  const sheet = (lang: 'ar' | 'en'): RecipeSheet => {
+    const arabic = lang === 'ar';
+    const l = (en: string, ar: string) => (arabic ? ar : en);
+    return {
+      title: (arabic && r.titleAr) || r.title,
+      about: [(arabic && r.areaAr) || r.area, (arabic && r.categoryAr) || r.category].filter(Boolean).join(l(', ', '، ')),
+      image: r.image || undefined,
+      facts: [
+        ...(r.servings || servings !== baseServings ? [l(`${servings} ${servings === 1 ? 'serving' : 'servings'}`, `عدد الحصص ${servings}`)] : []),
+        ...(r.readyInMinutes ? [l(`${r.readyInMinutes} min`, `${r.readyInMinutes} دقيقة`)] : []),
+      ],
+      nutrition: r.id.startsWith('cdb-') ? undefined : recipeNutrition(r.ingredients ?? [], baseServings, r.nutrition),
+      ingredients: linesIn(arabic).map((i) => [i.measure, i.name].filter(Boolean).join(' ')),
+      steps: (arabic && r.stepsAr) || r.steps || [],
+    };
+  };
 
   // Voice helpers
   const speakAll = () => {
@@ -176,6 +191,7 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
 
   return (
     <article>
+      {file && <Suspense fallback={null}><RecipeFile sheet={sheet} langs={r.ingredientsAr && r.stepsAr ? ['ar', 'en'] : ['en']} onClose={() => setFile(false)} /></Suspense>}
       {/* Print-only styles. Hides everything except the printable section. */}
       <style>{`
         @media print {
@@ -237,7 +253,7 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
 
             {/* SECONDARY TOOLBAR */}
             <div className="mt-4 flex flex-wrap gap-1.5" data-hide-on-print="true">
-              <ToolButton onClick={handlePrint} icon={<Printer className="h-3.5 w-3.5" />} label={isAr ? 'طباعة أو PDF' : 'Print or PDF'} />
+              <ToolButton onClick={() => setFile(true)} icon={<FileDown className="h-3.5 w-3.5" />} label={isAr ? 'ملف PDF أو طباعة' : 'PDF or print'} />
               <ToolButton
                 onClick={handleCopyShoppingList}
                 icon={<ClipboardList className="h-3.5 w-3.5" />}
@@ -418,7 +434,7 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
               )}
             </div>
 
-            {r.sourceUrl && (
+            {r.sourceUrl && !r.sourceUrl.includes('zaytoun.online') && (
               <p className="text-sm tracking-tight text-ink-500">
                 <ChefHat className="me-2 inline h-3.5 w-3.5" />
                 {t('recipe.originalAt')}{' '}

@@ -1,3 +1,4 @@
+import DishActions from '../components/DishActions';
 import Library, { LibraryDetail, type LibraryItem } from '../components/Library';
 import { DRINKS } from '../data/drinks-library';
 import { useTranslation } from '../i18n';
@@ -30,7 +31,7 @@ export default function DrinksLibraryPage() {
           { title: l('Ingredients', 'المكونات'), items: ar ? d.ingredientsAr : d.ingredients },
           { title: l('Method', 'الطريقة'), items: ar ? d.stepsAr : d.steps, ordered: true },
         ]}
-      />
+      ><DishActions dish={d} image={videoImage(d.videoId)} /></LibraryDetail>
     );
   };
   return <Library title={l('Drinks', 'المشروبات')} intro={l('Coffee, tea and cold drinks, all without alcohol.', 'قهوة وشاي وعصائر ومشروبات رمضان، كلها دون كحول.')} searchLabel={l('A drink or an ingredient', 'اسم مشروب أو مكوّن')} items={items} groups={GROUPS.map(([id, en, arText]) => ({ id, label: l(en, arText) }))} detail={detail} />;

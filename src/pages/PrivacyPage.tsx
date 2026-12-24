@@ -9,6 +9,7 @@ const STORED: [key: string, en: string, ar: string][] = [
   ['zaytoun:search:recent', 'Your last searches', 'آخر ما بحثت عنه'],
   ['savora:language:v1', 'Language', 'اللغة'],
   ['savora:theme:v1', 'Light or dark', 'المظهر الفاتح أو الداكن'],
+  ['zaytoun:shorts:v1', 'Short videos you saved or watched, to order the next ones', 'الفيديوهات القصيرة التي حفظتها أو شاهدتها، لترتيب التالي منها'],
   ['zaytoun:shorts:audio-unlocked:v1', 'Whether short videos start with sound', 'هل تبدأ الفيديوهات القصيرة بالصوت'],
 ];
 const OTHERS: [name: string, en: string, ar: string][] = [

@@ -1,10 +1,7 @@
 import { useMemo } from 'react';
 import { Activity, Drumstick, Wheat, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import {
-  calculateRecipeNutrition,
-  nutritionConfidence,
-} from '../lib/nutrition-calculator';
+import { recipeNutrition } from '../lib/nutrition-calculator';
 import { useTranslation } from '../i18n';
 import type { Ingredient } from '../types/recipe';
 
@@ -63,16 +60,8 @@ function MacroRow({
 export default function NutritionCard({ ingredients, servings, known }: Props) {
   const { language } = useTranslation();
   const isAr = language === 'ar';
-  const guess = useMemo(
-    () => (known ? null : calculateRecipeNutrition(ingredients, servings)),
-    [ingredients, servings, known],
-  );
-  const est = known ?? guess!;
-
-  // Wrong numbers are worse than none: stay quiet when too few lines were read.
-  if (est.calories === 0 || (guess && nutritionConfidence(guess) < 0.7)) {
-    return null;
-  }
+  const est = useMemo(() => recipeNutrition(ingredients, servings, known), [ingredients, servings, known]);
+  if (!est) return null;
 
   // Calculate macro split percentages (4 kcal per gram of protein and carbs,
   // 9 per gram of fat). These drive the bar widths so the bars communicate

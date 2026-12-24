@@ -1,6 +1,6 @@
 import type { Recipe, RecipeSummary, SearchFilters, SearchResponse } from '../types/recipe';
 import { FITNESS_RECIPES, FITNESS_RECIPE_CATEGORIES, type FitnessRecipe } from '../data/fitness-recipes';
-import { LOCAL_RECIPES, getLocalRecipe } from '../data/local-recipes';
+import { getLocalRecipe } from '../data/local-recipes';
 import { catalogue, findRecipes } from './catalogue';
 import { cdbLookup } from './cocktaildb';
 import { RecipeApiError } from './error';
@@ -46,7 +46,8 @@ export const getRandomRecipes = (count: number): Promise<RecipeSummary[]> => wra
 
 export const getRecipeById = (id: string): Promise<Recipe> => wrap(async () => {
   let r: Recipe | null | undefined;
-  if (id.startsWith('lo-')) r = getLocalRecipe(id) ?? LOCAL_RECIPES.find((x) => x.id === id);
+  const local = getLocalRecipe(id);
+  if (local) r = local;
   else if (id.startsWith('fr-')) { const f = FITNESS_RECIPES.find((x) => x.id === id.slice(3)); r = f && adaptFitnessRecipe(f); }
   // Forkify is no longer listed, but old favourites still open.
   else if (id.startsWith('fk-')) r = await fkLookup(id);

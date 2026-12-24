@@ -97,11 +97,17 @@ export class Painter {
     return em;
   }
 
+  /** A letter the font does not have is written without its accent: "finjān" becomes "finjan". */
+  private writable(text: string): string {
+    const has = (c: string) => this.fonts.regular.hasGlyphForCodePoint(c.codePointAt(0)!);
+    return [...text].map((c) => (/\s/.test(c) || has(c) ? c : [...c.normalize('NFD')].filter(has).join(''))).join('');
+  }
+
   wrap(text: string, width: number, size: number, weight: Weight = 'regular', max = 99, short = false): string[] {
     const lines: string[] = [];
     const space = this.word(' ', weight) * size;
     let line = ''; let used = 0;
-    for (const word of text.replace(/\s+/g, ' ').trim().split(' ')) {
+    for (const word of this.writable(text).replace(/\s+/g, ' ').trim().split(' ')) {
       const w = this.word(word, weight) * size;
       if (!line) { line = word; used = w; continue; }
       if (used + space + w <= width) { line += ` ${word}`; used += space + w; continue; }

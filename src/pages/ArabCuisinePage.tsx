@@ -54,7 +54,7 @@ export default function ArabCuisinePage() {
           { title: l('Ingredients', 'المكونات'), items: ar ? d.ingredientsAr : d.ingredients },
           { title: l('Method', 'الطريقة'), items: ar ? d.stepsAr : d.steps, ordered: true },
         ]}
-      ><DishActions dish={d} /></LibraryDetail>
+      ><DishActions dish={d} image={dishImage(d)} /></LibraryDetail>
     );
   };
 

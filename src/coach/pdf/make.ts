@@ -1,4 +1,4 @@
-/** Loads what a plan file needs and builds it. Downloaded only when someone opens the file sheet. */
+/** Loads what a file needs and builds it: a whole plan, or one recipe. Downloaded only when someone opens the file sheet. */
 import fontkit from '@pdf-lib/fontkit';
 import type { CoachState } from '../store';
 import { layoutPlan, type Part } from './document';
@@ -7,9 +7,10 @@ import arRegular from './fonts/plex-ar-Regular.ttf?url';
 import enBold from './fonts/inter-600.woff?url';
 import enRegular from './fonts/inter-400.woff?url';
 import type { Fonts, Op, Weight } from './page';
+import { layoutRecipe, type RecipeSheet } from './recipe';
 import { writePdf } from './write';
 
-export interface PlanFile { pages: Op[][]; pictures: Map<string, HTMLCanvasElement>; ar: boolean }
+export interface PdfFile { pages: Op[][]; pictures: Map<string, HTMLCanvasElement>; ar: boolean; title: string; name: string }
 
 const bytes = async (url: string) => {
   const r = await fetch(url);
@@ -60,14 +61,22 @@ function cut(op: Extract<Op, { kind: 'image' }>): Promise<HTMLCanvasElement | nu
   return job;
 }
 
-export async function makePlan(s: CoachState, o: { ar: boolean; parts: Part[] }): Promise<PlanFile> {
+export async function makePlan(s: CoachState, o: { ar: boolean; parts: Part[] }): Promise<PdfFile> {
   const { fonts } = await loadFonts(o.ar);
   const { pages } = layoutPlan(s, fonts, { ...o, date: new Date() });
-  return { pages, pictures: new Map(), ar: o.ar };
+  return { pages, pictures: new Map(), ar: o.ar, title: o.ar ? 'خطتي من زيتون' : 'My Zaytoun plan', name: o.ar ? 'خطتي-زيتون' : 'zaytoun-plan' };
+}
+
+export async function makeRecipe(r: RecipeSheet, ar: boolean): Promise<PdfFile> {
+  const { fonts } = await loadFonts(ar);
+  const file = { pictures: new Map(), ar, title: r.title, name: r.title.replace(/[\\/:*?"<>|.\s]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'zaytoun' };
+  const full = await addPictures({ ...file, pages: layoutRecipe(r, fonts, ar).pages });
+  // Without its photo the page is laid out again, so no empty frame is left at the top.
+  return r.image && full.pictures.size === 0 ? { ...file, pages: layoutRecipe({ ...r, image: undefined }, fonts, ar).pages } : full;
 }
 
 /** Photos arrive after the text, so the pages show at once. A photo that fails leaves a plain square. */
-export async function addPictures(plan: PlanFile): Promise<PlanFile> {
+export async function addPictures(plan: PdfFile): Promise<PdfFile> {
   const wanted = new Map(plan.pages.flat().filter((o) => o.kind === 'image').map((o) => [o.key, o]));
   const list = await Promise.all([...wanted].map(async ([key, op]) => [key, await cut(op)] as const));
   return { ...plan, pictures: new Map(list.filter((x): x is [string, HTMLCanvasElement] => x[1] !== null)) };
@@ -80,13 +89,13 @@ export async function addPictures(plan: PlanFile): Promise<PlanFile> {
 const jpeg = (c: HTMLCanvasElement) => Uint8Array.from(atob(c.toDataURL('image/jpeg', 0.84).split(',')[1]), (x) => x.charCodeAt(0));
 const breathe = () => new Promise<void>((done) => { setTimeout(done); });
 
-export async function toFile(plan: PlanFile): Promise<File> {
+export async function toFile(plan: PdfFile): Promise<File> {
   const { files } = await loadFonts(plan.ar);
   const pictures = new Map<string, Uint8Array>();
   for (const [key, canvas] of plan.pictures) {
     pictures.set(key, jpeg(canvas));
     if (pictures.size % 6 === 0) await breathe();
   }
-  const data = await writePdf(plan.pages, files, pictures, { title: plan.ar ? 'خطتي من زيتون' : 'My Zaytoun plan', language: plan.ar ? 'ar' : 'en' });
-  return new File([data as BlobPart], plan.ar ? 'خطتي-زيتون.pdf' : 'zaytoun-plan.pdf', { type: 'application/pdf' });
+  const data = await writePdf(plan.pages, files, pictures, { title: plan.title, language: plan.ar ? 'ar' : 'en' });
+  return new File([data as BlobPart], `${plan.name}.pdf`, { type: 'application/pdf' });
 }
