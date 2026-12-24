@@ -186,6 +186,8 @@ button, .btn-primary, .btn-outline {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+  /* The two positions are the lesson itself, so they still take turns, only slower. */
+  .coach-frame { animation: coachFrame 4s steps(1) infinite !important; }
 }
 @media print {
   header, footer, .site-tabs, .coach-screen, .no-print { display: none !important; }
