@@ -1,37 +1,21 @@
 /**
  * Builds a training week from the profile.
  *
- *  - Split follows the number of days, so each muscle is trained about twice.
+ *  - The user picks the system, see splits.ts. By default it follows the number
+ *    of days, so each muscle is trained about twice.
  *  - Weekly sets move towards a target per muscle, about 10 for growth (ACSM
  *    position stand, 2026), and never past the time the user has.
  *  - Load progresses by double progression over a four week block, and the
  *    fourth week is a lighter one.
  */
 import { EXERCISES, EXERCISE_BY_ID, type Exercise, type Muscle, type Pattern } from './exercises';
+import { splitWeek } from './splits';
 import { TRAINING_WEEKDAYS, rng, type Level, type Profile } from './types';
 
 export interface PlannedExercise { id: string; sets: number; low: number; high: number; restSec: number }
 export interface Session { weekday: number; name: [en: string, ar: string]; items: PlannedExercise[]; minutes: number }
 export interface TrainingWeek { sessions: Session[]; volume: Record<Muscle, number>; target: [number, number] }
 
-interface Template { name: [string, string]; patterns: Pattern[] }
-const T: Record<string, Template> = {
-  fullA: { name: ['Full body A', 'جسم كامل أ'], patterns: ['squat', 'hpush', 'hpull', 'ham', 'side', 'core', 'curl', 'calf'] },
-  fullB: { name: ['Full body B', 'جسم كامل ب'], patterns: ['hinge', 'vpush', 'vpull', 'lunge', 'tri', 'core', 'chest', 'calf'] },
-  fullC: { name: ['Full body C', 'جسم كامل ج'], patterns: ['lunge', 'hpush', 'hpull', 'glute', 'rear', 'curl', 'tri', 'core'] },
-  upperA: { name: ['Upper body A', 'الجزء العلوي أ'], patterns: ['hpush', 'hpull', 'vpush', 'vpull', 'curl', 'tri', 'side', 'chest'] },
-  upperB: { name: ['Upper body B', 'الجزء العلوي ب'], patterns: ['vpull', 'hpush', 'hpull', 'side', 'tri', 'curl', 'chest', 'rear'] },
-  lowerA: { name: ['Lower body A', 'الجزء السفلي أ'], patterns: ['squat', 'hinge', 'lunge', 'calf', 'core', 'ham', 'quad', 'glute'] },
-  lowerB: { name: ['Lower body B', 'الجزء السفلي ب'], patterns: ['hinge', 'squat', 'glute', 'ham', 'calf', 'core', 'quad', 'lunge'] },
-  push: { name: ['Push', 'دفع: صدر وكتف وترايسبس'], patterns: ['hpush', 'vpush', 'chest', 'side', 'tri', 'hpush', 'tri', 'core'] },
-  pull: { name: ['Pull', 'سحب: ظهر وبايسبس'], patterns: ['vpull', 'hpull', 'rear', 'curl', 'hpull', 'curl', 'core', 'vpull'] },
-};
-const SPLITS: Record<Profile['trainDays'], string[]> = {
-  0: [], 2: ['fullA', 'fullB'], 3: ['fullA', 'fullB', 'fullC'], 4: ['upperA', 'lowerA', 'upperB', 'lowerB'],
-  5: ['upperA', 'lowerA', 'push', 'pull', 'lowerB'], 6: ['push', 'pull', 'lowerA', 'push', 'pull', 'lowerB'],
-};
-/** Without a gym there are few pulling moves, so home plans train the whole body every time. */
-const HOME_SPLITS: typeof SPLITS = { ...SPLITS, 5: ['fullA', 'fullB', 'fullC', 'fullA', 'fullB'], 6: ['fullA', 'fullB', 'fullC', 'fullA', 'fullB', 'fullC'] };
 const COUNT: Record<Profile['minutes'], number> = { 30: 4, 45: 6, 60: 7, 75: 8 };
 const WEEKLY: Record<Level, [number, number]> = { beginner: [6, 12], intermediate: [9, 16], advanced: [11, 20] };
 export const RANK: Record<Level, number> = { beginner: 1, intermediate: 2, advanced: 3 };
@@ -76,8 +60,7 @@ export function planTraining(p: Profile, seed: number): TrainingWeek {
   const random = rng(seed + 17);
   const usedWeek = new Map<string, number>();
   const target = WEEKLY[p.level];
-  const sessions: Session[] = (p.place === 'home' ? HOME_SPLITS : SPLITS)[p.trainDays].map((key, i) => {
-    const t = T[key];
+  const sessions: Session[] = splitWeek(p).map((t, i) => {
     const items: PlannedExercise[] = [];
     const inDay = new Set<string>();
     for (const wanted of t.patterns) {
@@ -125,9 +108,11 @@ export function planTraining(p: Profile, seed: number): TrainingWeek {
     const over = (Object.keys(v) as Muscle[]).filter((m) => v[m] > target[1]).sort((a, b) => v[b] - v[a]);
     const spots = sessions.flatMap((s) => s.items.map((i) => ({ s, i, e: EXERCISE_BY_ID.get(i.id)! })));
     let cut = false;
+    // Only a second move of the same kind may be dropped. The first one gives the day its shape.
+    const spare = (s: Session, i: PlannedExercise, e: Exercise) => s.items.length > 4 && s.items.findIndex((o) => EXERCISE_BY_ID.get(o.id)!.pattern === e.pattern) < s.items.indexOf(i);
     for (const m of over) {
-      const spot = spots.filter(({ s, i, e }) => e.main.includes(m) && (i.sets > 2 || (!e.compound && s.items.length > 4))
-        && e.main.every((o) => v[o] - 1 >= target[0]))
+      const spot = spots.filter(({ s, i, e }) => e.main.includes(m) && (i.sets > 2 || spare(s, i, e))
+        && e.main.every((o) => v[o] - (i.sets > 2 ? 1 : i.sets) >= target[0]))
         .sort((a, b) => Number(a.e.compound) - Number(b.e.compound) || b.i.sets - a.i.sets)[0];
       if (!spot) continue;
       if (spot.i.sets > 2) spot.i.sets -= 1; else spot.s.items.splice(spot.s.items.indexOf(spot.i), 1);

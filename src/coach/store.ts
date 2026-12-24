@@ -8,6 +8,7 @@ import { UNWANTED } from './diet';
 import { adaptWeek, choicesLeft, planWeek, recipeById, repairDay, type PlannedDay, type PlannedMeal } from './meals';
 import { extraMacros, validExtra, type Extra } from './outside';
 import { learn, type WeighIn } from './progress';
+import { SPLITS, splitOf } from './splits';
 import { computeTargets, type Targets } from './targets';
 import { planTraining, weeklyVolume, type SetLog, type TrainingWeek } from './training';
 import { ZERO, type Macros, type Profile, type Slot } from './types';
@@ -50,6 +51,7 @@ export function validProfile(v: unknown): v is Profile {
     && (v.bodyFat === undefined || num(v.bodyFat, ...LIMITS.bodyFat))
     && oneOf(v.goal, ['lose', 'recomp', 'maintain', 'gain']) && oneOf(v.pace, ['gentle', 'standard', 'fast']) && oneOf(v.lifestyle, ['seated', 'mixed', 'active'])
     && oneOf(v.trainDays, [0, 2, 3, 4, 5, 6]) && oneOf(v.minutes, [30, 45, 60, 75]) && oneOf(v.place, ['gym', 'dumbbells', 'home'])
+    && (v.split === undefined || oneOf(v.split, SPLITS))
     && oneOf(v.level, ['beginner', 'intermediate', 'advanced']) && Array.isArray(v.limits) && v.limits.every((x) => oneOf(x, ['knee', 'back', 'shoulder']))
     && oneOf(v.diet, ['all', 'vegetarian', 'vegan']) && Array.isArray(v.avoid) && v.avoid.every((x) => oneOf(x, ['dairy', 'gluten', 'nuts', 'egg', 'fish']))
     && (v.without === undefined || (Array.isArray(v.without) && v.without.every((x) => oneOf(x, UNWANTED))))
@@ -118,7 +120,7 @@ export function createPlan(profile: Profile, today: string) {
   const energyChanged = !old || (['sex', 'lifestyle', 'trainDays', 'minutes'] as const).some((k) => old.profile[k] !== profile[k]);
   const tdee = energyChanged ? undefined : old?.tdee;
   const t = computeTargets(profile, tdee);
-  const trainingChanged = !old || (['trainDays', 'minutes', 'place', 'level'] as const).some((k) => old.profile[k] !== profile[k]) || old.profile.limits.join() !== profile.limits.join();
+  const trainingChanged = !old || (['trainDays', 'minutes', 'place', 'level'] as const).some((k) => old.profile[k] !== profile[k]) || splitOf(old.profile) !== splitOf(profile) || old.profile.limits.join() !== profile.limits.join();
   const weights = [...(old?.weights ?? []).filter((w) => w.date !== today), { date: today, kg: profile.weightKg }];
   setState({
     profile, tdee, seed, disliked, weights,

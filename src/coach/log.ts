@@ -6,6 +6,7 @@ import { targetsOf, type CoachState } from './store';
 import { DAYS, GOALS, inOrder, mealTitle } from './ui/helpers';
 import type { FoodSlot } from './foods';
 import type { Goal } from './types';
+import { SPLIT_NAME, splitOf } from './splits';
 
 export type Act = 'think' | 'read' | 'sum' | 'search' | 'drop' | 'keep' | 'place' | 'train' | 'check';
 export interface LogLine { act: Act; name: string; text: string }
@@ -64,6 +65,7 @@ export function planLog(s: CoachState, scan: ScanRow[], ar: boolean): Record<str
       ...week.map((d) => line('place', `${DAYS[d.weekday][k]}: ${join(inOrder(d.meals, p.ramadan).map((m) => mealTitle(m, ar)))}`)),
     ],
     training: [
+      ...(splitOf(p) !== 'auto' ? [line('read', l(`Your system: ${SPLIT_NAME[splitOf(p)][0]}`, `النظام الذي اخترته: ${SPLIT_NAME[splitOf(p)][1]}`))] : []),
       line('think', p.limits.length ? l('I leave out moves that load where it hurts, then spread the muscles over the week.', 'أبتعد عن الحركات التي تضغط على مكان الألم، ثم أوزع العضلات على الأسبوع.') : l('I spread the muscles over the week, so each one gets time to recover.', 'أوزع العضلات على الأسبوع لتأخذ كل عضلة وقتها في الراحة.')),
       ...training.sessions.map((x) => line('train', `${DAYS[x.weekday][k]}، ${x.name[k]}: ${join(x.items.slice(0, 4).map((i) => EXERCISE_BY_ID.get(i.id)?.[ar ? 'ar' : 'en'] ?? ''))}`.replace('، ', ar ? '، ' : ', '))),
     ],

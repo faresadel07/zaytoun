@@ -33,7 +33,7 @@ export function MacroBars({ now, target }: { now: Macros; target: Macros }) {
   );
 }
 
-export interface Option<T> { value: T; label: string; hint?: string }
+export interface Option<T> { value: T; label: string; hint?: string; /** A second line, for the result of choosing this. */ more?: string; /** Shown, but it cannot be chosen. */ off?: boolean }
 
 export function Choice<T extends string | number | boolean>({ label, options, value, onChange, columns = 'grid-cols-2' }: {
   label: string; options: Option<T>[]; value: T; onChange: (v: T) => void; columns?: string;

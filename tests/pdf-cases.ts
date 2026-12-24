@@ -24,7 +24,8 @@ const base: Profile = {
 const CASES: Record<string, Partial<Profile>> = {
   usual: {}, 'five meals, six long sessions': { mealsPerDay: 5, trainDays: 6, minutes: 75, goal: 'gain', weightKg: 100, level: 'advanced' },
   'three meals, no training': { mealsPerDay: 3, trainDays: 0, goal: 'maintain' }, 'vegan, two days, cooks once': { diet: 'vegan', trainDays: 2, batch: true },
-  'ramadan at home': { ramadan: true, place: 'home', trainDays: 5, avoid: ['dairy', 'gluten'] }, 'low carb': { carbs: 'low', trainDays: 3, place: 'dumbbells', mealsPerDay: 5 },
+  'ramadan at home': { ramadan: true, place: 'home', trainDays: 5, avoid: ['dairy', 'gluten'] }, 'low carb': { carbs: 'low', trainDays: 3, place: 'dumbbells', mealsPerDay: 5, split: 'bro' },
+  'arnold split, long sessions': { split: 'arnold', trainDays: 6, minutes: 75, level: 'advanced' }, 'upper and lower at home': { split: 'upperlower', place: 'home', trainDays: 5, minutes: 75 },
 };
 export function plan(p: Partial<Profile>, seed: number): CoachState {
   const profile = { ...base, ...p };

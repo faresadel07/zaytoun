@@ -11,6 +11,8 @@ export type Allergen = 'dairy' | 'gluten' | 'nuts' | 'egg' | 'fish';
 /** Single foods some people react to or simply do not eat. */
 export type Unwanted = 'sesame' | 'soy' | 'shellfish' | 'legumes' | 'spicy' | 'mushroom' | 'eggplant' | 'redmeat' | 'chicken' | 'coconut' | 'avocado';
 
+export type Split = 'auto' | 'full' | 'upperlower' | 'ppl' | 'arnold' | 'bro';
+
 export interface Profile {
   sex: 'male' | 'female';
   age: number;
@@ -21,6 +23,8 @@ export interface Profile {
   pace: Pace;
   lifestyle: Lifestyle;
   trainDays: 0 | 2 | 3 | 4 | 5 | 6;
+  /** Missing in plans made before the question existed, which means auto. */
+  split?: Split;
   minutes: 30 | 45 | 60 | 75;
   place: Place;
   level: Level;

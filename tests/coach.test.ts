@@ -6,6 +6,7 @@ import { isoDay, learn } from '../src/coach/progress';
 import { shoppingList } from '../src/coach/shopping';
 import { parseState, validProfile } from '../src/coach/store';
 import { bmrOf, computeTargets, energyFloor } from '../src/coach/targets';
+import { SPLITS, splitOf, splitWeek } from '../src/coach/splits';
 import { nextLoad, planTraining } from '../src/coach/training';
 import type { Profile } from '../src/coach/types';
 
@@ -96,6 +97,31 @@ describe('training', () => {
         expect(new Set(s.items.map((i) => i.id)).size).toBe(s.items.length);
       }
     }
+  });
+  it.each(SPLITS)('the %s system gives full, safe sessions for every number of days, place, level and time', (split) => {
+    for (const place of ['gym', 'dumbbells', 'home'] as const) for (const trainDays of [2, 3, 4, 5, 6] as const)
+      for (const level of ['beginner', 'advanced'] as const) for (const minutes of [30, 45, 60, 75] as const) for (const limits of [[], ['knee'], ['back'], ['shoulder'], ['knee', 'back', 'shoulder']] as const) {
+        const p = make({ split, place, trainDays, level, minutes, limits: [...limits] });
+        const where = JSON.stringify({ split, place, trainDays, level, minutes, limits });
+        const { sessions, volume } = planTraining(p, 3);
+        expect(sessions.map((s) => s.name), where).toEqual(splitWeek(p).map((x) => x.name));
+        expect(sessions, where).toHaveLength(trainDays);
+        for (const s of sessions) {
+          expect(s.items.length, `${where} ${s.name[0]}`).toBeGreaterThanOrEqual(3);
+          expect(s.minutes, `${where} ${s.name[0]}`).toBeLessThanOrEqual(minutes + 5);
+          expect(new Set(s.items.map((i) => i.id)).size).toBe(s.items.length);
+          for (const i of s.items) expect(EXERCISE_BY_ID.get(i.id)!.avoid.some((a) => p.limits.includes(a))).toBe(false);
+        }
+        for (const m of ['chest', 'back', 'shoulders', 'glutes', 'hamstrings'] as const) expect(volume[m], `${where} ${m}`).toBeGreaterThan(0);
+      }
+  }, 30_000);
+  it('a system that does not fit falls back to ours', () => {
+    expect(splitOf(make({ split: 'ppl', trainDays: 2 }))).toBe('auto');
+    expect(splitOf(make({ split: 'bro', place: 'home', trainDays: 5 }))).toBe('auto');
+    expect(splitOf(make({ split: 'ppl', trainDays: 3 }))).toBe('ppl');
+    expect(splitWeek(make({ split: 'ppl', trainDays: 6 })).map((x) => x.short[0])).toEqual(['Push', 'Pull', 'Legs', 'Push', 'Pull', 'Legs']);
+    expect(validProfile({ ...base, split: 'ppl' })).toBe(true);
+    expect(validProfile({ ...base, split: 'other' })).toBe(false);
   });
   it('fits the time chosen', () => {
     for (const minutes of [30, 45, 60, 75] as const) for (const s of planTraining(make({ minutes }), 1).sessions) expect(s.minutes).toBeLessThanOrEqual(minutes + 5);

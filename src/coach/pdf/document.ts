@@ -7,6 +7,7 @@ import { targetsOf } from '../store';
 import type { Session } from '../training';
 import { DAYS, GOALS, inOrder, portionText, sideText, slotName } from '../ui/helpers';
 import { A4, Painter, type Fonts, type Op } from './page';
+import { SPLIT_NAME, splitOf } from '../splits';
 
 export const PARTS = ['meals', 'training', 'shopping', 'recipes'] as const;
 export type Part = (typeof PARTS)[number];
@@ -41,7 +42,7 @@ export function layoutPlan(s: CoachState, fonts: Fonts, o: PdfOptions): { pages:
   p.newPage();
   p.text(l('My weekly plan', 'خطتي الأسبوعية'), M, TOP, W * 0.7, { size: 28, weight: 'bold', leading: 1.4 });
   p.text(`${o.date.getDate()}/${o.date.getMonth() + 1}/${o.date.getFullYear()}`, M + W * 0.7, TOP + 12, W * 0.3, { size: 10, color: SOFT, align: 'end' });
-  p.text([GOALS[s.profile.goal][k], s.profile.trainDays ? l(`${s.profile.trainDays} training days`, s.profile.trainDays === 2 ? 'يوما تمرين' : `${s.profile.trainDays} أيام تمرين`) : ''].filter(Boolean).join(comma), M, TOP + 42, W, { size: 11.5, color: SOFT });
+  p.text([GOALS[s.profile.goal][k], s.profile.trainDays ? l(`${s.profile.trainDays} training days`, s.profile.trainDays === 2 ? 'يوما تمرين' : `${s.profile.trainDays} أيام تمرين`) : '', splitOf(s.profile) !== 'auto' ? SPLIT_NAME[splitOf(s.profile)][k] : ''].filter(Boolean).join(comma), M, TOP + 42, W, { size: 11.5, color: SOFT });
   const facts: [string, string][] = [
     [`${t.average.kcal}`, l('kcal a day', 'سعرة في اليوم')], [`${t.average.protein} ${g}`, l('protein', 'بروتين')],
     [`${t.average.carbs} ${g}`, l('carbohydrate', 'كربوهيدرات')], [`${t.average.fat} ${g}`, l('fat', 'دهون')], [`${t.waterL} ${l('L', 'لتر')}`, l('water', 'ماء')],
@@ -153,7 +154,7 @@ export function layoutPlan(s: CoachState, fonts: Fonts, o: PdfOptions): { pages:
       p.rule(M, at, W, n ? LINE : INK, n ? 0.6 : 1);
       p.image(exercisePhoto(i.id), M, at + (h - ph) / 2, ph * 1.35, ph);
       const name = ar ? e.ar : e.en; const cue = ar ? e.cueAr : e.cueEn;
-      const cueLines = Math.min(p.wrap(cue, tw, 7.8).length, Math.max(1, Math.floor((h - 20) / 10.6)));
+      const cueLines = Math.min(p.wrap(cue, tw, 7.8).length, Math.max(1, Math.floor((h - 15) / 10.6)));
       const ty = at + (h - 15 - cueLines * 10.6) / 2;
       p.text(name, tx, ty, tw, { size: 10, weight: 'bold' });
       p.text(cue, tx, ty + 15, tw, { size: 7.8, color: SOFT, lines: cueLines, leading: 1.36 });

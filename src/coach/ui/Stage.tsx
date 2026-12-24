@@ -4,6 +4,7 @@ import { exercisePhoto } from '../exercises';
 import { dayMacros, recipeById, type ScanRow } from '../meals';
 import { targetsOf, type CoachState } from '../store';
 import { DAYS, GOALS, inOrder, useL } from './helpers';
+import { SPLIT_NAME, splitOf } from '../splits';
 
 /** x is how far this step has come, from 0 to 1. */
 interface Props { s: CoachState; id: string; x: number; tick: number; scan: ScanRow[]; loaded: ReadonlySet<string> }
@@ -23,7 +24,7 @@ function Read({ s, x }: Props) {
   const p = s.profile;
   const chips = [
     p.sex === 'male' ? l('Male', 'ذكر') : l('Female', 'أنثى'), l(`${p.age} years`, `العمر ${p.age}`), l(`${p.heightCm} cm`, `${p.heightCm} سم`), l(`${p.weightKg} kg`, `${p.weightKg} كغ`),
-    GOALS[p.goal][ar ? 1 : 0], ...(p.trainDays ? [l(`${p.trainDays} training days`, `أيام التمرين: ${p.trainDays}`)] : []), l(`${p.mealsPerDay} meals a day`, `الوجبات في اليوم: ${p.mealsPerDay}`),
+    GOALS[p.goal][ar ? 1 : 0], ...(p.trainDays ? [l(`${p.trainDays} training days`, `أيام التمرين: ${p.trainDays}`), ...(splitOf(p) !== 'auto' ? [SPLIT_NAME[splitOf(p)][ar ? 1 : 0]] : [])] : []), l(`${p.mealsPerDay} meals a day`, `الوجبات في اليوم: ${p.mealsPerDay}`),
   ];
   return <div className="flex flex-wrap content-center gap-2.5">{chips.slice(0, Math.ceil(x * (chips.length + 1))).map((c) => <span key={c} className="pop border border-ink-200 px-4 py-2 text-[17px] font-medium text-ink-900">{c}</span>)}</div>;
 }

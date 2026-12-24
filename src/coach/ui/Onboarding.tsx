@@ -4,9 +4,10 @@ import Wheel from '../../components/Wheel';
 import { UNWANTED, WITHOUT } from '../diet';
 import { choicesLeft } from '../meals';
 import { LIMITS, createPlan } from '../store';
+import { SPLITS, SPLIT_ABOUT, SPLIT_NAME, splitBlock, splitOf, splitWeek } from '../splits';
 import { computeTargets } from '../targets';
 import { isoDay } from '../progress';
-import type { Allergen, Limit, Profile, Unwanted } from '../types';
+import type { Allergen, Limit, Profile, Split, Unwanted } from '../types';
 import { ALLERGENS, DEFAULT_PROFILE, GOALS, noticeText, useL } from './helpers';
 import { Choice, MultiChoice, type Option } from './parts';
 
@@ -19,13 +20,14 @@ function Answers<T extends string | number>({ label, options, picked, multi, onP
       {options.map((o) => {
         const on = picked(o.value);
         return (
-          <button key={o.value} type="button" role={multi ? 'checkbox' : 'radio'} aria-checked={on} onClick={() => onPick(o.value)}
-            className={`flex min-h-[64px] w-full items-center justify-between gap-4 border-b border-ink-100 px-4 py-3 text-start transition-colors duration-150 last:border-b-0 ${on ? 'bg-sage-50' : 'hover:bg-cream-100'}`}>
+          <button key={o.value} type="button" role={multi ? 'checkbox' : 'radio'} aria-checked={on} disabled={o.off} onClick={() => onPick(o.value)}
+            className={`flex min-h-[64px] w-full items-center justify-between gap-4 border-b border-ink-100 px-4 py-3 text-start transition-colors duration-150 last:border-b-0 ${on ? 'bg-sage-50' : o.off ? '' : 'hover:bg-cream-100'}`}>
             <span>
-              <span className={`block text-[17px] text-ink-900 ${on ? 'font-semibold' : 'font-medium'}`}>{o.label}</span>
+              <span className={`block text-[17px] ${o.off ? 'text-ink-500' : 'text-ink-900'} ${on ? 'font-semibold' : 'font-medium'}`}>{o.label}</span>
               {o.hint && <span className="mt-0.5 block text-[14px] leading-snug text-ink-500">{o.hint}</span>}
+              {o.more && <span className={`mt-1 block text-[14px] leading-snug ${o.off ? 'text-ink-500' : 'font-medium text-ink-900'}`}>{o.more}</span>}
             </span>
-            <span aria-hidden className={`grid h-6 w-6 flex-none place-items-center border transition-colors ${on ? 'border-sage-600 bg-sage-600 text-white' : 'border-ink-200'}`}>{on && <Check className="pop h-4 w-4" strokeWidth={3} />}</span>
+            {!o.off && <span aria-hidden className={`grid h-6 w-6 flex-none place-items-center border transition-colors ${on ? 'border-sage-600 bg-sage-600 text-white' : 'border-ink-200'}`}>{on && <Check className="pop h-4 w-4" strokeWidth={3} />}</span>}
           </button>
         );
       })}
@@ -52,8 +54,8 @@ export default function Onboarding({ initial, onDone, onCancel }: { initial?: Pr
   const t = useMemo(() => computeTargets(p), [p]);
   const few = useMemo(() => choicesLeft(p, NONE) < 4, [p]);
   const trains = p.trainDays > 0;
-  const pick = <T extends string | number>(id: keyof Profile, options: Option<T>[], label: string) => (
-    <Answers label={label} options={options} picked={(v) => seen.includes(id) || editing ? p[id] === v : false} onPick={(v) => {
+  const pick = <T extends string | number>(id: keyof Profile, options: Option<T>[], label: string, current: unknown = p[id]) => (
+    <Answers label={label} options={options} picked={(v) => seen.includes(id) || editing ? current === v : false} onPick={(v) => {
       setP((o) => ({ ...o, [id]: v }));
       setSeen((x) => [...x, id]);
       setAnswered(id);
@@ -82,6 +84,14 @@ export default function Onboarding({ initial, onDone, onCancel }: { initial?: Pr
     { value: 'dumbbells', label: l('Dumbbells at home', 'دمبل في البيت'), hint: l('With a bench or chair', 'مع مقعد أو كرسي') },
     { value: 'home', label: l('Home, no weights', 'البيت بدون أوزان'), hint: l('Bodyweight and a band', 'وزن الجسم وشريط مطاطي') },
   ];
+  const splits: Option<Split>[] = SPLITS.map((value) => {
+    const block = splitBlock(value, p);
+    const week = splitWeek({ ...p, split: value }).map((x) => x.short[k]).join(ar ? '، ' : ', ');
+    return {
+      value, label: SPLIT_NAME[value][k], hint: SPLIT_ABOUT[value][k], off: block !== null,
+      more: block === 'days' ? l('Needs 3 days or more', 'يحتاج 3 أيام أو أكثر') : block === 'weights' ? l('Needs a gym or dumbbells', 'يحتاج ناديًا أو دمبل') : l(`Your week: ${week}`, `أسبوعك: ${week}`),
+    };
+  });
   const levels: Option<Profile['level']>[] = [
     { value: 'beginner', label: l('New', 'مبتدئ'), hint: l('Under 6 months', 'أقل من 6 أشهر') },
     { value: 'intermediate', label: l('Intermediate', 'متوسط'), hint: l('6 months to 2 years', '6 أشهر إلى سنتين') },
@@ -115,6 +125,7 @@ export default function Onboarding({ initial, onDone, onCancel }: { initial?: Pr
     { id: 'lifestyle', auto: true, title: l('How is your day, outside training?', 'كيف يومك خارج التمرين؟'), answer: nameOf(lives, p.lifestyle), body: pick('lifestyle', lives, l('Your day', 'يومك')) },
     { id: 'trainDays', auto: true, title: l('How many days will you train?', 'كم يومًا ستتمرن في الأسبوع؟'), answer: nameOf(days, p.trainDays), body: pick('trainDays', days, l('Training days', 'أيام التمرين')) },
     { id: 'place', auto: true, skip: !trains, title: l('Where?', 'أين تتمرن؟'), answer: nameOf(places, p.place), body: pick('place', places, l('Place', 'المكان')) },
+    { id: 'split', auto: true, skip: !trains, title: l('Which training system?', 'أي نظام تمرين تريد؟'), note: l('All of them work if you keep going. Pick the one you will enjoy.', 'كلها تنجح مع الالتزام، فاختر ما ترتاح له.'), answer: nameOf(splits, splitOf(p)), body: pick('split', splits, l('Training system', 'نظام التمرين'), splitOf(p)) },
     { id: 'minutes', auto: true, skip: !trains, title: l('How long is a session?', 'كم مدة التمرين الواحد؟'), answer: nameOf(times, p.minutes), body: pick('minutes', times, l('Minutes', 'المدة')) },
     { id: 'level', auto: true, skip: !trains, title: l('How long have you been training?', 'منذ متى تتمرن؟'), answer: nameOf(levels, p.level), body: pick('level', levels, l('Experience', 'الخبرة')) },
     {
@@ -178,7 +189,7 @@ export default function Onboarding({ initial, onDone, onCancel }: { initial?: Pr
   function advance(id: string) {
     if (editing) { show(null, true); return; }
     // The answer decides which questions are left: no training means no questions about it.
-    const order = questions.filter((x) => !['place', 'minutes', 'level', 'limits'].includes(x.id) || trains).map((x) => x.id);
+    const order = questions.filter((x) => !['place', 'split', 'minutes', 'level', 'limits'].includes(x.id) || trains).map((x) => x.id);
     const n = order[order.indexOf(id) + 1];
     if (n) show(n);
   }
