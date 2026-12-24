@@ -34,7 +34,7 @@ const SPLITS: Record<Profile['trainDays'], string[]> = {
 const HOME_SPLITS: typeof SPLITS = { ...SPLITS, 5: ['fullA', 'fullB', 'fullC', 'fullA', 'fullB'], 6: ['fullA', 'fullB', 'fullC', 'fullA', 'fullB', 'fullC'] };
 const COUNT: Record<Profile['minutes'], number> = { 30: 4, 45: 6, 60: 7, 75: 8 };
 const WEEKLY: Record<Level, [number, number]> = { beginner: [6, 12], intermediate: [9, 16], advanced: [11, 20] };
-const RANK: Record<Level, number> = { beginner: 1, intermediate: 2, advanced: 3 };
+export const RANK: Record<Level, number> = { beginner: 1, intermediate: 2, advanced: 3 };
 const BIG: Muscle[] = ['chest', 'back', 'shoulders', 'quads', 'hamstrings', 'glutes'];
 
 /** What to do instead when no exercise of a pattern suits the user. */

@@ -196,7 +196,7 @@ export default function Onboarding({ initial, onDone, onCancel }: { initial?: Pr
   }
 
   const fewText = few && <p role="alert" className="mt-6 border-s-2 border-terracotta-500 ps-4 text-[15px] leading-relaxed text-ink-700">{l('Too few recipes are left with these choices. Bring one of them back.', 'بقيت وصفات قليلة جدًا مع هذه الاختيارات. أرجع واحدًا منها.')}</p>;
-  const goBack = q ? (editing ? () => show(null, true) : i > 0 ? () => show(open[i - 1].id, true) : undefined) : onCancel;
+  const goBack = q ? (editing ? () => show(null, true) : i > 0 ? () => show(open[i - 1].id, true) : onCancel) : onCancel;
   const main = 'flex h-[52px] flex-1 items-center justify-center bg-sage-600 text-[16px] font-semibold text-white hover:bg-sage-700 disabled:opacity-60';
 
   return (

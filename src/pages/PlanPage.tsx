@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CalendarDays, Dumbbell, LineChart, Settings2, ShoppingBasket, Sun } from 'lucide-react';
+import Building from '../coach/ui/Building';
 import Onboarding from '../coach/ui/Onboarding';
 import Review from '../coach/ui/Review';
 import ProgressTab from '../coach/ui/ProgressTab';
@@ -22,7 +23,11 @@ export default function PlanPage() {
   const { ar, l } = useL();
   const [params, setParams] = useSearchParams();
   const [editing, setEditing] = useState(false);
+  const [building, setBuilding] = useState(false);
   const [file, setFile] = useState(false);
+  const built = useCallback(() => { setBuilding(false); window.scrollTo({ top: 0, behavior: 'instant' }); }, []);
+  /** /plan?new=1 asks everything again, even when there is a plan. */
+  const fresh = params.get('new') === '1';
   const wanted = params.get('tab') as Tab | null;
   const now = new Date();
   const tab: Tab = wanted && TABS.includes(wanted) ? wanted : 'today';
@@ -34,7 +39,11 @@ export default function PlanPage() {
   // The page has its own bottom bar, so the site's bar steps aside.
   useEffect(() => { document.body.classList.add('in-plan'); return () => document.body.classList.remove('in-plan'); }, []);
 
-  if (!s || editing) return <Onboarding initial={s?.profile} onDone={() => { setEditing(false); review(); }} onCancel={s ? () => setEditing(false) : undefined} />;
+  if (!s || editing || fresh) return (
+    <Onboarding key={fresh ? 'new' : 'edit'} initial={fresh ? undefined : s?.profile} onDone={() => { setEditing(false); setBuilding(true); review(); }}
+      onCancel={s ? () => { setEditing(false); if (fresh) setParams({}, { replace: true }); } : undefined} />
+  );
+  if (building) return <Building s={s} onDone={built} />;
 
   const pdf = file && <Suspense fallback={null}><PdfSheet s={s} onClose={() => setFile(false)} /></Suspense>;
   if (params.get('tab') === 'review') return <><Review s={s} onStart={() => go('today', false)} onFile={() => setFile(true)} />{pdf}</>;

@@ -49,7 +49,7 @@ export default function HomePage() {
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link to="/plan" className="btn-primary">{mine ? l('Open my plan', 'افتح خطتي') : l('Make my two schedules', 'اصنع جدوليّ')}</Link>
-            <Link to="/recipes" className="btn-outline">{l('Browse recipes', 'تصفح الوصفات')}</Link>
+            {mine ? <Link to="/plan?new=1" className="btn-outline">{l('Make new schedules', 'اصنع جدولين جديدين')}</Link> : <Link to="/recipes" className="btn-outline">{l('Browse recipes', 'تصفح الوصفات')}</Link>}
           </div>
           <p className="mt-5 text-[14px] text-ink-500">{l('Free, with no account. Your data stays on your device.', 'مجاني وبلا حساب، وبياناتك تبقى على جهازك.')}</p>
         </div>

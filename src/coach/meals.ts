@@ -255,6 +255,15 @@ export function planWeek(p: Profile, t: Targets, seed: number, disliked: Readonl
 export interface Alternative { recipe: FitnessRecipe; day: PlannedDay; accuracy: number }
 
 /** The smallest number of recipes left for any meal of the day. */
+/** How the library narrows down to the recipes that suit someone. */
+export function foodFunnel(p: Profile, disliked: ReadonlySet<string>): { all: number; blocked: number; left: number } {
+  const { pools } = setup(p, disliked);
+  return {
+    all: BY_ID.size, blocked: [...BY_ID.values()].filter((r) => !allowed(dietOf(r), p)).length,
+    left: new Set([...pools.breakfast, ...pools.main, ...pools.snack].map((r) => r.id)).size,
+  };
+}
+
 export function choicesLeft(p: Profile, disliked: ReadonlySet<string>): number {
   const { pools } = setup(p, disliked);
   return Math.min(pools.breakfast.length, pools.main.length, ...(p.mealsPerDay > 3 ? [pools.snack.length] : []));

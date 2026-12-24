@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, FileDown, RefreshCw } from 'lucide-react';
+import { ArrowRight, ChevronDown, FileDown, RefreshCw } from 'lucide-react';
 import RecipeImage from '../../components/RecipeImage';
 import { UNWANTED, WITHOUT } from '../diet';
 import { EXERCISE_BY_ID, exercisePhoto } from '../exercises';
@@ -10,6 +10,8 @@ import type { Allergen, Slot, Unwanted } from '../types';
 import ExerciseSwap from './ExerciseSwap';
 import { ALLERGENS, DAYS, inOrder, mealTitle, slotName, useL } from './helpers';
 import { Segments } from './parts';
+import { planStory } from '../story';
+import { StepBody } from './Building';
 import SwapSheet from './SwapSheet';
 
 /** The whole plan on one page, to change before it is kept or downloaded. */
@@ -122,6 +124,11 @@ export default function Review({ s, onStart, onFile }: { s: CoachState; onStart:
           ))}
         </div>
       )}
+
+      <details className="group mt-6 border-y border-ink-100">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 text-[16px] font-semibold [&::-webkit-details-marker]:hidden">{l('How this plan was built', 'كيف بُنيت هذه الخطة')}<ChevronDown className="h-5 w-5 flex-none text-ink-400 transition-transform group-open:rotate-180" /></summary>
+        <ol className="space-y-5 pb-6">{planStory(s, ar).map((x) => <li key={x.id}><h3 className="text-[16px] font-semibold">{x.title}</h3><StepBody step={x} /></li>)}</ol>
+      </details>
 
       <div className="glass fixed inset-x-0 bottom-0 z-30 border-t border-ink-100 pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex max-w-2xl gap-3 px-5 py-3">

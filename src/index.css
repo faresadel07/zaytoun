@@ -115,6 +115,25 @@ html[lang='ar'] :is(h1, h2, h3, h4) * {
 .pop {
   animation: pop 0.26s cubic-bezier(0.32, 0.72, 0, 1);
 }
+/* The plan being built: words are written, photos land, the current step breathes. */
+.word, .arrive {
+  animation: arrive 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation-delay: calc(var(--i) * 34ms);
+}
+.arrive { animation-delay: calc(var(--i) * 90ms); }
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.word { display: inline-block; white-space: pre; }
+.working { animation: working 0.9s ease-in-out infinite alternate; }
+@keyframes working {
+  from { transform: scale(0.55) rotate(0deg); opacity: 0.45; }
+  to { transform: scale(1) rotate(90deg); }
+}
+.thinking { animation: thinking 0.9s ease-in-out infinite alternate; }
+@keyframes thinking {
+  to { opacity: 0.55; }
+}
 @keyframes pop {
   from { opacity: 0; transform: scale(0.5); }
 }

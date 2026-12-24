@@ -51,7 +51,7 @@ export default function Layout() {
       <ScrollManager />
       <Header />
       <OfflineNotice />
-      <main className="flex-1">
+      <main className="flex-1 overflow-x-clip">
         <Suspense fallback={<div className="min-h-[80dvh]" aria-busy="true" />}>
           <Outlet />
         </Suspense>
