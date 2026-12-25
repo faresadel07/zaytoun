@@ -17,6 +17,7 @@ const SOURCES: [name: string, url: string, en: string, ar: string][] = [
   ['TheCocktailDB', 'https://www.thecocktaildb.com', 'drinks, only those without alcohol', 'المشروبات، الخالية من الكحول فقط'],
   ['free-exercise-db', 'https://github.com/yuhonas/free-exercise-db', 'exercise photos and instructions', 'صور التمارين وشرحها'],
   ['MyPlate Kitchen', 'https://www.myplate.gov', 'family recipes from the US Department of Agriculture', 'وصفات عائلية من وزارة الزراعة الأمريكية'],
+  ['Skinnytaste', 'https://www.skinnytaste.com', 'some fitness recipes and their nutrition values', 'بعض وصفات الرشاقة وقيمها الغذائية'],
   ['Unsplash', 'https://unsplash.com', 'some recipe photos', 'بعض صور الوصفات'],
 ];
 
