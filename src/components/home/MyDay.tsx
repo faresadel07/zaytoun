@@ -2,20 +2,19 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
 import { mealMacros, recipeById } from '../../coach/meals';
 import { isoDay } from '../../coach/progress';
-import { useCoach } from '../../coach/store';
+import { eatenOn, mealsToday, useCoach } from '../../coach/store';
 import { inOrder, mealTitle, recipeHref, slotName, useL } from '../../coach/ui/helpers';
 import { Bar } from '../../coach/ui/parts';
-import ExampleDay from './ExampleDay';
 
 /** Today's meals and training from the visitor's own plan. */
 export default function MyDay() {
   const s = useCoach();
   const { ar, l } = useL();
-  if (!s) return <ExampleDay />;
+  if (!s) return null;
   const weekday = new Date().getDay();
   const day = s.week[weekday];
   const eaten = s.eaten[isoDay()] ?? {};
-  const kcal = Object.values(eaten).reduce((n, m) => n + (m?.[0] ?? 0), 0);
+  const { kcal } = eatenOn(s, isoDay());
   const session = s.training.sessions.find((x) => x.weekday === weekday);
   return (
     <section className="border border-ink-100 p-5 md:p-6">
@@ -25,7 +24,7 @@ export default function MyDay() {
       </div>
       <Bar value={kcal} max={day.target.kcal} />
       <ul className="mt-4">
-        {inOrder(day.meals, s.profile.ramadan).map((m) => (
+        {inOrder(mealsToday(s, isoDay(), weekday), s.profile.ramadan).map((m) => (
           <li key={m.slot} className="border-t border-ink-100">
             <Link to={recipeHref(m.recipeId, m.portion)} className="group flex items-center gap-4 py-2.5">
               <img src={recipeById(m.recipeId)?.image} alt="" width={56} height={56} className="h-14 w-14 flex-none object-cover" />

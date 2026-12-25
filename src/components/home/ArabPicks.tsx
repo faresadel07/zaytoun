@@ -2,7 +2,7 @@ import { ARAB_FIT_RECIPES } from '../../data/arab-fit-recipes';
 import type { RecipeSummary } from '../../types/recipe';
 import RecipeCard from '../RecipeCard';
 
-const PICKS = ['af-mansaf', 'af-musakhan', 'af-kofta', 'af-koshari', 'af-sayadieh', 'af-msabbaha', 'af-freekeh', 'af-falafel'];
+const PICKS = ['af-maqluba', 'af-tabbouleh', 'af-sayadieh', 'af-molokhia', 'af-kofta', 'af-msabbaha', 'af-falafel', 'af-mujaddara'];
 const RECIPES: RecipeSummary[] = PICKS.flatMap((id) => {
   const r = ARAB_FIT_RECIPES.find((x) => x.id === id);
   return r ? [{
@@ -13,8 +13,8 @@ const RECIPES: RecipeSummary[] = PICKS.flatMap((id) => {
 
 export default function ArabPicks() {
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-6 lg:grid-cols-4">
-      {RECIPES.map((r) => <RecipeCard key={r.id} recipe={r} />)}
+    <div className="rail gap-x-4 md:gap-x-6">
+      {RECIPES.map((r) => <div key={r.id} className="w-[64vw] max-w-[290px] flex-none snap-start"><RecipeCard recipe={r} /></div>)}
     </div>
   );
 }

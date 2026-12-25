@@ -45,14 +45,14 @@
   "author": "Dina Said"
  },
  "mansaf": {
-  "file": "Mansaf,_the_traditional_dish_of_Jordan.jpg",
+  "file": "Préparation du mansaf-Jordanie (8).jpg",
   "license": "CC BY-SA 4.0",
-  "author": "Jktab"
+  "author": "Ji-Elle"
  },
  "maqluba": {
-  "file": "Makluba.JPG",
-  "license": "Public domain",
-  "author": "Arafataslan"
+  "file": "طبخة المقلوبة Maqluba (cropped).jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Ramadan9044"
  },
  "molokhia": {
   "file": "Molokheya_Egypt,_2012.JPG",
@@ -70,9 +70,9 @@
   "author": "Bazel"
  },
  "musakhan": {
-  "file": "Mushakhan_Dish.jpg",
-  "license": "CC BY-SA 3.0",
-  "author": "Kokaly"
+  "file": "Mussakhan-2.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Alice Wiegand"
  },
  "mutabbal": {
   "file": "Baba_Ganoush_05of05_(8735238183).jpg",
@@ -90,9 +90,9 @@
   "author": "young shanahan"
  },
  "tabbouleh": {
-  "file": "Tabouleh_1.JPG",
-  "license": "CC0",
-  "author": "Miansari66"
+  "file": "Flickr - cyclonebill - Tabbouleh.jpg",
+  "license": "CC BY-SA 2.0",
+  "author": "cyclonebill"
  },
  "kofta": {
   "file": "Koofteh_tabrizi.jpg",
@@ -398,5 +398,15 @@
   "file": "Zurbian_Image.jpg",
   "license": "CC BY-SA 4.0",
   "author": "AninnymouseEditor"
+ },
+ "day-shakshuka": {
+  "file": "Shakshuka (Unsplash).jpg",
+  "license": "CC0",
+  "author": "Jarosław Ceborski"
+ },
+ "day-dumbbells": {
+  "file": "Dumbells.jpg",
+  "license": "CC BY 2.0",
+  "author": "Keith McDuffee"
  }
 }

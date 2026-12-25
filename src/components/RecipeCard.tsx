@@ -27,7 +27,9 @@ export default function RecipeCard({ recipe: r, index = 9, still }: Props) {
     r.readyInMinutes ? (ar ? `${r.readyInMinutes} دقيقة` : `${r.readyInMinutes} min`) : undefined,
   ].filter(Boolean);
   const to = r.href ?? `/recipe/${r.id}`;
-  const moving = useViewTransitionState(to) && !still;
+  // The router compares paths without the #part, so cards that lead to one page
+  // (all the Arab dishes) would otherwise move at once and cancel the motion.
+  const moving = useViewTransitionState(to) && !still && !to.includes('#');
   // The next page can show this photo at once, before its text arrives.
   const link = { to, viewTransition: true, state: { image: r.image }, onPointerEnter: warmRecipe, onPointerDown: warmRecipe };
 
@@ -36,7 +38,7 @@ export default function RecipeCard({ recipe: r, index = 9, still }: Props) {
       <Link {...link} style={moving ? { viewTransitionName: 'dish' } : undefined} className="relative block aspect-[4/3] overflow-hidden bg-cream-200" tabIndex={-1} aria-hidden>
         <RecipeImage src={r.image} alt="" eager={index < 4} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
         {r.hasVideo && (
-          <span className="absolute bottom-2 start-2 inline-flex h-7 items-center gap-1 bg-cream-50 px-2 text-[13px] font-medium text-ink-900">
+          <span className="absolute bottom-2 start-2 inline-flex h-7 items-center gap-1 bg-ink-900/70 px-2 text-[13px] font-medium text-white">
             <Play className="h-3 w-3 fill-current" />{ar ? 'فيديو' : 'Video'}
           </span>
         )}
@@ -46,9 +48,9 @@ export default function RecipeCard({ recipe: r, index = 9, still }: Props) {
         onClick={() => toggleFavorite(r)}
         aria-pressed={fav}
         aria-label={`${fav ? t('common.removeFromFavorites') : t('common.saveToFavorites')}: ${title}`}
-        className={`absolute end-0 top-0 grid h-11 w-11 place-items-center transition-colors ${fav ? 'bg-terracotta-500 text-white' : 'bg-cream-50/90 text-ink-900 hover:bg-cream-50'}`}
+        className="absolute end-0 top-0 grid h-12 w-12 place-items-center text-white"
       >
-        <Heart className="h-[18px] w-[18px]" fill={fav ? 'currentColor' : 'none'} strokeWidth={1.8} />
+        <span className={`grid h-9 w-9 place-items-center transition-colors ${fav ? 'bg-terracotta-500' : 'bg-ink-900/55 hover:bg-ink-900/80'}`}><Heart key={String(fav)} className={`h-[18px] w-[18px] ${fav ? 'pop' : ''}`} fill={fav ? 'currentColor' : 'none'} strokeWidth={1.9} /></span>
       </button>
       <h3 className="mt-3 text-[16px] font-semibold leading-snug text-ink-900 md:text-[17px]">
         <Link {...link} className="hover:text-sage-600">{title}</Link>

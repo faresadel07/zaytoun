@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  Check,
   ChefHat,
   ClipboardList,
   ExternalLink,
@@ -11,19 +12,19 @@ import {
   Minus,
   Pause,
   Play,
-  PlayCircle,
   Plus,
-  Salad,
   Share2,
   Square,
-  Tag,
   Timer as TimerIcon,
   Volume2,
 } from 'lucide-react';
 import { getRecipeById, getSimilarRecipes } from '../api';
 import { useFavorites } from '../hooks/useFavorites';
 import { useCountdown } from '../hooks/useCountdown';
+import { useUnderHeader } from '../hooks/useUnderHeader';
 import { useTranslation } from '../i18n';
+import { TALL } from '../components/home/day';
+import { splitAmount } from '../lib/amount';
 import { measureAr } from '../lib/measure-ar';
 import { scaleLine, transformMeasure } from '../lib/scale';
 import { buildRecipeSchema, injectSchema } from '../lib/schema';
@@ -40,6 +41,7 @@ import type { RecipeSheet } from '../coach/pdf/recipe';
 import { recipeNutrition } from '../lib/nutrition-calculator';
 
 const RecipeFile = lazy(() => import('../components/RecipeFile'));
+const CookMode = lazy(() => import('../components/CookMode'));
 
 type UnitSystem = 'original' | 'us' | 'metric';
 
@@ -63,14 +65,10 @@ export default function RecipeDetailPage() {
 
   if (recipeQ.isLoading) {
     return (
-      <div className="container-wide pt-8">
-        {known ? (
-          <div className="mt-[46px] grid gap-8 md:grid-cols-12 md:gap-12">
-            <div className="relative aspect-[4/3] overflow-hidden bg-cream-200 md:col-span-7 md:aspect-[5/4]" style={{ viewTransitionName: 'dish' }}><img src={known} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" /></div>
-            <div className="md:col-span-5 md:pt-6"><Skeleton className="h-12 w-4/5" /><Skeleton className="mt-4 h-5 w-1/2" /></div>
-          </div>
-        ) : <Skeleton className="h-[55vh] w-full" />}
-      </div>
+      <>
+        {known ? <DishPhoto image={known} alt="" /> : <Skeleton className="h-[55vh] w-full" />}
+        <div className="container-wide pt-6"><Skeleton className="h-14 w-full" /><Skeleton className="mt-4 h-5 w-1/2" /></div>
+      </>
     );
   }
   if (recipeQ.isError) {
@@ -95,7 +93,8 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
   const displayCategory = isAr
     ? r.categoryAr || r.category
     : r.category;
-  const displayArea = isAr ? r.areaAr || r.area : r.area;
+  const kitchen = r.id.startsWith('fr-af-') ? { en: 'Arab kitchen', ar: 'المطبخ العربي' } : r.area === 'Fitness' ? undefined : { en: r.area, ar: r.areaAr || r.area };
+  const displayArea = isAr ? kitchen?.ar : kitchen?.en;
   const displaySteps = isAr
     ? r.stepsAr || r.steps
     : r.steps;
@@ -188,10 +187,20 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
   const stopVoice = () => voice.stop();
 
   const hasSteps = (displaySteps?.length ?? 0) > 0;
+  const [cooking, setCooking] = useState(false);
+  const [have, setHave] = useState<Set<number>>(() => new Set());
+  const tick = (i: number) => setHave((s) => { const n = new Set(s); if (!n.delete(i)) n.add(i); return n; });
+  const values = useMemo(() => (r.id.startsWith('cdb-') ? undefined : recipeNutrition(r.ingredients ?? [], baseServings, r.nutrition)), [r, baseServings]);
+  const numbers: [value: string | number, unit: string][] = [
+    ...(r.readyInMinutes ? [[r.readyInMinutes, isAr ? 'دقيقة' : 'minutes'] as [number, string]] : []),
+    ...(values ? [[values.calories, isAr ? 'سعرة للحصة' : 'kcal a serving'], [Math.round(values.protein), isAr ? 'غ بروتين' : 'g protein']] as [number, string][] : []),
+    [ingredientLines.length, isAr ? 'مكونات' : 'ingredients'],
+  ];
 
   return (
     <article>
       {file && <Suspense fallback={null}><RecipeFile sheet={sheet} langs={r.ingredientsAr && r.stepsAr ? ['ar', 'en'] : ['en']} onClose={() => setFile(false)} /></Suspense>}
+      {cooking && hasSteps && <Suspense fallback={null}><CookMode title={displayTitle} image={r.image} steps={displaySteps!} ingredients={ingredientLines.map((i) => [i.measure, i.name].filter(Boolean).join(' '))} onClose={() => setCooking(false)} /></Suspense>}
       {/* Print-only styles. Hides everything except the printable section. */}
       <style>{`
         @media print {
@@ -203,89 +212,27 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
         }
       `}</style>
 
-      <header className="relative">
-        <div className="container-wide pt-5 md:pt-8" data-hide-on-print="true">
-          <Link to="/recipes" className="-my-3 inline-flex min-h-11 items-center gap-1 text-[15px] text-ink-600 hover:text-ink-900">
+      <header>
+        <DishPhoto image={r.image} alt={displayTitle}>
+          <Link to="/recipes" className="-ms-2 inline-flex min-h-11 items-center gap-1 px-2 text-[15px] text-white/90 hover:text-white">
             <ArrowLeft className="rtl-flip h-4 w-4" /> {t('recipe.backToRecipes')}
           </Link>
-        </div>
+          <h1 className={`mt-1 max-w-[20ch] font-semibold leading-[1.12] ${displayTitle.length > 34 ? 'text-[1.75rem]' : 'text-[2.2rem]'} md:text-6xl`}>{displayTitle}</h1>
+          <p className="mt-1.5 text-[16px] text-white/85">{[displayArea, displayCategory, r.publisher].filter(Boolean).join(isAr ? '، ' : ', ')}</p>
+        </DishPhoto>
 
-        <div className="container-wide mt-5 grid gap-8 md:grid-cols-12 md:gap-12">
-          <div className="md:col-span-7">
-            <div className="relative aspect-[4/3] overflow-hidden bg-cream-200 md:aspect-[5/4]" style={{ viewTransitionName: 'dish' }}>
-              <RecipeImage src={r.image} alt={displayTitle} eager className="absolute inset-0 h-full w-full object-cover" />
-              {r.youtube && (
-                <div className="absolute end-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-cream-50/90 px-3 py-1.5 text-[14px] font-medium tracking-tight text-ink-900 backdrop-blur-md">
-                  <PlayCircle className="h-3.5 w-3.5" />
-                  {t('recipe.videoBelow')}
-                </div>
-              )}
+        <div className="container-wide" data-hide-on-print="true">
+          <dl className="grid auto-cols-fr grid-flow-col border-b border-ink-100 text-center">
+            {numbers.map(([value, unit]) => <div key={unit} className="py-4"><dd className="text-[1.6rem] font-semibold leading-none tabular-nums">{value}</dd><dt className="mt-1.5 text-[13px] text-ink-500">{unit}</dt></div>)}
+          </dl>
+          <div className="mt-5 grid gap-5 md:grid-cols-[minmax(0,360px)_auto] md:items-center md:justify-between">
+            {hasSteps && <button type="button" onClick={() => setCooking(true)} className="btn-primary min-h-14 text-[18px]"><ChefHat className="h-5 w-5" />{isAr ? 'ابدأ الطبخ' : 'Start cooking'}</button>}
+            <div className="grid grid-cols-4 md:flex md:gap-2">
+              <Tool onClick={() => toggleFavorite(r)} pressed={fav} icon={<Heart className={`h-[22px] w-[22px] ${fav ? 'text-terracotta-500' : ''}`} fill={fav ? 'currentColor' : 'none'} strokeWidth={1.7} />} label={fav ? t('common.saved') : t('common.save')} />
+              <Tool onClick={share} icon={<Share2 className="h-[22px] w-[22px]" strokeWidth={1.7} />} label={linkCopied ? t('common.copied') : t('common.share')} />
+              <Tool onClick={() => setFile(true)} icon={<FileDown className="h-[22px] w-[22px]" strokeWidth={1.7} />} label={isAr ? 'ملف PDF' : 'PDF'} />
+              <Tool onClick={handleCopyShoppingList} icon={<ClipboardList className="h-[22px] w-[22px]" strokeWidth={1.7} />} label={copied ? t('common.copied') : isAr ? 'انسخ المكونات' : 'Copy list'} />
             </div>
-          </div>
-
-          <div className="md:col-span-5 md:pt-6">
-            <h1 className="text-display-lg">{displayTitle}</h1>
-            <p className="mt-3 text-[16px] text-ink-500">
-              {[displayArea, displayCategory, r.readyInMinutes && (isAr ? `${r.readyInMinutes} دقيقة` : `${r.readyInMinutes} min`)].filter(Boolean).join(isAr ? '، ' : ', ')}
-            </p>
-
-            {r.publisher && (
-              <p className="mt-5 text-sm tracking-tight text-ink-500">
-                {t('recipe.recipeBy')} <span className="text-ink-600">{r.publisher}</span>
-              </p>
-            )}
-
-            {/* PRIMARY ACTIONS */}
-            <div className="mt-8 flex flex-wrap gap-3" data-hide-on-print="true">
-              <button
-                type="button"
-                onClick={() => toggleFavorite(r)}
-                className={`btn-primary ${fav ? '!bg-terracotta-500' : ''}`}
-              >
-                <Heart className="h-4 w-4" fill={fav ? 'currentColor' : 'none'} />
-                {fav ? t('common.saved') : t('common.save')}
-              </button>
-              <button type="button" onClick={share} className="btn-outline">
-                <Share2 className="h-4 w-4" />
-                {linkCopied ? t('common.copied') : t('common.share')}
-              </button>
-            </div>
-
-            {/* SECONDARY TOOLBAR */}
-            <div className="mt-4 flex flex-wrap gap-1.5" data-hide-on-print="true">
-              <ToolButton onClick={() => setFile(true)} icon={<FileDown className="h-3.5 w-3.5" />} label={isAr ? 'ملف PDF أو طباعة' : 'PDF or print'} />
-              <ToolButton
-                onClick={handleCopyShoppingList}
-                icon={<ClipboardList className="h-3.5 w-3.5" />}
-                label={copied ? t('common.copied') : t('common.shoppingList')}
-              />
-              {isVoiceSupported() && hasSteps && (
-                <>
-                  {voiceState === 'idle' && (
-                    <ToolButton onClick={speakAll} icon={<Volume2 className="h-3.5 w-3.5" />} label={t('common.readAloud')} />
-                  )}
-                  {voiceState === 'speaking' && (
-                    <ToolButton onClick={pauseVoice} icon={<Pause className="h-3.5 w-3.5" />} label={t('common.pause')} />
-                  )}
-                  {voiceState === 'paused' && (
-                    <ToolButton onClick={resumeVoice} icon={<Play className="h-3.5 w-3.5" />} label={t('common.resume')} />
-                  )}
-                  {voiceState !== 'idle' && (
-                    <ToolButton onClick={stopVoice} icon={<Square className="h-3.5 w-3.5" />} label={t('common.stop')} />
-                  )}
-                </>
-              )}
-            </div>
-
-            {!isAr && r.tags && r.tags.length > 0 && (
-              <div className="mt-7 flex flex-wrap gap-2" data-hide-on-print="true">
-                {r.tags.map((tag) => (
-                  <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-sage-50 px-3 py-1 text-[14px] font-medium tracking-tight text-sage-600">
-                    <Tag className="h-3 w-3" /> {tag}
-                  </span>
-                ))}
-              </div>
-            )}
           </div>
         </div>
       </header>
@@ -366,23 +313,19 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
 
               <ul className="mt-7 divide-y divide-ink-100">
                 {ingredientLines.length > 0 ? (
-                  ingredientLines.map((line, i) => (
-                    <li key={`${line.name}-${i}`} className="flex items-start gap-3.5 py-3">
-                      <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-cream-100">
-                        <Salad className="h-3.5 w-3.5 text-ink-500" />
-                      </span>
-                      <span className="pt-1.5 text-sm leading-snug tracking-tight text-ink-900">
-                        {line.measure ? (
-                          <>
-                            <span className="font-medium">{line.measure}</span>
-                            <span className="ms-1 text-ink-600">{line.name}</span>
-                          </>
-                        ) : (
-                          line.name
-                        )}
-                      </span>
-                    </li>
-                  ))
+                  ingredientLines.map((line, i) => {
+                    const { amount, name } = line.measure ? { amount: line.measure, name: line.name } : splitAmount(line.name);
+                    const got = have.has(i);
+                    return (
+                      <li key={`${line.name}-${i}`}>
+                        <button type="button" role="checkbox" aria-checked={got} onClick={() => tick(i)} className="flex min-h-14 w-full items-center gap-3.5 py-2.5 text-start text-[17px] leading-snug">
+                          <span aria-hidden className={`grid h-6 w-6 flex-none place-items-center border print:hidden ${got ? 'border-sage-600 bg-sage-600 text-white' : 'border-ink-300'}`}>{got && <Check className="pop h-4 w-4" strokeWidth={3} />}</span>
+                          <span className={`min-w-0 flex-1 transition-opacity ${got ? 'line-through opacity-50' : ''}`}>{name}</span>
+                          {amount && <span className={`max-w-[45%] flex-none text-end font-semibold tabular-nums transition-opacity ${got ? 'opacity-50' : ''}`}>{amount}</span>}
+                        </button>
+                      </li>
+                    );
+                  })
                 ) : (
                   <p className="mt-7 rounded-2xl bg-cream-100 p-5 text-sm text-ink-500">
                     {t('recipe.sourceFallback')}
@@ -404,7 +347,18 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
 
             <div>
               <p className="eyebrow mb-3">{t('recipe.theMethod')}</p>
-              <h2 className="text-display-md">{t('recipe.instructions')}</h2>
+              <div className="flex items-center justify-between gap-4">
+                <h2 className="text-display-md">{t('recipe.instructions')}</h2>
+                {isVoiceSupported() && hasSteps && (
+                  <div className="flex flex-none text-[15px] font-medium text-sage-600" data-hide-on-print="true">
+                    <button type="button" className="inline-flex min-h-11 items-center gap-1.5 px-2" onClick={voiceState === 'idle' ? speakAll : voiceState === 'speaking' ? pauseVoice : resumeVoice}>
+                      {voiceState === 'idle' ? <Volume2 className="h-4 w-4" /> : voiceState === 'speaking' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                      {voiceState === 'idle' ? t('common.readAloud') : voiceState === 'speaking' ? t('common.pause') : t('common.resume')}
+                    </button>
+                    {voiceState !== 'idle' && <button type="button" className="inline-flex min-h-11 items-center gap-1.5 px-2" onClick={stopVoice}><Square className="h-4 w-4" />{t('common.stop')}</button>}
+                  </div>
+                )}
+              </div>
 
               {hasSteps ? (
                 <ol className="mt-8 space-y-8">
@@ -468,26 +422,28 @@ function RecipeView({ recipe: r, similar }: { recipe: Recipe; similar: Recipe[] 
   );
 }
 
-function ToolButton({
-  onClick,
-  icon,
-  label,
-  disabled,
-}: {
-  onClick: () => void;
-  icon: React.ReactNode;
-  label: string;
-  disabled?: boolean;
-}) {
+/** The dish photo edge to edge, under the site header, with its name on it. */
+function DishPhoto({ image, alt, children }: { image: string; alt: string; children?: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useUnderHeader(box);
+  const tall = TALL[image];
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="inline-flex items-center gap-1.5 border border-ink-200 bg-cream-50 min-h-11 px-3.5 text-[14px] font-medium tracking-tight text-ink-900 transition-all hover:border-ink-900 hover:bg-ink-900 hover:text-cream-50 disabled:opacity-50"
-    >
-      {icon}
-      {label}
+    <div ref={box} className="relative -mt-14 h-[62svh] max-h-[640px] min-h-[420px] overflow-hidden bg-ink-900 text-white md:-mt-16 md:h-[74svh] md:max-h-[720px] print:hidden">
+      <div className="absolute inset-0 overflow-hidden" style={{ viewTransitionName: 'dish' }}>
+        {tall ? (
+          <picture><source media="(min-width: 768px)" srcSet={`${tall}-wide.webp`} /><img src={`${tall}.webp`} alt={alt} fetchPriority="high" className="h-full w-full object-cover" /></picture>
+        ) : <RecipeImage src={image} alt={alt} eager className="absolute inset-0 h-full w-full object-cover" />}
+      </div>
+      <div className="dish-shade absolute inset-0" />
+      {children && <div className="container-wide absolute inset-x-0 bottom-0 pb-6 md:pb-10">{children}</div>}
+    </div>
+  );
+}
+
+function Tool({ onClick, icon, label, pressed }: { onClick: () => void; icon: ReactNode; label: string; pressed?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={pressed} className="flex min-h-[60px] flex-col items-center justify-center gap-1.5 px-1 text-[13px] font-medium text-ink-900 hover:text-sage-600 md:min-w-[96px]">
+      {icon}<span className="whitespace-nowrap">{label}</span>
     </button>
   );
 }
@@ -510,11 +466,11 @@ function StepRow({
   const timers = useMemo<DetectedTimer[]>(() => detectTimers(step), [step]);
   return (
     <li className="grid gap-3 sm:grid-cols-[64px_1fr] sm:gap-7">
-      <div className="text-4xl font-light tracking-tighter text-terracotta-500">
-        {String(index + 1).padStart(2, '0')}
+      <div className="text-4xl font-semibold leading-none tabular-nums text-sage-600">
+        {index + 1}
       </div>
       <div>
-        <p className="text-base leading-relaxed tracking-tight text-ink-900 sm:text-lg">{step}</p>
+        <p className="text-[18px] leading-relaxed text-ink-900 md:text-xl md:leading-relaxed">{step}</p>
         <div className="mt-3 flex flex-wrap items-center gap-2" data-hide-on-print="true">
           {timers.map((tm, ti) => (
             <TimerChip key={ti} timer={tm} />

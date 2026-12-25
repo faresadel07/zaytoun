@@ -1,53 +1,31 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { chime, readyChime } from '../lib/chime';
 
 export function useCountdown() {
   const [seconds, setSeconds] = useState(0);
   const [running, setRunning] = useState(false);
-  const targetRef = useRef<number | null>(null);
-  const intervalRef = useRef<number | null>(null);
+  const interval = useRef<number | undefined>(undefined);
 
-  const stop = useCallback(() => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-    setRunning(false);
-  }, []);
+  const stop = useCallback(() => { window.clearInterval(interval.current); setRunning(false); }, []);
 
   const start = useCallback((seed: number) => {
-    targetRef.current = Date.now() + seed * 1000;
+    // The end is a time on the clock, so a sleeping tab cannot make it late.
+    const end = Date.now() + seed * 1000;
+    readyChime();
     setSeconds(seed);
     setRunning(true);
-    if (intervalRef.current) clearInterval(intervalRef.current);
-    intervalRef.current = window.setInterval(() => {
-      if (!targetRef.current) return;
-      const remaining = Math.max(0, Math.round((targetRef.current - Date.now()) / 1000));
-      setSeconds(remaining);
-      if (remaining <= 0) {
-        if (intervalRef.current) clearInterval(intervalRef.current);
-        intervalRef.current = null;
-        setRunning(false);
-        try {
-          // Soft chime via Web Audio so we don't need an asset
-          const ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
-          const o = ctx.createOscillator();
-          const g = ctx.createGain();
-          o.frequency.value = 880;
-          g.gain.value = 0.15;
-          o.connect(g).connect(ctx.destination);
-          o.start();
-          setTimeout(() => {
-            o.frequency.value = 660;
-            setTimeout(() => o.stop(), 350);
-          }, 350);
-        } catch { /* ignore */ }
-      }
+    window.clearInterval(interval.current);
+    interval.current = window.setInterval(() => {
+      const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+      setSeconds(left);
+      if (left > 0) return;
+      window.clearInterval(interval.current);
+      setRunning(false);
+      chime();
     }, 250);
   }, []);
 
-  useEffect(() => () => {
-    if (intervalRef.current) clearInterval(intervalRef.current);
-  }, []);
+  useEffect(() => () => window.clearInterval(interval.current), []);
 
   return { seconds, running, start, stop };
 }

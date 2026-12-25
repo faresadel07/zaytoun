@@ -50,6 +50,7 @@ export default function AboutPage() {
         </ul>
         <details className="border border-ink-100">
           <summary className="flex min-h-12 cursor-pointer items-center px-4 text-[16px] font-medium text-ink-900">{l('Photo credits', 'أصحاب الصور')}</summary>
+          <p className="border-t border-ink-100 px-4 py-3 text-[14px]">{l('Photos were cropped, and the light of some was adjusted.', 'قُصّت الصور، وعُدّلت إضاءة بعضها.')}</p>
           <ul className="divide-y divide-ink-100 border-t border-ink-100 text-[14px]">
             {Object.entries(PHOTOS).map(([id, c]) => {
               const dish = ARAB_FIT_RECIPES.find((r) => r.id === `af-${id}`);

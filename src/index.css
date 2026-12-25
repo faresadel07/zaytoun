@@ -174,6 +174,68 @@ html[lang='ar'] :is(h1, h2, h3, h4) * {
   to { transform: scaleX(1); opacity: 0; }
 }
 
+/* The home stage: one day, one photo at a time, always dark. */
+.stage { height: calc(100svh - 4rem - env(safe-area-inset-bottom)); min-height: 600px; max-height: 960px; }
+.stage-photo { position: absolute; inset-inline: 0; top: 0; height: 68%; overflow: hidden; }
+.stage-photo::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(rgb(19 17 15 / 0.55), transparent 22%, transparent 45%, rgb(19 17 15 / 0.7) 78%, #13110f 99%);
+}
+.stage-name { position: absolute; inset-inline: 1.25rem; bottom: 18.2rem; opacity: 0; transform: translateY(10px); transition: opacity 0.4s ease-out, transform 0.5s cubic-bezier(0.32, 0.72, 0, 1); }
+.stage-name.is-on { opacity: 1; transform: none; }
+.stage-words { position: absolute; inset-inline: 1.25rem; bottom: 0.75rem; }
+.stage-fill { transform-origin: left; animation: stageFill linear both; }
+[dir='rtl'] .stage-fill { transform-origin: right; }
+@keyframes stageFill { from { transform: scaleX(0); } }
+@media (max-height: 720px) and (max-width: 1023px) {
+  .stage { min-height: 500px; }
+  .stage-photo { height: 60%; }
+  .stage h1 { font-size: 1.6rem; }
+  .stage h1 + p { display: none; }
+  .stage-name { bottom: 13.6rem; }
+}
+@media (min-width: 1024px) {
+  .stage { height: min(100svh, 900px); }
+  .stage-photo { inset-inline: 32% 0; height: 100%; }
+  .stage-photo::after { background: linear-gradient(to right, #13110f, transparent 45%), linear-gradient(rgb(19 17 15 / 0.5), transparent 20%, transparent 70%, rgb(19 17 15 / 0.6)); }
+  [dir='rtl'] .stage-photo::after { background: linear-gradient(to left, #13110f, transparent 45%), linear-gradient(rgb(19 17 15 / 0.5), transparent 20%, transparent 70%, rgb(19 17 15 / 0.6)); }
+  .stage-words { inset-inline: max(3rem, calc((100vw - 1440px) / 2 + 3rem)) auto; width: 34rem; bottom: 3.5rem; }
+  .stage-name { inset-inline: auto max(3rem, calc((100vw - 1440px) / 2 + 3rem)); bottom: 3.5rem; text-align: end; }
+}
+/* The photo moves a little slower than the page it is on. */
+@supports (animation-timeline: view()) {
+  .stage-img { width: 116%; max-width: none; margin-inline-start: -8%; --lag: -7%; animation: lag linear both; animation-timeline: view(inline); }
+  [dir='rtl'] .stage-img { --lag: 7%; }
+  @keyframes lag { from { transform: translateX(var(--lag)); } to { transform: translateX(calc(var(--lag) * -1)); } }
+  .drift { height: 116%; animation: drift linear both; animation-timeline: view(); }
+  @keyframes drift { from { transform: translateY(-13%); } to { transform: none; } }
+}
+.cook { animation: cookIn 0.42s cubic-bezier(0.32, 0.72, 0, 1); }
+@keyframes cookIn { from { transform: translateY(100%); } }
+.shade { background: linear-gradient(transparent, rgb(19 17 15 / 0.82)); }
+.dish-shade { background: linear-gradient(rgb(19 17 15 / 0.5), transparent 26%, transparent 42%, rgb(19 17 15 / 0.86)); }
+.rail {
+  display: flex; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none;
+  --gut: 1.25rem;
+  margin-inline: calc(var(--gut) * -1); padding-inline: var(--gut); scroll-padding-inline: var(--gut);
+}
+@media (min-width: 640px) { .rail { --gut: 2rem; } }
+@media (min-width: 1024px) { .rail { --gut: 3rem; } }
+.rail::-webkit-scrollbar { display: none; }
+
+/* Over a dark photo the bars are clear, with white text. */
+[data-site-header], .site-tabs { transition: background-color 0.25s ease-out, border-color 0.25s ease-out, color 0.25s ease-out; }
+html[data-over] [data-site-header]:not(:has([aria-expanded='true'])) {
+  background-color: rgb(19 17 15 / 0.72); border-color: transparent;
+}
+html[data-over='clear'] [data-site-header]:not(:has([aria-expanded='true'])) {
+  background-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-over] [data-site-header]:not(:has([aria-expanded='true'])) :is(a, button) { color: #fff; background: none; }
+html[data-over] .site-tabs { background-color: rgb(19 17 15 / 0.86); border-color: rgb(255 255 255 / 0.12); }
+html[data-over] .site-tabs a { color: rgb(255 255 255 / 0.72); }
+html[data-over] .site-tabs a[aria-current] { color: #fff; }
+
 /* Bars and sheet heads: the page shows through, softly. */
 .glass {
   background-color: rgb(255 255 255 / 0.8);
@@ -201,10 +263,10 @@ button, summary, a {
   touch-action: manipulation;
 }
 button:not(:disabled):not([role='checkbox']):not([role='radio']):active,
-.btn-primary:active, .btn-outline:active {
+.btn-primary:active, .btn-outline:active, .btn-light:active, .btn-ghost:active {
   transform: scale(0.97);
 }
-button, .btn-primary, .btn-outline {
+button, .btn-primary, .btn-outline, .btn-light, .btn-ghost {
   transition-property: transform, color, background-color, border-color, opacity;
   transition-duration: 0.16s;
   transition-timing-function: ease-out;
@@ -370,6 +432,14 @@ html[dir='rtl'] .rtl-flip {
   .btn-outline {
     @apply inline-flex min-h-12 items-center justify-center gap-2 border border-ink-300 px-6 text-[15px] font-semibold text-ink-900
            transition-colors hover:border-ink-900;
+  }
+
+  /* The same two buttons on a dark photo. */
+  .btn-light {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 bg-white px-5 text-[16px] font-semibold text-ink-900 transition-colors hover:bg-cream-100;
+  }
+  .btn-ghost {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 border border-white/50 px-5 text-[16px] font-semibold text-white transition-colors hover:border-white;
   }
 
   .link-underline {
