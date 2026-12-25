@@ -51,7 +51,7 @@ export default function HomePage() {
     <div className="pb-4">
       {mine ? (
         <>
-          <Suspense fallback={<div className="stage -mt-14 bg-ink-900 md:-mt-16" aria-busy="true" />}><MyStage /></Suspense>
+          <Suspense fallback={<div className="stage under-header bg-ink-900" aria-busy="true" />}><MyStage /></Suspense>
           <section className="container-wide mt-10 md:mt-14"><Suspense fallback={<div className="min-h-[470px] border border-ink-100" aria-busy="true" />}><MyDay /></Suspense></section>
         </>
       ) : (

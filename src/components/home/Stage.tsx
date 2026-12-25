@@ -37,7 +37,7 @@ export default function Stage({ parts, start, label, children }: { parts: Part[]
   const pick = (i: number) => { hold(); go(i); };
 
   return (
-    <section ref={box} aria-label={label} className="stage relative -mt-14 bg-ink-900 text-white md:-mt-16" onPointerDown={hold} onKeyDown={hold}>
+    <section ref={box} aria-label={label} className="stage under-header relative bg-ink-900 text-white" onPointerDown={hold} onKeyDown={hold}>
       <div ref={ref} className="hide-scrollbar absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain">
         {parts.map((p, i) => {
           const tall = TALL[p.image];

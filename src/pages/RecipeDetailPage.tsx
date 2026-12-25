@@ -428,7 +428,7 @@ function DishPhoto({ image, alt, children }: { image: string; alt: string; child
   useUnderHeader(box);
   const tall = TALL[image];
   return (
-    <div ref={box} className="relative -mt-14 h-[62svh] max-h-[640px] min-h-[420px] overflow-hidden bg-ink-900 text-white md:-mt-16 md:h-[74svh] md:max-h-[720px] print:hidden">
+    <div ref={box} className="under-header relative h-[62svh] max-h-[640px] min-h-[420px] overflow-hidden bg-ink-900 text-white md:h-[74svh] md:max-h-[720px] print:hidden">
       <div className="absolute inset-0 overflow-hidden" style={{ viewTransitionName: 'dish' }}>
         {tall ? (
           <picture><source media="(min-width: 768px)" srcSet={`${tall}-wide.webp`} /><img src={`${tall}.webp`} alt={alt} fetchPriority="high" className="h-full w-full object-cover" /></picture>

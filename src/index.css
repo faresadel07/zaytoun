@@ -175,6 +175,10 @@ html[lang='ar'] :is(h1, h2, h3, h4) * {
 }
 
 /* The home stage: one day, one photo at a time, always dark. */
+/* The header is 3.5rem (4rem on a laptop) plus its bottom line. One spare pixel
+ * keeps the page colour from showing above the photo at any browser zoom. */
+.under-header { margin-top: calc(-3.5rem - 2px); }
+@media (min-width: 768px) { .under-header { margin-top: calc(-4rem - 2px); } }
 .stage { height: calc(100svh - 4rem - env(safe-area-inset-bottom)); min-height: 600px; max-height: 960px; }
 .stage-photo { position: absolute; inset-inline: 0; top: 0; height: 68%; overflow: hidden; }
 .stage-photo::after {
