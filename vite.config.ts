@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon-32.png', 'apple-touch-icon.png', 'robots.txt'],
+      includeAssets: ['favicon.ico', 'olive-32.png', 'olive-180.png', 'apple-touch-icon.png', 'robots.txt'],
       manifest: {
         name: 'Zaytoun',
         short_name: 'Zaytoun',
@@ -21,19 +21,19 @@ export default defineConfig({
         scope: '/',
         icons: [
           {
-            src: '/icon-192.png',
+            src: '/olive-192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/icon-512.png',
+            src: '/olive-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/icon-maskable.png',
+            src: '/olive-maskable.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
