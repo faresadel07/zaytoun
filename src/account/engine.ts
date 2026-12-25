@@ -5,7 +5,7 @@ import { COACH_KEY, parseState, reloadCoach, subscribeCoach, type CoachState } f
 import { FAVORITES_EVENT, FAVORITES_KEY, parseFavorites } from '../hooks/useFavorites';
 import { reloadShorts, SHORTS_KEY, subscribe as subscribeShorts } from '../lib/shorts-memory';
 import { isObj, type ErrorCode } from '../../shared/account';
-import type { PlanRecord, Side } from './records';
+import { changes, toParts, type PlanRecord, type Side } from './records';
 import { getAccount, hasCookie, leaveAccount, META_KEY, setAccount, type PlanGlance } from './state';
 import { syncOnce, type Device, type Meta, type Outcome, type Server } from './sync';
 
@@ -155,10 +155,19 @@ export function choose(side: Side) {
 
 const wipe = () => { quiet.write({ coach: null, cards: null, shorts: null }); device.writeMeta(null); localStorage.removeItem('zaytoun:search:recent'); };
 
+/** Whether this device holds something the account does not. Without a record of an account, all of it. */
+const unsaved = () => Object.keys(changes(toParts(device.read()), device.readMeta()?.shadow ?? {})).length > 0;
+
 /** Leaves nothing of the person on this device. `anyway` also when something could not be saved first. */
 export async function signOut(anyway = false): Promise<boolean> {
   const kind = await sync();
-  if (kind === 'out') return true;
+  // The sign-in had already ended by itself. They still asked for this device to be emptied.
+  if (kind === 'out') return alone(async () => {
+    if (hasCookie() || (unsaved() && !anyway)) return false;
+    wipe();
+    leaveAccount();
+    return true;
+  });
   if (kind !== 'saved' && !anyway) return false;
   return alone(async () => {
     const { status } = await ask('/auth/out', { method: 'POST' });

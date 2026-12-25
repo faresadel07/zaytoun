@@ -161,13 +161,14 @@ export async function handle(req: Request, env: Env): Promise<Response> {
 
       case 'POST /auth/out': {
         const s = session();
-        endSession();
         if (s) await db.runTransaction(async (tx) => {
           const doc = await tx.get(userRef(s.id));
           if (!doc.exists) return;
           const sessions = Object.fromEntries(Object.entries((doc.data() as UserDoc).sessions).filter(([device]) => device !== s.device));
           tx.update(doc.ref, { sessions });
         });
+        // Last: if the database did not answer, the cookie is still there to try again with.
+        endSession();
         return json({ ok: true });
       }
 

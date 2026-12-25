@@ -194,6 +194,18 @@ test('signing out ends this device only', async () => {
   expect((await call('POST', '/auth/out', '')).status).toBe(200);
 });
 
+test('a sign-out the database did not hear can be tried again', async () => {
+  const { token } = await signIn('Faris');
+  const down = Object.assign(Object.create(db) as Firestore, { runTransaction: async () => { throw new Error('down'); } });
+  const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const res = await handle(new Request(`${ORIGIN}/api/auth/out`, { method: 'POST', headers: { cookie: token, origin: ORIGIN } }), { ...env(), db: down });
+  quiet.mockRestore();
+  expect(res.status).toBeGreaterThanOrEqual(500);
+  expect(res.headers.getSetCookie()).toEqual([]);
+  expect((await call('POST', '/auth/out', token)).status).toBe(200);
+  expect((await call('GET', '/sync?since=0', token)).status).toBe(401);
+});
+
 test('the eleventh device signs out the oldest', async () => {
   const first = await signIn('Faris');
   for (let i = 0; i < 10; i++) { now = new Date(now.getTime() + 86_400_000); await signIn('Faris'); }
