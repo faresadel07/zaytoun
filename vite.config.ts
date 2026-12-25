@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon-32.png', 'apple-touch-icon.png', 'zaytoun-logo.jpg', 'robots.txt'],
+      includeAssets: ['favicon-32.png', 'apple-touch-icon.png', 'robots.txt'],
       manifest: {
         name: 'Zaytoun',
         short_name: 'Zaytoun',

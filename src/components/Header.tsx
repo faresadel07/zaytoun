@@ -7,6 +7,7 @@ import {
 import { useFavorites } from '../hooks/useFavorites';
 import { useSurpriseRecipe } from '../hooks/useSurpriseRecipe';
 import { useTheme } from '../hooks/useTheme';
+import Mark from './Mark';
 import { useTranslation } from '../i18n';
 import { Sheet } from './Sheet';
 import SmartSearchInput from './SmartSearchInput';
@@ -69,7 +70,7 @@ function Bar({ pathname }: { pathname: string }) {
       <header data-site-header className="glass sticky top-0 z-40 border-b border-ink-100">
         <div className="container-wide flex h-14 items-center gap-2 md:h-16">
           <Link to="/" className="flex h-11 flex-none items-center gap-2.5" aria-label={ar ? 'زيتون، الصفحة الرئيسية' : 'Zaytoun home'}>
-            <img src="/zaytoun-logo.jpg" alt="" width={28} height={28} className="h-7 w-7 object-cover" />
+            <Mark className="h-8 w-auto" />
             <span className="text-xl font-semibold">{brand}</span>
           </Link>
 

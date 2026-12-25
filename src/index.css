@@ -227,6 +227,15 @@ html[lang='ar'] :is(h1, h2, h3, h4) * {
 @media (min-width: 1024px) { .rail { --gut: 3rem; } }
 .rail::-webkit-scrollbar { display: none; }
 
+/* The olive in the header: dark leaves on a light bar, white ones on a dark bar. */
+.mark-leaf { fill: theme('colors.sage.700'); }
+.mark-olive { fill: theme('colors.sage.500'); }
+.mark-pimento { fill: theme('colors.terracotta.500'); }
+.mark * { transition: fill 0.25s ease-out; }
+html.dark .mark-leaf, html[data-over] [data-site-header]:not(:has([aria-expanded='true'])) .mark-leaf { fill: #fff; }
+html.dark .mark-olive, html[data-over] [data-site-header]:not(:has([aria-expanded='true'])) .mark-olive { fill: #A9C08F; }
+html.dark .mark-pimento, html[data-over] [data-site-header]:not(:has([aria-expanded='true'])) .mark-pimento { fill: theme('colors.terracotta.400'); }
+
 /* Over a dark photo the bars are clear, with white text. */
 [data-site-header], .site-tabs { transition: background-color 0.25s ease-out, border-color 0.25s ease-out, color 0.25s ease-out; }
 html[data-over] [data-site-header]:not(:has([aria-expanded='true'])) {

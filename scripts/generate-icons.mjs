@@ -1,71 +1,31 @@
 /**
- * Generate all PWA / favicon variants from the master image at
- * `public/zaytoun-logo.jpg`. Run with `node scripts/generate-icons.mjs`
- * any time the master is replaced.
- *
- * Outputs:
- *   public/favicon.png         (32x32 transparent crop, for browser tab)
- *   public/icon-192.png        (PWA)
- *   public/icon-512.png        (PWA)
- *   public/icon-maskable.png   (PWA, inner safe area)
- *   public/apple-touch-icon.png (iOS home screen)
+ * Draw every app icon from the Zaytoun olive (same shapes as src/components/Mark.tsx).
+ * Run with `node scripts/generate-icons.mjs` after changing the mark.
  */
-
-import sharp from 'sharp';
-import { writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const PUBLIC = resolve(__dirname, '..', 'public');
-const SOURCE = resolve(PUBLIC, 'zaytoun-logo.jpg');
+const PUBLIC = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
-async function renderStandard(size, outName) {
-  // Standard square — fit the image so nothing gets cropped.
-  const buf = await sharp(SOURCE)
-    .resize(size, size, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 1 } })
-    .png({ compressionLevel: 9 })
-    .toBuffer();
-  await writeFile(resolve(PUBLIC, outName), buf);
-  console.log(`  wrote ${outName} (${buf.length} bytes)`);
+/** `fill` is the part of the square the olive takes, in height. */
+const icon = (size, fill) => {
+  const scale = (size * fill) / 92;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">
+  <rect width="100%" height="100%" fill="#13110F"/>
+  <g transform="translate(${size / 2} ${size / 2}) scale(${scale}) translate(-54 -50)">
+    <path fill="#fff" d="M54 34C55 16 68 5 92 4C92 20 78 33 54 34ZM52 34C38 32 24 24 18 9C35 7 49 15 52 34Z"/>
+    <ellipse cx="50" cy="66" rx="22.5" ry="30" transform="rotate(24 50 66)" fill="#A9C08F"/>
+    <ellipse cx="41.5" cy="84" rx="8" ry="5.4" transform="rotate(24 41.5 84)" fill="#D87760"/>
+  </g></svg>`;
+};
+
+// Android may cut the maskable icon to a circle, so its olive is smaller.
+const icons = [
+  ['favicon-32.png', 32, 0.88], ['apple-touch-icon.png', 180, 0.66], ['icon-192.png', 192, 0.7],
+  ['icon-512.png', 512, 0.7], ['icon-maskable.png', 512, 0.54],
+];
+for (const [name, size, fill] of icons) {
+  await sharp(Buffer.from(icon(size, fill))).png({ compressionLevel: 9 }).toFile(resolve(PUBLIC, name));
+  console.log(name, size);
 }
-
-async function renderMaskable(size, outName) {
-  // Maskable icons need a "safe area" inside the inner 80% so the OS can
-  // crop into a circle/squircle without clipping the artwork.
-  const inner = Math.round(size * 0.78);
-  const padding = Math.round((size - inner) / 2);
-  const innerBuf = await sharp(SOURCE)
-    .resize(inner, inner, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 1 } })
-    .toBuffer();
-
-  const buf = await sharp({
-    create: {
-      width: size,
-      height: size,
-      channels: 4,
-      background: { r: 255, g: 255, b: 255, alpha: 1 },
-    },
-  })
-    .composite([{ input: innerBuf, top: padding, left: padding }])
-    .png({ compressionLevel: 9 })
-    .toBuffer();
-
-  await writeFile(resolve(PUBLIC, outName), buf);
-  console.log(`  wrote ${outName} (${buf.length} bytes)`);
-}
-
-async function main() {
-  console.log(`Generating icons from ${SOURCE} ...`);
-  await renderStandard(32, 'favicon-32.png');
-  await renderStandard(192, 'icon-192.png');
-  await renderStandard(512, 'icon-512.png');
-  await renderStandard(180, 'apple-touch-icon.png');
-  await renderMaskable(512, 'icon-maskable.png');
-  console.log('Done.');
-}
-
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
