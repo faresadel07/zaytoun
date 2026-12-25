@@ -447,9 +447,10 @@ html[dir='rtl'] .rtl-flip {
            transition-colors hover:border-ink-900;
   }
 
-  /* The same two buttons on a dark photo. */
+  /* The same two buttons on a dark photo. They look the same in both themes. */
   .btn-light {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 bg-white px-5 text-[16px] font-semibold text-ink-900 transition-colors hover:bg-cream-100;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 bg-white px-5 text-[16px] font-semibold transition-colors hover:bg-[#F4F3EF];
+    color: theme('colors.ink.900');
   }
   .btn-ghost {
     @apply inline-flex min-h-12 items-center justify-center gap-2 border border-white/50 px-5 text-[16px] font-semibold text-white transition-colors hover:border-white;

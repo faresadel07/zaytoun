@@ -2063,7 +2063,7 @@ export const FITNESS_RECIPES: FitnessRecipe[] = [
     id: 'green-protein-smoothie',
     title: 'Green vegetable protein smoothie',
     titleAr: 'سموذي الخضار الخضراء عالي البروتين',
-    category: 'lean',
+    category: 'snack',
     image: '/plan-photos/green-smoothie.webp',
     servings: 1,
     minutes: 4,

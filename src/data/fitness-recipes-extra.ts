@@ -3752,7 +3752,7 @@ export const FITNESS_RECIPES_EXTRA: FitnessRecipe[] = [
     id: 'egg-white-muffins-prep',
     title: 'Egg white veggie muffin prep',
     titleAr: 'تحضير كاسات بياض البيض بالخضار',
-    category: 'mealprep',
+    category: 'breakfast',
     image: '/plan-photos/broccoli-muffin.webp',
     videoId: '',
     servings: 6,
