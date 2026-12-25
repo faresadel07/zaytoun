@@ -13,6 +13,7 @@ import { ALLERGENS, DAYS, inOrder, mealTitle, slotName, useL } from './helpers';
 import { Segments } from './parts';
 import { planStory } from '../story';
 import { StepBody } from './Building';
+import OutsideDishes from './OutsideDishes';
 import SwapSheet from './SwapSheet';
 
 /** The whole plan on one page, to change before it is kept or downloaded. */
@@ -100,6 +101,7 @@ export default function Review({ s, onStart, onFile, onReplay }: { s: CoachState
               </ul>
             </section>
           ))}
+          <OutsideDishes profile={s.profile} />
         </div>
       ) : (
         <div key="training" className="step-on mt-4 md:columns-2 md:gap-12">

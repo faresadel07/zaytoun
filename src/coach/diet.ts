@@ -79,6 +79,14 @@ export function analyse(title: string, ingredients: string[]): DietInfo {
   };
 }
 
+const PORK_BY_DEFAULT = /\b(?:sausages?|sausagemeat|black pudding|frankfurters?|hot ?dogs?|mortadella|speck|cider|calvados|guinness|madeira|grand marnier|cointreau|irish cream|kahlua)\b/;
+const SAFE_SAUSAGE = /\b(?:beef|chicken|turkey|lamb|vegetarian|vegan|veggie) (?:sausages?|hot ?dogs?|frankfurters?)\b|cider vinegar/g;
+/** The rule for TheMealDB, where the steps can name what the ingredient list leaves out. */
+export function halalMeal(title: string, names: string[], steps: string, category?: string | null): boolean {
+  const words = [title, ...names, steps].join(' ; ').toLowerCase();
+  return category !== 'Pork' && analyse(title, [...names, steps]).halal && !PORK_BY_DEFAULT.test(words.replace(SAFE_SAUSAGE, ' '));
+}
+
 const cache = new WeakMap<FitnessRecipe, DietInfo>();
 export function dietOf(r: FitnessRecipe): DietInfo {
   let d = cache.get(r);

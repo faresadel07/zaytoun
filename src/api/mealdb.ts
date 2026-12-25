@@ -1,5 +1,6 @@
 import type { Ingredient, Recipe, RecipeSummary } from '../types/recipe';
 import { arArea, arCategory } from '../i18n/data-translations';
+import { liveRecipe } from './live';
 
 /**
  * TheMealDB, served from our own files (see scripts/build-meals.mjs). Lists
@@ -46,6 +47,11 @@ function summary(m: IndexRow): RecipeSummary {
   };
 }
 
+/** Dishes we already have, by number, with their Arabic names. */
+export async function mealdbKnown(): Promise<Map<string, RecipeSummary>> {
+  return new Map((await loadIndex()).map((m) => [m.id, summary(m)]));
+}
+
 /** Everything we list, with the words each recipe can be found by. */
 export async function mealdbList(): Promise<{ item: RecipeSummary; words: string }[]> {
   return (await loadIndex()).filter((m) => !m.x).map((m) => ({ item: summary(m), words: `${m.t} ${m.a} ${m.n} ${m.c} ${m.r}` }));
@@ -58,7 +64,8 @@ const steps = (lines: string[]) => lines.map((s) => s.trim()).filter((s) => s &&
 
 export async function mealdbRecipe(id: string): Promise<Recipe | null> {
   const row = (await loadIndex()).find((m) => m.id === id.replace(/^mdb-/, ''));
-  if (!row) return null;
+  // Added at the source after our copy was made.
+  if (!row) return liveRecipe(id);
   const res = await fetch(`/meals/${row.id}.json`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const f = (await res.json()) as MealFile;

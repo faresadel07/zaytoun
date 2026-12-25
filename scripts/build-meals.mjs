@@ -6,7 +6,7 @@
  * Run after fetch-mealdb.mjs:  node scripts/build-meals.mjs
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { analyse } from '../src/coach/diet.ts';
+import { halalMeal } from '../src/coach/diet.ts';
 import { clean } from './clean-arabic.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -23,8 +23,6 @@ const AREA = {
   France: 'French', India: 'Indian', Netherlands: 'Dutch', Norway: 'Norwegian', 'United States': 'American', Australia: 'Australian',
   Argentina: 'Argentine', Venezuela: 'Venezuelan', Slovakia: 'Slovak', undefined: '', null: '', Unknown: '',
 };
-const PORK_BY_DEFAULT = /\b(?:sausages?|sausagemeat|black pudding|frankfurters?|hot ?dogs?|mortadella|speck|cider|calvados|guinness|madeira|grand marnier|cointreau|irish cream|kahlua)\b/;
-const SAFE_SAUSAGE = /\b(?:beef|chicken|turkey|lamb|vegetarian|vegan|veggie) (?:sausages?|hot ?dogs?|frankfurters?)\b|cider vinegar/g;
 
 const lines = (m) => {
   const out = [];
@@ -43,8 +41,7 @@ let hidden = 0;
 for (const m of meals) {
   const ingredients = lines(m);
   const names = ingredients.map((i) => i.name.toLowerCase());
-  const words = [m.strMeal, ...names, m.strInstructions ?? ''].join(' ; ').toLowerCase();
-  const halal = analyse(m.strMeal, [...names, m.strInstructions ?? '']).halal && !PORK_BY_DEFAULT.test(words.replace(SAFE_SAUSAGE, ' ')) && m.strCategory !== 'Pork';
+  const halal = halalMeal(m.strMeal, names, m.strInstructions ?? '', m.strCategory);
   if (!halal) hidden++;
   const area = AREA[m.strArea] ?? m.strArea ?? '';
   const ar = arabic[m.idMeal];

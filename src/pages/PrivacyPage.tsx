@@ -14,7 +14,7 @@ const STORED: [key: string, en: string, ar: string][] = [
 ];
 const OTHERS: [name: string, en: string, ar: string][] = [
   ['YouTube', 'Pictures of videos, and the player once you press play', 'صور الفيديوهات، والمشغّل عندما تضغط تشغيل'],
-  ['TheMealDB, TheCocktailDB, Unsplash, Wikimedia', 'Recipe photos and some recipe texts', 'صور الوصفات وبعض نصوصها'],
+  ['TheMealDB, TheCocktailDB, Unsplash, Wikimedia', 'Recipe photos and some recipe texts. While your plan is built we also ask TheMealDB for recipes, without sending anything about you', 'صور الوصفات وبعض نصوصها. وأثناء بناء خطتك نطلب من TheMealDB وصفات، دون أن نرسل أي شيء عنك'],
   ['Internet Archive', 'The old cookbooks, once you open one', 'كتب الطبخ القديمة، عندما تفتح كتاباً'],
   ['Vercel', 'Hosts the site', 'يستضيف الموقع'],
 ];
@@ -52,7 +52,7 @@ export default function PrivacyPage() {
       <p className="mt-2">{l('Some pictures and videos come straight from other sites. Those sites see your internet address, as with any page you open.', 'بعض الصور والفيديوهات تأتي مباشرة من مواقع أخرى. تلك المواقع ترى عنوان اتصالك، كما في أي صفحة تفتحها.')}</p>
       <ul className="mt-3">{OTHERS.map(([name, en, arText]) => <li key={name} className="border-t border-ink-100 py-3"><bdi className="block font-medium text-ink-900">{name}</bdi>{l(en, arText)}</li>)}</ul>
 
-      <p className="mt-10 text-[15px] text-ink-500">{l('Last updated 24/12/2026.', 'آخر تحديث 24/12/2026.')} <Link to="/terms" className="font-medium text-ink-900 underline underline-offset-4">{l('Terms of use', 'شروط الاستخدام')}</Link></p>
+      <p className="mt-10 text-[15px] text-ink-500">{l('Last updated 25/12/2026.', 'آخر تحديث 25/12/2026.')} <Link to="/terms" className="font-medium text-ink-900 underline underline-offset-4">{l('Terms of use', 'شروط الاستخدام')}</Link></p>
     </div>
   );
 }

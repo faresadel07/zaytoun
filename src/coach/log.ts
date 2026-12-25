@@ -6,6 +6,7 @@ import { targetsOf, type CoachState } from './store';
 import { DAYS, goalName, inOrder, mealTitle } from './ui/helpers';
 import type { FoodSlot } from './foods';
 import type { Bulk, Goal } from './types';
+import type { Outside } from '../api/live';
 import { SPLIT_NAME, splitOf } from './splits';
 
 export type Act = 'think' | 'read' | 'sum' | 'search' | 'drop' | 'keep' | 'place' | 'train' | 'check';
@@ -24,7 +25,7 @@ const WHY_BULK: Record<Bulk, [en: string, ar: string]> = {
   dirty: ['For a dirty bulk I go above the advised surplus and pick richer dishes. Weight comes faster, and more of it is fat.', 'للتضخيم السريع أتجاوز الزيادة المنصوح بها وأختار أطباقًا أدسم. يزيد الوزن أسرع، ومعه دهون أكثر.'],
 };
 
-export function planLog(s: CoachState, scan: ScanRow[], ar: boolean): Record<string, LogLine[]> {
+export function planLog(s: CoachState, scan: ScanRow[], ar: boolean, outside: Outside | null = null): Record<string, LogLine[]> {
   const l = (en: string, arText: string) => (ar ? arText : en);
   const k = ar ? 1 : 0;
   const { profile: p, week, training } = s;
@@ -65,6 +66,10 @@ export function planLog(s: CoachState, scan: ScanRow[], ar: boolean): Record<str
       ...look('main', 'Lunches and dinners with enough protein', 'غداء وعشاء فيهما بروتين كافٍ'),
       ...keeps.map((r) => line('keep', l(`${name(r)}, ${r.recipe.protein} g protein`, `${name(r)}، ${r.recipe.protein} غ بروتين`))),
       ...look('snack', 'Light snacks', 'سناكات خفيفة'),
+      ...(outside ? [
+        line('search', l('TheMealDB, a recipe source outside Zaytoun', 'مصدر وصفات خارج زيتون: TheMealDB')),
+        line('keep', l(`${outside.seen} recipes came back, ${outside.fits.length} suit what you eat`, `وصلت ${found(outside.seen)}، ويناسب أكلك منها ${outside.fits.length}`)),
+      ] : []),
     ],
     meals: [
       line('think', l('I vary the dishes over the week, and set portions in grams so every day adds up.', 'أنوّع الأطباق بين الأيام، وأضبط الكميات بالغرام ليكتمل حساب كل يوم.')),

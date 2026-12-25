@@ -72,7 +72,7 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /^https:\/\/www\.themealdb\.com\/.*$/,
+            urlPattern: /^https:\/\/www\.themealdb\.com\/images\/.*$/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'mealdb-images',

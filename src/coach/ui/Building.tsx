@@ -8,6 +8,7 @@ import { planLog, type Act } from '../log';
 import { planStory, type Step } from '../story';
 import { useL } from './helpers';
 import Stage from './Stage';
+import { useOutside } from './useOutside';
 
 /** How long each step is on screen, in milliseconds. */
 const TIME: Record<string, number> = { read: 1800, energy: 3400, target: 2600, recipes: 7000, meals: 5600, training: 4200, check: 2600 };
@@ -33,7 +34,8 @@ export default function Building({ s, onDone }: { s: CoachState; onDone: () => v
   const { ar, l } = useL();
   const steps = useMemo(() => planStory(s, ar), [s, ar]);
   const scan = useMemo(() => scanRecipes(s.profile, new Set(s.disliked)), [s]);
-  const log = useMemo(() => planLog(s, scan, ar), [s, scan, ar]);
+  const outside = useOutside(s.profile);
+  const log = useMemo(() => planLog(s, scan, ar, outside), [s, scan, ar, outside]);
   const total = steps.reduce((n, x) => n + TIME[x.id], 0);
   const [t, setT] = useState(0);
   const [loaded, setLoaded] = useState<ReadonlySet<string>>(new Set());
