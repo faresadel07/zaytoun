@@ -15,7 +15,7 @@ const icon = (size, fill) => {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">
   <rect width="100%" height="100%" fill="#13110F"/>
   <g transform="translate(${size / 2} ${size / 2}) scale(${scale}) translate(-54 -50)">
-    <path fill="#fff" d="M54 34C55 16 68 5 92 4C92 20 78 33 54 34ZM52 34C38 32 24 24 18 9C35 7 49 15 52 34Z"/>
+    <path fill="#6F8F55" d="M54 34C55 16 68 5 92 4C92 20 78 33 54 34ZM52 34C38 32 24 24 18 9C35 7 49 15 52 34Z"/>
     <ellipse cx="50" cy="66" rx="22.5" ry="30" transform="rotate(24 50 66)" fill="#A9C08F"/>
     <ellipse cx="41.5" cy="84" rx="8" ry="5.4" transform="rotate(24 41.5 84)" fill="#D87760"/>
   </g></svg>`;
