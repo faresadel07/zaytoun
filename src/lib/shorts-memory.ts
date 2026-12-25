@@ -1,6 +1,7 @@
 import { KIND_BY_ID, SHORTS, SHORT_BY_ID, type Short } from '../data/shorts';
 
-const KEY = 'zaytoun:shorts:v1';
+export const SHORTS_KEY = 'zaytoun:shorts:v1';
+const KEY = SHORTS_KEY;
 const SOUND = 'zaytoun:shorts:audio-unlocked:v1';
 const MAX_SEEN = 1200;
 
@@ -33,6 +34,8 @@ function write(next: Memory) {
 }
 
 export const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
+/** Reads the device again, after the account wrote to it. */
+export function reloadShorts() { memory = read(); for (const f of listeners) f(); }
 export const savedShorts = () => memory.saved;
 
 const liked = (m: Memory, id: string, by: number) => {

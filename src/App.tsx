@@ -9,6 +9,7 @@ const SearchPage = lazy(() => import('./pages/SearchPage'));
 const CategoryPage = lazy(() => import('./pages/CategoryPage'));
 const FavoritesPage = lazy(() => import('./pages/FavoritesPage'));
 const DonatePage = lazy(() => import('./pages/DonatePage'));
+const AccountPage = lazy(() => import('./pages/AccountPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 const TermsPage = lazy(() => import('./pages/TermsPage'));
@@ -48,6 +49,7 @@ const router = createBrowserRouter(createRoutesFromElements(
     <Route path="workouts" element={<WorkoutLibraryPage />} />
     <Route path="michelin" element={<Navigate to="/markets?view=restaurants" replace />} />
     <Route path="favorites" element={<FavoritesPage />} />
+    <Route path="account" element={<AccountPage />} />
     <Route path="donate" element={<DonatePage />} />
     <Route path="about" element={<AboutPage />} />
     <Route path="privacy" element={<PrivacyPage />} />

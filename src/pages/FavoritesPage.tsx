@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { searchRecipes } from '../api';
+import AccountHint from '../components/AccountHint';
 import RecipeCard from '../components/RecipeCard';
 import { useFavorites } from '../hooks/useFavorites';
 import { useTranslation } from '../i18n';
@@ -26,7 +27,7 @@ export default function FavoritesPage() {
       </div>
       {empty ? (
         <>
-          <p className="mt-3 max-w-[52ch] text-[17px] leading-relaxed text-ink-600">{l('Tap the heart on any recipe and it stays here, on this device, with no account.', 'اضغط القلب على أي وصفة فتبقى هنا، على جهازك وبلا حساب.')}</p>
+          <p className="mt-3 max-w-[52ch] text-[17px] leading-relaxed text-ink-600">{l('Tap the heart on any recipe and it stays here.', 'اضغط القلب على أي وصفة فتبقى هنا.')}</p>
           <Link to="/recipes" className="btn-primary mt-6">{l('Browse recipes', 'تصفح الوصفات')}</Link>
           {data && data.results.length > 0 && (
             <section className="mt-14">
@@ -36,6 +37,7 @@ export default function FavoritesPage() {
           )}
         </>
       ) : <div className="mt-7"><Grid>{favorites.map((r, i) => <RecipeCard key={r.id} recipe={r} index={i} />)}</Grid></div>}
+      <AccountHint to="/favorites" className="mt-14" title={['Saved on another device?', 'حفظت وصفات على جهاز آخر؟']} text={['Sign in and your saved recipes are the same everywhere.', 'ادخل بحسابك فتصير مفضلتك واحدة على كل أجهزتك.']} />
     </div>
   );
 }

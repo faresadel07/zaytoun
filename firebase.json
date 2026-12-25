@@ -1,0 +1,20 @@
+{
+  "firestore": {
+    "database": "(default)",
+    "location": "europe-west3",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "authorizedRedirectUris": ["https://www.zaytoun.online/api/auth/callback", "http://localhost:5173/api/auth/callback"]
+      }
+    }
+  },
+  "emulators": {
+    "firestore": { "port": 8086 },
+    "ui": { "enabled": false },
+    "singleProjectMode": true
+  }
+}

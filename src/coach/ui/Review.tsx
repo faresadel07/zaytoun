@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, FileDown, Play, RefreshCw } from 'lucide-react';
+import AccountHint from '../../components/AccountHint';
 import RecipeImage from '../../components/RecipeImage';
 import { UNWANTED, WITHOUT } from '../diet';
 import { EXERCISE_BY_ID } from '../exercises';
@@ -134,6 +135,8 @@ export default function Review({ s, onStart, onFile, onReplay }: { s: CoachState
           ))}
         </div>
       )}
+
+      <AccountHint to="/plan" className="mt-8" title={['Keep this plan', 'احفظ هذه الخطة']} text={['Sign in and open it on your phone and your laptop. If you change your phone, it is still there.', 'ادخل بحسابك فتفتحها من هاتفك وحاسوبك، وتبقى لك حتى لو غيّرت هاتفك.']} />
 
       <details className="group mt-6 border-y border-ink-100">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 text-[16px] font-semibold [&::-webkit-details-marker]:hidden">{l('How this plan was built', 'كيف بُنيت هذه الخطة')}<ChevronDown className="h-5 w-5 flex-none text-ink-400 transition-transform group-open:rotate-180" /></summary>

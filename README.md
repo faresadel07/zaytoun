@@ -5,7 +5,8 @@
 ### Recipes worth cooking, in Arabic and English.
 
 One profile gives you a week of meals in grams, a training schedule and a shopping list,
-backed by more than 1,000 recipes. Works offline, no account, no server.
+backed by more than 1,000 recipes. Works offline and without an account. Signing in with Google
+keeps the plan, the log and the saved recipes the same on every device.
 
 [Live site](https://zaytoun.online) · [Features](#features) · [Engineering](#engineering) · [Run locally](#run-locally)
 

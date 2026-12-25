@@ -12,6 +12,7 @@ import TrainingTab from '../coach/ui/TrainingTab';
 import WeekTab from '../coach/ui/WeekTab';
 import { DAYS, goalName, useL } from '../coach/ui/helpers';
 import { targetsOf, useCoach } from '../coach/store';
+import { useAccount } from '../account/state';
 
 const PdfSheet = lazy(() => import('../coach/ui/PdfSheet'));
 
@@ -22,6 +23,7 @@ export default function PlanPage() {
   const s = useCoach();
   const { ar, l } = useL();
   const [params, setParams] = useSearchParams();
+  const account = useAccount();
   const [editing, setEditing] = useState(false);
   const [building, setBuilding] = useState(false);
   const [file, setFile] = useState(false);
@@ -39,6 +41,8 @@ export default function PlanPage() {
   // The page has its own bottom bar, so the site's bar steps aside.
   useEffect(() => { document.body.classList.add('in-plan'); return () => document.body.classList.remove('in-plan'); }, []);
 
+  // A new device of someone with an account: their plan may be on its way.
+  if (!s && account.signed && account.status === 'loading') return <p role="status" className="grid min-h-[70dvh] place-items-center text-[17px] text-ink-600">{l('Getting your plan', 'نحضر خطتك')}</p>;
   if (!s || editing || fresh) return (
     <Onboarding key={fresh ? 'new' : 'edit'} initial={fresh ? undefined : s?.profile} onDone={() => { setEditing(false); setBuilding(true); review(); }}
       onCancel={s ? () => { setEditing(false); if (fresh) setParams({}, { replace: true }); } : undefined} />

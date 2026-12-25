@@ -14,7 +14,7 @@ const COLUMNS: { en: string; ar: string; links: [to: string, en: string, ar: str
     ['/academy', 'Cooking lessons', 'دروس الطبخ'], ['/videos', 'Recipe videos', 'فيديوهات الوصفات'], ['/films', 'Food films', 'أفلام الطعام'], ['/magazines', 'Magazines', 'المجلات'],
   ] },
   { en: 'Zaytoun', ar: 'زيتون', links: [
-    ['/about', 'About', 'عن زيتون'], ['/donate', 'Support the project', 'ادعم المشروع'], ['/privacy', 'Privacy', 'الخصوصية'], ['/terms', 'Terms', 'الشروط'],
+    ['/account', 'My account', 'حسابي'], ['/about', 'About', 'عن زيتون'], ['/donate', 'Support the project', 'ادعم المشروع'], ['/privacy', 'Privacy', 'الخصوصية'], ['/terms', 'Terms', 'الشروط'],
   ] },
 ];
 

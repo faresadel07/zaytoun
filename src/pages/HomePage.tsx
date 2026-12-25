@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ChefHat, Droplets, Film, GlassWater, GraduationCap, MapPin, Newspaper, Star, Tv, Zap, type LucideIcon } from 'lucide-react';
 import { EXAMPLE, exampleDay, nowIn } from '../components/home/day';
 import Stage from '../components/home/Stage';
+import { useAccount } from '../account/state';
 import { useTranslation } from '../i18n';
 
 const MyStage = lazy(() => import('../components/home/MyStage'));
@@ -39,6 +40,8 @@ export default function HomePage() {
   const { language } = useTranslation();
   const ar = language === 'ar';
   const l = (en: string, arText: string) => (ar ? arText : en);
+  // Drawn again when a plan arrives from the account.
+  useAccount();
   const mine = hasPlan();
 
   useEffect(() => { document.title = l('Zaytoun | Recipes, meals and training in one plan', 'زيتون | وصفاتك وتمارينك في خطة واحدة'); });
@@ -68,7 +71,7 @@ export default function HomePage() {
       {!mine && (
         <Section title={l('A few questions, two schedules', 'أسئلة قصيرة، وجدولان لك')}>
           <Suspense fallback={<div className="min-h-[900px]" aria-busy="true" />}><Schedules /></Suspense>
-          <p className="mt-1 text-[15px] text-ink-500">{l('Free, with no account. Your data stays on your device.', 'مجاني وبلا حساب، وبياناتك تبقى على جهازك.')}</p>
+          <p className="mt-1 text-[15px] text-ink-500">{l('Free. No account needed, and signing in keeps your plan on all your devices.', 'مجاني ولا يحتاج حساباً، وتسجيل الدخول يحفظ خطتك على كل أجهزتك.')}</p>
         </Section>
       )}
 

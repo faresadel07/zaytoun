@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   Activity, CalendarCheck, ChefHat, ChevronDown, Droplets, Dumbbell, Film, GlassWater, GraduationCap, Heart, Home, Info, MapPin,
-  Menu, Moon, Newspaper, Search, Shuffle, Star, Sun, Tv, Utensils, Zap, type LucideIcon,
+  Menu, Moon, Newspaper, Search, Shuffle, Star, Sun, Tv, UserRound, Utensils, Zap, type LucideIcon,
 } from 'lucide-react';
+import { useAccount } from '../account/state';
 import { useFavorites } from '../hooks/useFavorites';
 import { useSurpriseRecipe } from '../hooks/useSurpriseRecipe';
 import { useTheme } from '../hooks/useTheme';
@@ -49,6 +50,7 @@ function Bar({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState<'menu' | 'search' | 'more' | null>(null);
   const [q, setQ] = useState('');
   const { favorites } = useFavorites();
+  const { signed, name: person } = useAccount();
   const { theme, toggle: toggleTheme } = useTheme();
   const { surprise, loading } = useSurpriseRecipe();
   const { t, language, toggle: toggleLanguage } = useTranslation();
@@ -100,6 +102,7 @@ function Bar({ pathname }: { pathname: string }) {
               <Heart className="h-5 w-5" strokeWidth={1.8} />
               {favorites.length > 0 && <span className="absolute end-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center bg-terracotta-500 px-1 text-[11px] font-semibold text-white">{Math.min(99, favorites.length)}</span>}
             </Link>
+            <Link to="/account" className={`${iconButton} max-lg:hidden ${signed ? '!text-sage-600' : ''}`} aria-label={signed ? (ar ? 'حسابي' : 'My account') : (ar ? 'تسجيل الدخول' : 'Sign in')} title={signed ? (ar ? 'حسابي' : 'My account') : (ar ? 'تسجيل الدخول' : 'Sign in')}><UserRound className="h-5 w-5" strokeWidth={1.8} /></Link>
             <button type="button" onClick={toggleLanguage} lang={ar ? 'en' : 'ar'} className={`${iconButton} w-auto px-3 text-[15px] font-medium`}>{ar ? 'English' : 'عربي'}</button>
             <button type="button" onClick={() => setOpen('menu')} className={`${iconButton} lg:hidden`} aria-label={ar ? 'القائمة' : 'Menu'}><Menu className="h-5 w-5" strokeWidth={1.8} /></button>
           </div>
@@ -113,6 +116,13 @@ function Bar({ pathname }: { pathname: string }) {
 
       {open === 'menu' && (
         <Sheet title={brand} onClose={() => setOpen(null)}>
+          <Link to="/account" onClick={() => setOpen(null)} className="mb-2 flex min-h-16 items-center gap-3 border border-ink-200 px-4 py-2">
+            <UserRound className={`h-6 w-6 flex-none ${signed ? 'text-sage-600' : 'text-ink-500'}`} strokeWidth={1.7} />
+            <span className="min-w-0">
+              <span className="block truncate text-[16px] font-semibold">{signed ? <bdi>{person || (ar ? 'حسابي' : 'My account')}</bdi> : ar ? 'تسجيل الدخول' : 'Sign in'}</span>
+              <span className="block text-[14px] leading-snug text-ink-500">{signed ? (ar ? 'حسابي' : 'My account') : ar ? 'خطتك ووصفاتك على كل أجهزتك' : 'Your plan and recipes on all your devices'}</span>
+            </span>
+          </Link>
           <nav aria-label={ar ? 'كل الأقسام' : 'All sections'} className="grid grid-cols-2 gap-x-4">
             {[...MAIN, ...MORE, { to: '/about', en: 'About', ar: 'عن الموقع', icon: Info }].map((i) => (
               <NavLink key={i.to} to={i.to} viewTransition onClick={() => setOpen(null)} className={({ isActive }) => `flex h-14 items-center gap-3 border-b border-ink-100 text-[16px] ${isActive ? 'font-semibold text-sage-600' : 'text-ink-900'}`}><i.icon className="h-5 w-5 flex-none text-ink-500" strokeWidth={1.7} />{name(i)}</NavLink>

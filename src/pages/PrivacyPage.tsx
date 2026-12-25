@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAccount } from '../account/state';
 import { useTranslation } from '../i18n';
 
 /** Everything the site writes on the device. Keep in step with the code. */
@@ -10,19 +11,28 @@ const STORED: [key: string, en: string, ar: string][] = [
   ['savora:language:v1', 'Language', 'اللغة'],
   ['savora:theme:v1', 'Light or dark', 'المظهر الفاتح أو الداكن'],
   ['zaytoun:shorts:v1', 'Short videos you saved or watched, to order the next ones', 'الفيديوهات القصيرة التي حفظتها أو شاهدتها، لترتيب التالي منها'],
+  ['zaytoun:account:v1', 'If you signed in: which account, and what was already saved to it', 'إن سجّلت الدخول: أي حساب، وما الذي حُفظ فيه'],
   ['zaytoun:shorts:audio-unlocked:v1', 'Whether short videos start with sound', 'هل تبدأ الفيديوهات القصيرة بالصوت'],
+];
+const ACCOUNT: [en: string, ar: string][] = [
+  ['Your name and email from Google. We never see your password', 'اسمك وبريدك من Google. ولا نرى كلمة مرورك أبداً'],
+  ['Your plan and your answers: age, height, weight, goal, foods you avoid and joints you protect', 'خطتك وإجاباتك: العمر والطول والوزن والهدف والأطعمة التي تتجنبها والمفاصل التي تحميها'],
+  ['Your log: weights, meals, water and workouts', 'سجلك: الأوزان والوجبات والماء والتمارين'],
+  ['Your saved recipes and short videos', 'وصفاتك والفيديوهات القصيرة المحفوظة'],
 ];
 const OTHERS: [name: string, en: string, ar: string][] = [
   ['YouTube', 'Pictures of videos, and the player once you press play', 'صور الفيديوهات، والمشغّل عندما تضغط تشغيل'],
   ['TheMealDB, TheCocktailDB, Unsplash, Wikimedia', 'Recipe photos and some recipe texts. While your plan is built we also ask TheMealDB for recipes, without sending anything about you', 'صور الوصفات وبعض نصوصها. وأثناء بناء خطتك نطلب من TheMealDB وصفات، دون أن نرسل أي شيء عنك'],
   ['Internet Archive', 'The old cookbooks, once you open one', 'كتب الطبخ القديمة، عندما تفتح كتاباً'],
   ['Vercel', 'Hosts the site', 'يستضيف الموقع'],
+  ['Google', 'Only if you sign in: it confirms who you are, and its Firestore database in Germany keeps your account', 'فقط إن سجّلت الدخول: يؤكد هويتك، وقاعدة بياناته Firestore في ألمانيا تحفظ حسابك'],
 ];
 
 export default function PrivacyPage() {
   const { language } = useTranslation();
   const ar = language === 'ar';
   const l = (en: string, arText: string) => (ar ? arText : en);
+  const { signed } = useAccount();
   const [asking, setAsking] = useState(false);
   useEffect(() => { document.title = l('Privacy | Zaytoun', 'الخصوصية | زيتون'); });
 
@@ -33,12 +43,12 @@ export default function PrivacyPage() {
 
   return (
     <div className="container-narrow pb-20 pt-8 text-[17px] leading-relaxed text-ink-600 md:pt-14">
-      <h1 className="text-3xl font-semibold leading-tight text-ink-900 md:text-5xl">{l('Your information stays with you', 'معلوماتك تبقى عندك')}</h1>
-      <p className="mt-5">{l('Zaytoun has no accounts, no ads and no tracking. What you enter, weight included, is saved in this browser and is never sent to us.', 'زيتون بلا حسابات ولا إعلانات ولا تتبع. ما تدخله، حتى وزنك، يُحفظ في هذا المتصفح ولا يصل إلينا أبداً.')}</p>
+      <h1 className="text-3xl font-semibold leading-tight text-ink-900 md:text-5xl">{l('Your information is yours', 'معلوماتك ملكك')}</h1>
+      <p className="mt-5">{l('Zaytoun has no ads and no tracking. Without an account, what you enter, weight included, stays in this browser and is never sent to us. If you choose to sign in, a copy is kept in your account.', 'زيتون بلا إعلانات ولا تتبع. بلا حساب، يبقى ما تدخله، حتى وزنك، في هذا المتصفح ولا يصل إلينا أبداً. وإن اخترت تسجيل الدخول حُفظت نسخة في حسابك.')}</p>
 
       <h2 className="mt-10 text-xl font-semibold text-ink-900">{l('What is saved on your device', 'ما يُحفظ على جهازك')}</h2>
       <ul className="mt-3">{STORED.map(([key, en, arText]) => <li key={key} className="border-t border-ink-100 py-3">{l(en, arText)}</li>)}</ul>
-      {asking ? (
+      {signed ? <Link to="/account" className="btn-outline mt-4">{l('Sign out or delete the account', 'الخروج أو حذف الحساب')}</Link> : asking ? (
         <div className="mt-4 border border-ink-200 p-5" role="alert">
           <p className="text-ink-900">{l('This removes your plan, logs and saved recipes for good. Continue?', 'سيحذف هذا خطتك وسجلاتك ووصفاتك المحفوظة نهائياً. هل تتابع؟')}</p>
           <div className="mt-4 flex flex-wrap gap-3">
@@ -48,11 +58,15 @@ export default function PrivacyPage() {
         </div>
       ) : <button type="button" onClick={() => setAsking(true)} className="btn-outline mt-4">{l('Erase my data', 'امسح بياناتي')}</button>}
 
+      <h2 className="mt-12 text-xl font-semibold text-ink-900">{l('What an account keeps, only if you sign in', 'ما يُحفظ في الحساب، فقط إن سجّلت الدخول')}</h2>
+      <ul className="mt-3">{ACCOUNT.map(([en, arText]) => <li key={en} className="border-t border-ink-100 py-3">{l(en, arText)}</li>)}</ul>
+      <p className="mt-3">{l('We use it only to show it to you on your devices. We do not sell it, share it or advertise with it. Deleting the account from the account page removes all of it at once.', 'نستعمله فقط لنعرضه لك على أجهزتك. لا نبيعه ولا نشاركه ولا نستعمله في الإعلانات. وحذف الحساب من صفحة حسابي يزيله كله فوراً.')} <Link to="/account" className="font-medium text-ink-900 underline underline-offset-4">{l('My account', 'حسابي')}</Link></p>
+
       <h2 className="mt-12 text-xl font-semibold text-ink-900">{l('Who else your browser talks to', 'بمن يتصل متصفحك غيرنا')}</h2>
       <p className="mt-2">{l('Some pictures and videos come straight from other sites. Those sites see your internet address, as with any page you open.', 'بعض الصور والفيديوهات تأتي مباشرة من مواقع أخرى. تلك المواقع ترى عنوان اتصالك، كما في أي صفحة تفتحها.')}</p>
       <ul className="mt-3">{OTHERS.map(([name, en, arText]) => <li key={name} className="border-t border-ink-100 py-3"><bdi className="block font-medium text-ink-900">{name}</bdi>{l(en, arText)}</li>)}</ul>
 
-      <p className="mt-10 text-[15px] text-ink-500">{l('Last updated 25/12/2026.', 'آخر تحديث 25/12/2026.')} <Link to="/terms" className="font-medium text-ink-900 underline underline-offset-4">{l('Terms of use', 'شروط الاستخدام')}</Link></p>
+      <p className="mt-10 text-[15px] text-ink-500">{l('Last updated 26/12/2026.', 'آخر تحديث 26/12/2026.')} <Link to="/terms" className="font-medium text-ink-900 underline underline-offset-4">{l('Terms of use', 'شروط الاستخدام')}</Link></p>
     </div>
   );
 }

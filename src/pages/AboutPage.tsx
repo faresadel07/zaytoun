@@ -31,7 +31,7 @@ export default function AboutPage() {
     <div className="mx-auto max-w-4xl px-5 pb-10 pt-8 md:pt-14">
       <h1 className="max-w-[18ch] text-[2.25rem] font-semibold leading-[1.15] md:text-5xl">{l('A plan you can actually cook', 'خطة تستطيع أن تطبخها فعلًا')}</h1>
       <p className="mt-5 max-w-[56ch] text-[17px] leading-relaxed text-ink-600 md:text-lg">
-        {l('Zaytoun joins three things that usually live in three places: recipes, a meal plan measured in grams, and a training schedule. It is free, in Arabic and English, with no ads and no account.', 'يجمع زيتون ثلاثة أشياء اعتدنا أن نجدها متفرقة: الوصفات، وجدول وجبات محسوب بالغرام، وجدول تمارين. مجاني، بالعربية والإنجليزية، بلا إعلانات وبلا حساب.')}
+        {l('Zaytoun joins three things that usually live in three places: recipes, a meal plan measured in grams, and a training schedule. It is free, in Arabic and English, with no ads, and an account is optional.', 'يجمع زيتون ثلاثة أشياء اعتدنا أن نجدها متفرقة: الوصفات، وجدول وجبات محسوب بالغرام، وجدول تمارين. مجاني، بالعربية والإنجليزية، بلا إعلانات، والحساب فيه اختياري.')}
       </p>
 
       <Block title={l('Who made it', 'من صنعه')}>
@@ -67,7 +67,7 @@ export default function AboutPage() {
       </Block>
 
       <Block title={l('How it is built', 'كيف بُني')}>
-        <p>{l('React and TypeScript, built with Vite and Tailwind CSS. The planner runs on your device, so nothing you enter is sent anywhere.', 'بُني بـ React وTypeScript مع Vite وTailwind CSS. تعمل الخطة على جهازك أنت، فلا يُرسل شيء مما تكتبه إلى أي مكان.')}</p>
+        <p>{l('React and TypeScript, built with Vite and Tailwind CSS. The planner runs on your device. If you sign in, a copy is kept in your account, in a Firestore database in Germany.', 'بُني بـ React وTypeScript مع Vite وTailwind CSS. تعمل الخطة على جهازك أنت. وإن سجّلت الدخول حُفظت نسخة في حسابك، في قاعدة بيانات Firestore في ألمانيا.')}</p>
         <a href="https://github.com/faresadel07" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-medium text-sage-600 underline underline-offset-4">{l('My work on GitHub', 'أعمالي على GitHub')}</a>
       </Block>
     </div>

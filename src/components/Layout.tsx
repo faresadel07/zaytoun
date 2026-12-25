@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import Header from './Header';
 import Footer from './Footer';
+import AccountGate from './AccountGate';
 import OfflineNotice from './OfflineNotice';
 import { warmPages } from '../lib/warm';
 
@@ -50,6 +51,7 @@ export default function Layout() {
     <div className="flex min-h-[100dvh] flex-col bg-cream-50">
       <ScrollManager />
       <Header />
+      <AccountGate />
       <OfflineNotice />
       <main className="flex-1 overflow-x-clip">
         <Suspense fallback={<div className="min-h-[80dvh]" aria-busy="true" />}>

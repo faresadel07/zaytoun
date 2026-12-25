@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
+import AccountHint from '../../components/AccountHint';
 import Wheel from '../../components/Wheel';
 import { UNWANTED, WITHOUT } from '../diet';
 import { choicesLeft } from '../meals';
@@ -240,6 +241,7 @@ export default function Onboarding({ initial, onDone, onCancel }: { initial?: Pr
             {q.note && <p className="mt-2 text-[16px] leading-relaxed text-ink-500">{q.note}</p>}
             <div className="mt-7">{q.body}</div>
             {(q.id === 'avoid' || q.id === 'more') && fewText}
+            {i === 0 && !editing && !onCancel && <AccountHint to="/plan" className="mt-10" title={['Already have a plan?', 'لديك خطة محفوظة؟']} text={['Sign in and it opens here.', 'ادخل بحسابك فتفتح هنا.']} />}
           </>
         ) : (
           <>

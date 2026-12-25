@@ -1,5 +1,6 @@
 /**
- * Everything the coach remembers, kept on this device only. One small external
+ * Everything the coach remembers, kept on this device. src/account copies it to
+ * the account of someone who signed in. One small external
  * store, so every tab of the plan reads the same data.
  */
 import { useSyncExternalStore } from 'react';
@@ -13,7 +14,8 @@ import { computeTargets, type Targets } from './targets';
 import { planTraining, weeklyVolume, type SetLog, type TrainingWeek } from './training';
 import { ZERO, type Macros, type Profile, type Slot } from './types';
 
-const KEY = 'zaytoun:coach:v1';
+export const COACH_KEY = 'zaytoun:coach:v1';
+const KEY = COACH_KEY;
 
 export interface WorkoutLog { date: string; exerciseId: string; sets: SetLog[] }
 export interface CoachState {
@@ -37,7 +39,11 @@ export interface CoachState {
   weights: WeighIn[];
   bought: string[];
   people: number;
+  /** When the plan itself last changed, not the log. Decides between two devices that both changed it. */
+  edited?: number;
 }
+/** The plan itself, apart from what is ticked and logged on it. */
+export const PLAN_KEYS = ['profile', 'tdee', 'week', 'training', 'seed', 'blockStart', 'disliked', 'people'] as const;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const oneOf = (v: unknown, list: readonly unknown[]) => list.includes(v);
@@ -76,7 +82,7 @@ export function parseState(raw: string | null): CoachState | null {
       fix: isObj(state.fix) && Array.isArray(state.fix.meals) && Array.isArray(state.fix.skipped) && state.fix.meals.every((m) => Array.isArray(m.sides) && recipeById(m.recipeId)) ? state.fix : undefined,
       workouts: Array.isArray(state.workouts) ? state.workouts.filter((w) => isObj(w) && Array.isArray(w.sets)) : [],
       weights: Array.isArray(state.weights) ? state.weights.filter((w) => isObj(w) && num(w.kg, 20, 400) && /^\d{4}-\d\d-\d\d$/.test(String(w.date))) : [],
-      bought: Array.isArray(state.bought) ? state.bought : [], people: num(state.people, 1, 8) ? state.people : 1,
+      bought: Array.isArray(state.bought) ? state.bought : [], people: num(state.people, 1, 8) ? state.people : 1, edited: num(state.edited, 0, 1e14) ? state.edited : undefined,
     };
     const fixed = { ...state, ...base } as CoachState;
     // A recipe or exercise was removed from the library: rebuild that part only.
@@ -92,6 +98,8 @@ let state: CoachState | null = typeof localStorage === 'undefined' ? null : pars
 const listeners = new Set<() => void>();
 
 export function setState(next: CoachState | null) {
+  const old = state;
+  if (next && old !== next && (!old || PLAN_KEYS.some((k) => old[k] !== next?.[k]))) next = { ...next, edited: Date.now() };
   state = next;
   try {
     if (next) localStorage.setItem(KEY, JSON.stringify(next)); else localStorage.removeItem(KEY);
@@ -100,13 +108,17 @@ export function setState(next: CoachState | null) {
 }
 export const update = (fn: (s: CoachState) => Partial<CoachState>) => { if (state) setState({ ...state, ...fn(state) }); };
 
+export const subscribeCoach = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+/** Reads the device again, after the account wrote to it. */
+export function reloadCoach() { state = parseState(localStorage.getItem(KEY)); listeners.forEach((l) => l()); }
+
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
     if (e.key === KEY) { state = parseState(e.newValue); listeners.forEach((l) => l()); }
   });
 }
 export function useCoach(): CoachState | null {
-  return useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l); }; }, () => state, () => null);
+  return useSyncExternalStore(subscribeCoach, () => state, () => null);
 }
 
 export const targetsOf = (s: Pick<CoachState, 'profile' | 'tdee'>): Targets => computeTargets(s.profile, s.tdee);

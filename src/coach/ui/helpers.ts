@@ -1,16 +1,13 @@
-import { useTranslation } from '../../i18n';
 import { FOOD_BY_ID } from '../foods';
 import type { PlannedMeal, Side } from '../meals';
 import { recipeById } from '../meals';
 import { countAr } from '../shopping';
 import type { Notice } from '../targets';
-import type { Allergen, Bulk, Goal, Profile, Slot } from '../types';
+import type { Allergen, Profile, Slot } from '../types';
 
-export function useL() {
-  const { language } = useTranslation();
-  const ar = language === 'ar';
-  return { ar, l: (en: string, arText: string) => (ar ? arText : en) };
-}
+import type { useL } from './names';
+
+export { BULKS, GOALS, goalName, useL } from './names';
 type L = ReturnType<typeof useL>['l'];
 
 export const DAYS: [en: string, ar: string][] = [
@@ -82,12 +79,3 @@ export const ALLERGENS: { value: Allergen; label: [en: string, ar: string] }[] =
   { value: 'dairy', label: ['Dairy', 'الألبان'] }, { value: 'gluten', label: ['Gluten', 'الجلوتين'] }, { value: 'nuts', label: ['Nuts', 'المكسرات'] },
   { value: 'egg', label: ['Eggs', 'البيض'] }, { value: 'fish', label: ['Fish and seafood', 'السمك والبحريات'] },
 ];
-
-export const GOALS: Record<Profile['goal'], [en: string, ar: string]> = {
-  lose: ['Lose fat', 'إنقاص الدهون'], recomp: ['Lose fat and build muscle', 'شد الجسم وبناء العضل'], maintain: ['Stay healthy', 'المحافظة على الصحة'], gain: ['Build muscle', 'زيادة العضل'],
-};
-export const BULKS: Record<Bulk, [en: string, ar: string]> = {
-  lean: ['Lean bulk', 'تضخيم صافٍ (لين بالك)'], clean: ['Clean bulk', 'تضخيم نظيف (كلين بالك)'], dirty: ['Dirty bulk', 'تضخيم سريع (ديرتي بالك)'],
-};
-/** The goal in words, with the kind of bulk when there is one. */
-export const goalName = (g: { goal: Goal; bulk?: Bulk }) => (g.goal === 'gain' && g.bulk ? BULKS[g.bulk] : GOALS[g.goal]);

@@ -1,11 +1,14 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { localApi } from './server/dev.js';
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  define: { __BUILT__: String(command === 'build' ? Math.floor(Date.now() / 1000) : 0) },
   plugins: [
     react(),
+    localApi(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'olive-32.png', 'olive-180.png', 'apple-touch-icon.png', 'robots.txt'],
@@ -63,7 +66,8 @@ export default defineConfig({
           },
           {
             // HTML pages: always fetch fresh, fall back to cache.
-            urlPattern: ({ request }: { request: Request }) => request.mode === 'navigate',
+            // Signing in passes through /api, which must never be kept.
+            urlPattern: ({ request, url }: { request: Request; url: URL }) => request.mode === 'navigate' && !url.pathname.startsWith('/api/'),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'html-pages',
@@ -123,4 +127,4 @@ export default defineConfig({
       },
     }),
   ],
-});
+}));

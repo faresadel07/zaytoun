@@ -1,0 +1,12 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "users", "fieldPath": "*", "indexes": [] },
+    { "collectionGroup": "parts", "fieldPath": "*", "indexes": [] },
+    {
+      "collectionGroup": "parts",
+      "fieldPath": "rev",
+      "indexes": [{ "order": "ASCENDING", "queryScope": "COLLECTION" }]
+    }
+  ]
+}
