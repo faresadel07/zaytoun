@@ -1,6 +1,8 @@
 /** Shared types for the coach: one profile drives nutrition and training. */
 
 export type Goal = 'lose' | 'recomp' | 'maintain' | 'gain';
+/** How fast someone wants to gain: little fat, balanced, or as fast as is sensible. */
+export type Bulk = 'lean' | 'clean' | 'dirty';
 export type Pace = 'gentle' | 'standard' | 'fast';
 export type Lifestyle = 'seated' | 'mixed' | 'active';
 export type Place = 'gym' | 'dumbbells' | 'home';
@@ -20,6 +22,8 @@ export interface Profile {
   weightKg: number;
   bodyFat?: number;
   goal: Goal;
+  /** Only with the goal 'gain'. Missing in plans made before the question existed. */
+  bulk?: Bulk;
   pace: Pace;
   lifestyle: Lifestyle;
   trainDays: 0 | 2 | 3 | 4 | 5 | 6;

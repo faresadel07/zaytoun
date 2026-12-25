@@ -22,7 +22,7 @@ const base: Profile = {
   place: 'gym', level: 'intermediate', limits: [], diet: 'all', avoid: [], carbs: 'balanced', mealsPerDay: 4, maxMinutes: 0, batch: false,
 };
 const CASES: Record<string, Partial<Profile>> = {
-  usual: {}, 'five meals, six long sessions': { mealsPerDay: 5, trainDays: 6, minutes: 75, goal: 'gain', weightKg: 100, level: 'advanced' },
+  usual: {}, 'five meals, six long sessions': { mealsPerDay: 5, trainDays: 6, minutes: 75, goal: 'gain', bulk: 'clean', weightKg: 100, level: 'advanced' },
   'three meals, no training': { mealsPerDay: 3, trainDays: 0, goal: 'maintain' }, 'vegan, two days, cooks once': { diet: 'vegan', trainDays: 2, batch: true },
   'ramadan at home': { ramadan: true, place: 'home', trainDays: 5, avoid: ['dairy', 'gluten'] }, 'low carb': { carbs: 'low', trainDays: 3, place: 'dumbbells', mealsPerDay: 5, split: 'bro' },
   'arnold split, long sessions': { split: 'arnold', trainDays: 6, minutes: 75, level: 'advanced' }, 'upper and lower at home': { split: 'upperlower', place: 'home', trainDays: 5, minutes: 75 },

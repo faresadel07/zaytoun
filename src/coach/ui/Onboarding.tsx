@@ -5,10 +5,10 @@ import { UNWANTED, WITHOUT } from '../diet';
 import { choicesLeft } from '../meals';
 import { LIMITS, createPlan } from '../store';
 import { SPLITS, SPLIT_ABOUT, SPLIT_NAME, splitBlock, splitOf, splitWeek } from '../splits';
-import { computeTargets } from '../targets';
+import { computeTargets, dirtyBlock } from '../targets';
 import { isoDay } from '../progress';
-import type { Allergen, Limit, Profile, Split, Unwanted } from '../types';
-import { ALLERGENS, DEFAULT_PROFILE, GOALS, noticeText, useL } from './helpers';
+import type { Allergen, Bulk, Limit, Profile, Split, Unwanted } from '../types';
+import { ALLERGENS, BULKS, DEFAULT_PROFILE, GOALS, noticeText, useL } from './helpers';
 import { Choice, MultiChoice, type Option } from './parts';
 
 const NONE = new Set<string>();
@@ -65,10 +65,25 @@ export default function Onboarding({ initial, onDone, onCancel }: { initial?: Pr
 
   const goals: Option<Profile['goal']>[] = [
     { value: 'lose', label: GOALS.lose[k], hint: l('Eat less than you burn, keep your muscle', 'سعرات أقل من استهلاكك مع حماية العضل') },
-    { value: 'gain', label: GOALS.gain[k], hint: l('A small surplus with rising loads', 'زيادة بسيطة في السعرات وأوزان متصاعدة') },
+    { value: 'gain', label: GOALS.gain[k], hint: l('Lean, clean or dirty bulk, you choose which', 'تضخيم صافٍ أو نظيف أو سريع، وتختار نوعه بعد قليل') },
     { value: 'recomp', label: GOALS.recomp[k], hint: l('A light deficit with high protein', 'عجز خفيف مع بروتين عالٍ') },
     { value: 'maintain', label: GOALS.maintain[k], hint: l('Balanced food and steady training', 'أكل متوازن وتمرين منتظم') },
   ];
+  const ABOUT_BULK: Record<Bulk, string> = {
+    lean: l('Slow gain with the least fat', 'زيادة بطيئة بأقل دهون ممكنة'),
+    clean: l('More food and a steady gain, some fat comes with it', 'أكل أكثر وزيادة ثابتة، معها بعض الدهون'),
+    dirty: l('Muscle and fat together, as fast as is sensible. Studies find the extra is mostly fat', 'عضل ودهون معًا وبأسرع زيادة معقولة. الدراسات تجد أن الفرق أغلبه دهون'),
+  };
+  const bulks: Option<Bulk>[] = (['lean', 'clean', 'dirty'] as const).map((value) => {
+    const block = value === 'dirty' ? dirtyBlock(p) : null;
+    const x = computeTargets({ ...p, goal: 'gain', bulk: value });
+    const more = x.average.kcal - x.tdee;
+    return {
+      value, label: BULKS[value][k], hint: ABOUT_BULK[value], off: block !== null,
+      more: block === 'minor' ? l('For adults only', 'للبالغين فقط') : block === 'untrained' ? l('Needs at least 2 training days', 'يحتاج يومي تمرين على الأقل') : block === 'weight' ? l('Does not suit your numbers, extra fat would harm you', 'لا يناسب قياساتك أو عمرك، لأن الدهون الزائدة تضرك')
+        : l(`${more} kcal above your burn, about ${x.weeklyChangeKg} kg a week`, `${more} سعرة فوق استهلاكك، نحو ${x.weeklyChangeKg} كغ في الأسبوع`),
+    };
+  });
   const sexes: Option<Profile['sex']>[] = [{ value: 'male', label: l('Male', 'ذكر') }, { value: 'female', label: l('Female', 'أنثى') }];
   const lives: Option<Profile['lifestyle']>[] = [
     { value: 'seated', label: l('Mostly sitting', 'أغلبه جلوس'), hint: l('Study or desk work', 'دراسة أو عمل مكتبي') },
@@ -132,6 +147,7 @@ export default function Onboarding({ initial, onDone, onCancel }: { initial?: Pr
       id: 'limits', skip: !trains, title: l('Does anything hurt?', 'هل يؤلمك شيء؟'), note: l('We leave out exercises that load it.', 'نستبعد التمارين التي تضغط عليه.'), answer: join(limits.filter((o) => p.limits.includes(o.value)).map((o) => o.label)),
       body: <Answers multi label={l('Pain', 'الألم')} options={limits} picked={(v) => p.limits.includes(v)} onPick={(v) => set('limits', toggle(p.limits, v))} />,
     },
+    { id: 'bulk', auto: true, skip: p.goal !== 'gain', title: l('Which kind of bulk?', 'أي نوع تضخيم تريد؟'), note: l('Protein is the same in all three. What changes is how much you eat above what you burn.', 'البروتين واحد في الثلاثة، والفرق في السعرات فوق استهلاكك.'), answer: nameOf(bulks, computeTargets(p).bulk ?? 'lean'), body: pick('bulk', bulks, l('Kind of bulk', 'نوع التضخيم'), p.bulk ?? 'lean') },
     { id: 'diet', auto: true, title: l('What do you eat?', 'ما نوع أكلك؟'), note: l('Every recipe is free of pork and alcohol.', 'كل الوصفات خالية من لحم الخنزير والكحول.'), answer: nameOf(diets, p.diet), body: pick('diet', diets, l('Diet', 'نوع الأكل')) },
     {
       id: 'avoid', title: l('Any allergies, or food you do not eat?', 'عندك حساسية، أو شيء لا تأكله؟'), note: l('Tap everything we should leave out. You can change it later.', 'اضغط على كل ما تريد استبعاده، وتقدر تغيّره لاحقًا.'),
@@ -155,7 +171,7 @@ export default function Onboarding({ initial, onDone, onCancel }: { initial?: Pr
             ))}
           </dl>
           {t.notices.length > 0 && <div className="space-y-1.5 border-s-2 border-sage-600 ps-4 text-[15px] leading-relaxed text-ink-700">{t.notices.map((n) => <p key={n}>{noticeText(n, l)}</p>)}</div>}
-          {(p.goal === 'lose' || p.goal === 'gain') && (
+          {p.goal === 'lose' && (
             <Choice label={l('Pace', 'السرعة')} value={p.pace} onChange={(v) => set('pace', v)} columns="grid-cols-3" options={[{ value: 'gentle', label: l('Gentle', 'هادئة') }, { value: 'standard', label: l('Balanced', 'متوازنة') }, { value: 'fast', label: l('Faster', 'أسرع') }]} />
           )}
           <Choice label={l('Cooking time per meal', 'وقت الطبخ للوجبة')} value={p.maxMinutes} onChange={(v) => set('maxMinutes', v)} columns="grid-cols-3" options={[{ value: 20, label: l('20 min', '20 دقيقة') }, { value: 35, label: l('35 min', '35 دقيقة') }, { value: 0, label: l('Any', 'مفتوح') }]} />
@@ -189,7 +205,7 @@ export default function Onboarding({ initial, onDone, onCancel }: { initial?: Pr
   function advance(id: string) {
     if (editing) { show(null, true); return; }
     // The answer decides which questions are left: no training means no questions about it.
-    const order = questions.filter((x) => !['place', 'split', 'minutes', 'level', 'limits'].includes(x.id) || trains).map((x) => x.id);
+    const order = questions.filter((x) => !x.skip).map((x) => x.id);
     const n = order[order.indexOf(id) + 1];
     if (n) show(n);
   }
@@ -203,7 +219,7 @@ export default function Onboarding({ initial, onDone, onCancel }: { initial?: Pr
   function build() {
     setBusy(true);
     // Let the button paint its busy state before the planner runs.
-    window.setTimeout(() => { createPlan(p, isoDay()); setBusy(false); onDone(); window.scrollTo({ top: 0, behavior: 'instant' }); }, 60);
+    window.setTimeout(() => { createPlan(p.goal === 'gain' ? { ...p, bulk: p.bulk ?? 'lean' } : p, isoDay()); setBusy(false); onDone(); window.scrollTo({ top: 0, behavior: 'instant' }); }, 60);
   }
 
   const fewText = few && <p role="alert" className="mt-6 border-s-2 border-terracotta-500 ps-4 text-[15px] leading-relaxed text-ink-700">{l('Too few recipes are left with these choices. Bring one of them back.', 'بقيت وصفات قليلة جدًا مع هذه الاختيارات. أرجع واحدًا منها.')}</p>;

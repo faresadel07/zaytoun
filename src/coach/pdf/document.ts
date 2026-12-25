@@ -5,7 +5,7 @@ import { AISLES, amount, shoppingList } from '../shopping';
 import type { CoachState } from '../store';
 import { targetsOf } from '../store';
 import type { Session } from '../training';
-import { DAYS, GOALS, inOrder, portionText, sideText, slotName } from '../ui/helpers';
+import { DAYS, goalName, inOrder, portionText, sideText, slotName } from '../ui/helpers';
 import { A4, Painter, type Fonts, type Op } from './page';
 import { SPLIT_NAME, splitOf } from '../splits';
 
@@ -42,7 +42,7 @@ export function layoutPlan(s: CoachState, fonts: Fonts, o: PdfOptions): { pages:
   p.newPage();
   p.text(l('My weekly plan', 'خطتي الأسبوعية'), M, TOP, W * 0.7, { size: 28, weight: 'bold', leading: 1.4 });
   p.text(`${o.date.getDate()}/${o.date.getMonth() + 1}/${o.date.getFullYear()}`, M + W * 0.7, TOP + 12, W * 0.3, { size: 10, color: SOFT, align: 'end' });
-  p.text([GOALS[s.profile.goal][k], s.profile.trainDays ? l(`${s.profile.trainDays} training days`, s.profile.trainDays === 2 ? 'يوما تمرين' : `${s.profile.trainDays} أيام تمرين`) : '', splitOf(s.profile) !== 'auto' ? SPLIT_NAME[splitOf(s.profile)][k] : ''].filter(Boolean).join(comma), M, TOP + 42, W, { size: 11.5, color: SOFT });
+  p.text([goalName(t)[k], s.profile.trainDays ? l(`${s.profile.trainDays} training days`, s.profile.trainDays === 2 ? 'يوما تمرين' : `${s.profile.trainDays} أيام تمرين`) : '', splitOf(s.profile) !== 'auto' ? SPLIT_NAME[splitOf(s.profile)][k] : ''].filter(Boolean).join(comma), M, TOP + 42, W, { size: 11.5, color: SOFT });
   const facts: [string, string][] = [
     [`${t.average.kcal}`, l('kcal a day', 'سعرة في اليوم')], [`${t.average.protein} ${g}`, l('protein', 'بروتين')],
     [`${t.average.carbs} ${g}`, l('carbohydrate', 'كربوهيدرات')], [`${t.average.fat} ${g}`, l('fat', 'دهون')], [`${t.waterL} ${l('L', 'لتر')}`, l('water', 'ماء')],

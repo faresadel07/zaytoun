@@ -3,9 +3,9 @@ import { EXERCISE_BY_ID } from './exercises';
 import { dayMacros, eligible, type ScanRow } from './meals';
 import { countAr, shoppingList } from './shopping';
 import { targetsOf, type CoachState } from './store';
-import { DAYS, GOALS, inOrder, mealTitle } from './ui/helpers';
+import { DAYS, goalName, inOrder, mealTitle } from './ui/helpers';
 import type { FoodSlot } from './foods';
-import type { Goal } from './types';
+import type { Bulk, Goal } from './types';
 import { SPLIT_NAME, splitOf } from './splits';
 
 export type Act = 'think' | 'read' | 'sum' | 'search' | 'drop' | 'keep' | 'place' | 'train' | 'check';
@@ -16,6 +16,12 @@ const WHY: Record<Goal, [en: string, ar: string]> = {
   recomp: ['A small cut with high protein: fat goes down while muscle has what it needs.', 'نقص بسيط مع بروتين عالٍ: تنزل الدهون ويأخذ العضل حاجته.'],
   maintain: ['I match what you burn, so your weight stays where it is.', 'أساوي ما تأكله بما تحرقه، فيبقى وزنك ثابتًا.'],
   gain: ['To build muscle I go a little above what you burn, not more, so little of it is fat.', 'لبناء العضل أزيد قليلًا فوق حرقك، دون مبالغة، حتى لا يتحول إلى دهون.'],
+};
+
+const WHY_BULK: Record<Bulk, [en: string, ar: string]> = {
+  lean: WHY.gain,
+  clean: ['For a clean bulk I add a moderate surplus, inside the range the studies advise.', 'للتضخيم النظيف أزيد السعرات زيادة متوسطة، ضمن المدى الذي تنصح به الدراسات.'],
+  dirty: ['For a dirty bulk I go above the advised surplus and pick richer dishes. Weight comes faster, and more of it is fat.', 'للتضخيم السريع أتجاوز الزيادة المنصوح بها وأختار أطباقًا أدسم. يزيد الوزن أسرع، ومعه دهون أكثر.'],
 };
 
 export function planLog(s: CoachState, scan: ScanRow[], ar: boolean): Record<string, LogLine[]> {
@@ -41,7 +47,7 @@ export function planLog(s: CoachState, scan: ScanRow[], ar: boolean): Record<str
   return {
     read: [
       line('read', l(`${p.sex === 'male' ? 'Male' : 'Female'}, ${p.age} years, ${p.heightCm} cm, ${p.weightKg} kg`, `${p.sex === 'male' ? 'ذكر' : 'أنثى'}، العمر ${p.age}، الطول ${p.heightCm} سم، الوزن ${p.weightKg} كغ`)),
-      line('read', l(`Goal: ${GOALS[p.goal][0].toLowerCase()}`, `الهدف: ${GOALS[p.goal][1]}`)),
+      line('read', l(`Goal: ${goalName(p)[0].toLowerCase()}`, `الهدف: ${goalName(p)[1]}`)),
     ],
     energy: [
       line('think', l('First what your body burns at rest, then I add your day and your training.', 'أبدأ بما يحرقه جسمك وهو مرتاح، ثم أضيف حركة يومك وتمرينك.')),
@@ -49,7 +55,7 @@ export function planLog(s: CoachState, scan: ScanRow[], ar: boolean): Record<str
       line('sum', l(`Whole day: ${Math.round(t.tdee)} kcal`, `في اليوم كله: ${Math.round(t.tdee)} سعرة`)),
     ],
     target: [
-      line('think', WHY[t.goal][k]),
+      line('think', (t.bulk ? WHY_BULK[t.bulk] : WHY[t.goal])[k]),
       line('sum', l(`${t.average.kcal} kcal and ${t.average.protein} g protein a day`, `${t.average.kcal} سعرة و${t.average.protein} غ بروتين في اليوم`)),
     ],
     recipes: [

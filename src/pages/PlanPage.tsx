@@ -10,8 +10,8 @@ import ShoppingTab from '../coach/ui/ShoppingTab';
 import TodayTab from '../coach/ui/TodayTab';
 import TrainingTab from '../coach/ui/TrainingTab';
 import WeekTab from '../coach/ui/WeekTab';
-import { DAYS, GOALS, useL } from '../coach/ui/helpers';
-import { useCoach } from '../coach/store';
+import { DAYS, goalName, useL } from '../coach/ui/helpers';
+import { targetsOf, useCoach } from '../coach/store';
 
 const PdfSheet = lazy(() => import('../coach/ui/PdfSheet'));
 
@@ -58,7 +58,7 @@ export default function PlanPage() {
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
             <h1 className="text-3xl font-semibold text-ink-900 md:text-4xl">{tab === 'today' ? `${DAYS[now.getDay()][ar ? 1 : 0]} ${now.getDate()}/${now.getMonth() + 1}` : items.find((i) => i[0] === tab)?.[1]}</h1>
-            <p className="mt-1 text-[15px] text-ink-500">{GOALS[s.profile.goal][ar ? 1 : 0]}</p>
+            <p className="mt-1 text-[15px] text-ink-500">{goalName(targetsOf(s))[ar ? 1 : 0]}</p>
           </div>
           <button type="button" onClick={() => setEditing(true)} className="inline-flex h-11 flex-none items-center gap-2 border border-ink-200 px-4 text-[15px] font-medium hover:border-ink-900"><Settings2 className="h-4 w-4" />{l('Edit', 'عدّل')}</button>
         </div>

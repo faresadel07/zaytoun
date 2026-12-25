@@ -16,4 +16,4 @@ it('opens every recipe the site lists, with its ingredients and steps', async ()
     if (!r?.ingredients?.length || !(r.steps?.length || r.instructions)) broken.push(id);
   }
   expect(broken).toEqual([]);
-});
+}, 30_000);

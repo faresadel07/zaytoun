@@ -6,7 +6,7 @@ import { LIMITS, learnedOf, targetsOf, update, type CoachState } from '../store'
 import { planWeek } from '../meals';
 import { computeTargets } from '../targets';
 import { countAr } from '../shopping';
-import { GOALS, useL } from './helpers';
+import { goalName, useL } from './helpers';
 import { Card, Heading } from './parts';
 import WeightChart from './WeightChart';
 
@@ -115,7 +115,7 @@ export default function ProgressTab({ s }: { s: CoachState }) {
           <Heading>{l('So far', 'حتى الآن')}</Heading>
           <dl className="space-y-3 text-[15px]">
             {([
-              [l('Goal', 'الهدف'), GOALS[t.goal][ar ? 1 : 0]],
+              [l('Goal', 'الهدف'), goalName(t)[ar ? 1 : 0]],
               [l('Expected change', 'التغيّر المتوقع'), t.weeklyChangeKg ? l(`${t.weeklyChangeKg} kg a week`, `${Math.abs(t.weeklyChangeKg)} كغ أسبوعيًا ${t.weeklyChangeKg < 0 ? 'نزولًا' : 'صعودًا'}`) : l('None', 'ثبات')],
               [l('Change since you started', 'التغيّر منذ البداية'), `${Math.abs(change).toFixed(1)} ${l('kg', 'كغ')}${Math.abs(change) < 0.05 ? '' : change < 0 ? l(' down', ' نزولًا') : l(' up', ' صعودًا')}`],
               [l('Training days logged', 'أيام تمرين مسجلة'), ar ? !trainedDays ? 'لا يوجد بعد' : countAr(trainedDays, 'يوم واحد', 'يومان', 'أيام', 'يومًا') : String(trainedDays)],

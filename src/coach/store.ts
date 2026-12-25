@@ -49,7 +49,7 @@ export function validProfile(v: unknown): v is Profile {
   if (!isObj(v)) return false;
   return oneOf(v.sex, ['male', 'female']) && num(v.age, ...LIMITS.age) && num(v.heightCm, ...LIMITS.heightCm) && num(v.weightKg, ...LIMITS.weightKg)
     && (v.bodyFat === undefined || num(v.bodyFat, ...LIMITS.bodyFat))
-    && oneOf(v.goal, ['lose', 'recomp', 'maintain', 'gain']) && oneOf(v.pace, ['gentle', 'standard', 'fast']) && oneOf(v.lifestyle, ['seated', 'mixed', 'active'])
+    && oneOf(v.goal, ['lose', 'recomp', 'maintain', 'gain']) && (v.bulk === undefined || oneOf(v.bulk, ['lean', 'clean', 'dirty'])) && oneOf(v.pace, ['gentle', 'standard', 'fast']) && oneOf(v.lifestyle, ['seated', 'mixed', 'active'])
     && oneOf(v.trainDays, [0, 2, 3, 4, 5, 6]) && oneOf(v.minutes, [30, 45, 60, 75]) && oneOf(v.place, ['gym', 'dumbbells', 'home'])
     && (v.split === undefined || oneOf(v.split, SPLITS))
     && oneOf(v.level, ['beginner', 'intermediate', 'advanced']) && Array.isArray(v.limits) && v.limits.every((x) => oneOf(x, ['knee', 'back', 'shoulder']))

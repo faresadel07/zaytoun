@@ -233,9 +233,19 @@ function setup(p: Profile, disliked: ReadonlySet<string>) {
   };
 }
 
+/** Enough different dishes for a week without repeating one too soon. */
+const ENOUGH: Record<FoodSlot, number> = { breakfast: 8, main: 16, snack: 8 };
+/** On a dirty bulk the dishes are the richer ones, so the plates stay a normal size. */
+const RICH: Record<FoodSlot, number> = { breakfast: 300, main: 400, snack: 280 };
+function richer(pools: Record<FoodSlot, FitnessRecipe[]>): Record<FoodSlot, FitnessRecipe[]> {
+  const pick = (k: FoodSlot) => { const rich = pools[k].filter((r) => r.calories >= RICH[k]); return rich.length >= ENOUGH[k] ? rich : pools[k]; };
+  return { breakfast: pick('breakfast'), main: pick('main'), snack: pick('snack') };
+}
+
 export function planWeek(p: Profile, t: Targets, seed: number, disliked: ReadonlySet<string> = new Set(), previous?: PlannedDay[]): PlannedDay[] {
   const random = rng(seed);
-  const shared = setup(p, disliked);
+  const all = setup(p, disliked);
+  const shared = t.bulk === 'dirty' ? { ...all, pools: richer(all.pools) } : all;
   const used = new Map<string, number>();
   const count = (id: string) => used.set(id, (used.get(id) ?? 0) + 1);
   previous?.forEach((d) => d.meals.forEach((m) => m.locked && count(m.recipeId)));

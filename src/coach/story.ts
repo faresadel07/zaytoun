@@ -7,7 +7,7 @@ import { dayMacros, foodFunnel, recipeById } from './meals';
 import { countAr, shoppingList } from './shopping';
 import { targetsOf, type CoachState } from './store';
 import { RANK } from './training';
-import { ALLERGENS, GOALS } from './ui/helpers';
+import { ALLERGENS, goalName } from './ui/helpers';
 import { UNWANTED, WITHOUT } from './diet';
 import type { Limit } from './types';
 
@@ -39,7 +39,7 @@ export function planStory(s: CoachState, ar: boolean): Step[] {
   const steps: Step[] = [
     { id: 'read', title: l('Reading your answers', 'أقرأ إجاباتك'), lines: [
       l(`${p.sex === 'male' ? 'Male' : 'Female'}, ${p.age} years, ${p.heightCm} cm, ${p.weightKg} kg.`, `${p.sex === 'male' ? 'ذكر' : 'أنثى'}، العمر ${p.age}، الطول ${p.heightCm} سم، الوزن ${p.weightKg} كغ.`),
-      l(`Your goal: ${GOALS[p.goal][0].toLowerCase()}.`, `هدفك: ${GOALS[p.goal][1]}.`),
+      l(`Your goal: ${goalName(p)[0].toLowerCase()}.`, `هدفك: ${goalName(p)[1]}.`),
     ] },
     { id: 'energy', title: l('Working out what your body burns', 'أحسب ما يحرقه جسمك'), lines: [
       l(`At rest: ${Math.round(t.bmr)} kcal a day.`, `في الراحة: ${Math.round(t.bmr)} سعرة في اليوم.`),

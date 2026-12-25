@@ -4,7 +4,7 @@ import type { PlannedMeal, Side } from '../meals';
 import { recipeById } from '../meals';
 import { countAr } from '../shopping';
 import type { Notice } from '../targets';
-import type { Allergen, Profile, Slot } from '../types';
+import type { Allergen, Bulk, Goal, Profile, Slot } from '../types';
 
 export function useL() {
   const { language } = useTranslation();
@@ -68,6 +68,9 @@ export const noticeText = (n: Notice, l: L): string => ({
   floor: l('We stopped at the lowest safe intake, so progress will be a little slower.', 'توقفنا عند أدنى حد آمن للسعرات، فسيكون التقدم أبطأ قليلًا.'),
   capped: l('That pace needs too large a deficit. We capped it at 25% of what you burn.', 'هذه السرعة تحتاج عجزًا كبيرًا، فحددناه عند 25% من استهلاكك.'),
   doctor: l('Please check with a doctor before you start a new diet or training plan.', 'راجع طبيبك قبل البدء بنظام غذائي أو تدريبي جديد.'),
+  slower: l('A dirty bulk adds mostly fat, which does not suit your answers. We made it a clean bulk.', 'التضخيم السريع يزيد الدهون أكثر، وهذا لا يناسب إجاباتك، فجعلناه تضخيمًا نظيفًا.'),
+  untrained: l('Without training, most of the weight you gain is fat. Two days a week change that.', 'بدون تمرين تكون أغلب الزيادة دهونًا. يومان في الأسبوع يغيّران ذلك.'),
+  fewmeals: l('This is a lot of food for so few meals. Adding a snack makes the plates smaller.', 'هذه كمية أكل كبيرة على عدد وجباتك. أضف سناكًا لتصغر الأطباق.'),
 }[n]);
 
 export const DEFAULT_PROFILE: Profile = {
@@ -83,3 +86,8 @@ export const ALLERGENS: { value: Allergen; label: [en: string, ar: string] }[] =
 export const GOALS: Record<Profile['goal'], [en: string, ar: string]> = {
   lose: ['Lose fat', 'إنقاص الدهون'], recomp: ['Lose fat and build muscle', 'شد الجسم وبناء العضل'], maintain: ['Stay healthy', 'المحافظة على الصحة'], gain: ['Build muscle', 'زيادة العضل'],
 };
+export const BULKS: Record<Bulk, [en: string, ar: string]> = {
+  lean: ['Lean bulk', 'تضخيم صافٍ (لين بالك)'], clean: ['Clean bulk', 'تضخيم نظيف (كلين بالك)'], dirty: ['Dirty bulk', 'تضخيم سريع (ديرتي بالك)'],
+};
+/** The goal in words, with the kind of bulk when there is one. */
+export const goalName = (g: { goal: Goal; bulk?: Bulk }) => (g.goal === 'gain' && g.bulk ? BULKS[g.bulk] : GOALS[g.goal]);
