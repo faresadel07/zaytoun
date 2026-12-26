@@ -14,6 +14,12 @@ const STORED: [key: string, en: string, ar: string][] = [
   ['zaytoun:account:v1', 'If you signed in: which account, and what was already saved to it', 'إن سجّلت الدخول: أي حساب، وما الذي حُفظ فيه'],
   ['zaytoun:shorts:audio-unlocked:v1', 'Whether short videos start with sound', 'هل تبدأ الفيديوهات القصيرة بالصوت'],
 ];
+/** Every cookie the site sets (server/handler.ts). None exist before the sign-in button is pressed. */
+const COOKIES: [name: string, en: string, ar: string][] = [
+  ['__Host-zaytoun', 'Keeps you signed in. Up to 400 days, or until you sign out', 'يبقيك داخل حسابك. حتى 400 يوم، أو إلى أن تسجّل الخروج'],
+  ['zaytoun-account', 'Tells the page that there is an account to load. It holds nothing about you, and lasts as long as the first', 'يخبر الصفحة أن هناك حساباً لتحميله. لا يحمل أي شيء عنك، ومدته كمدة الأول'],
+  ['__Host-zaytoun-in', 'Protects the sign-in while you are at Google. Ten minutes at most', 'يحمي تسجيل الدخول وأنت في صفحة Google. عشر دقائق على الأكثر'],
+];
 const ACCOUNT: [en: string, ar: string][] = [
   ['Your name and email from Google. We never see your password', 'اسمك وبريدك من Google. ولا نرى كلمة مرورك أبداً'],
   ['Your plan and your answers: age, height, weight, goal, foods you avoid and joints you protect', 'خطتك وإجاباتك: العمر والطول والوزن والهدف والأطعمة التي تتجنبها والمفاصل التي تحميها'],
@@ -61,6 +67,10 @@ export default function PrivacyPage() {
       <h2 className="mt-12 text-xl font-semibold text-ink-900">{l('What an account keeps, only if you sign in', 'ما يُحفظ في الحساب، فقط إن سجّلت الدخول')}</h2>
       <ul className="mt-3">{ACCOUNT.map(([en, arText]) => <li key={en} className="border-t border-ink-100 py-3">{l(en, arText)}</li>)}</ul>
       <p className="mt-3">{l('We use it only to show it to you on your devices. We do not sell it, share it or advertise with it. Deleting the account from the account page removes all of it at once.', 'نستعمله فقط لنعرضه لك على أجهزتك. لا نبيعه ولا نشاركه ولا نستعمله في الإعلانات. وحذف الحساب من صفحة حسابي يزيله كله فوراً.')} <Link to="/account" className="font-medium text-ink-900 underline underline-offset-4">{l('My account', 'حسابي')}</Link></p>
+
+      <h2 id="cookies" className="mt-12 text-xl font-semibold text-ink-900">{l('Cookies', 'ملفات الكوكيز')}</h2>
+      <p className="mt-2">{l('We set no cookies until you press sign in with Google. After that there are only these three, all needed for the account to work. None are for ads or tracking, so there is nothing to accept or refuse. Signing out removes them.', 'لا نضع أي ملف كوكيز قبل أن تضغط تسجيل الدخول باستخدام Google. بعدها توجد هذه الثلاثة فقط، وكلها لازمة ليعمل الحساب. لا شيء منها للإعلانات أو التتبع، فلا يوجد ما تقبله أو ترفضه. وتسجيل الخروج يزيلها.')}</p>
+      <ul className="mt-3">{COOKIES.map(([name, en, arText]) => <li key={name} className="border-t border-ink-100 py-3"><bdi className="block font-medium text-ink-900">{name}</bdi>{l(en, arText)}</li>)}</ul>
 
       <h2 className="mt-12 text-xl font-semibold text-ink-900">{l('Who else your browser talks to', 'بمن يتصل متصفحك غيرنا')}</h2>
       <p className="mt-2">{l('Some pictures and videos come straight from other sites. Those sites see your internet address, as with any page you open.', 'بعض الصور والفيديوهات تأتي مباشرة من مواقع أخرى. تلك المواقع ترى عنوان اتصالك، كما في أي صفحة تفتحها.')}</p>

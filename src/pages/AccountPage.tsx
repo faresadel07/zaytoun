@@ -58,6 +58,7 @@ export default function AccountPage() {
         {[
           l('An account is a choice. The whole site works without one.', 'الحساب اختياري، والموقع كله يعمل بدونه.'),
           l('From Google we receive your name and email only. We never see your password.', 'نأخذ من Google اسمك وبريدك فقط، ولا نرى كلمة مرورك أبداً.'),
+          l('Signing in sets only the cookies needed to keep you signed in. None of them track you.', 'تسجيل الدخول يضع فقط ملفات الكوكيز اللازمة لتبقى داخل حسابك، ولا شيء منها يتتبعك.'),
           l('You can delete the account and everything in it at any time.', 'يمكنك حذف الحساب وكل ما فيه في أي وقت.'),
         ].map((x) => <li key={x} className="border-t border-ink-100 py-3">{x}</li>)}
       </ul>
