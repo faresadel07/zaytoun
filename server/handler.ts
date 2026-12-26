@@ -2,7 +2,7 @@ import type { DocumentSnapshot, Firestore } from 'firebase-admin/firestore';
 import { Timestamp } from 'firebase-admin/firestore';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { canonical, isObj, isPart, isRecord, MAX_BODY, MAX_PART, MAX_PARTS, type ErrorCode, type Part, type Patch, type Pull, type Records } from '../shared/account.js';
-import type { Google } from './google.js';
+import type { Google, Person } from './google.js';
 
 /** users/{uid}. Every request reads this one document, so it stays small. */
 export interface UserDoc {
@@ -103,6 +103,24 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   const giveSession = (id: string, device: string) => set.push(cookie(SESSION, `${id}.${device}.${sign(id, device)}`, YEAR), cookie('zaytoun-account', '1', YEAR, true));
   const endSession = () => set.push(cookie(SESSION, '', 0), cookie('zaytoun-account', '', 0, true));
 
+  /** Google has confirmed who this is: open the account, or make it, and remember this device. */
+  const letIn = async (person: Person) => {
+    if (!isUid(person.id)) throw new Error('unexpected account id');
+    const device = token(18);
+    const today = now.toISOString().slice(0, 10);
+    const about = { name: clean(person.name, 60), email: clean(person.email, 254) };
+    await db.runTransaction(async (tx) => {
+      const doc = await tx.get(userRef(person.id));
+      if (!doc.exists) {
+        tx.create(doc.ref, { ...about, at: Timestamp.fromDate(now), rev: 0, sessions: { [device]: today }, use: [0, 0] } satisfies UserDoc);
+        return;
+      }
+      const kept = Object.entries((doc.data() as UserDoc).sessions).sort(([, x], [, y]) => y.localeCompare(x)).slice(0, DEVICES - 1);
+      tx.update(doc.ref, { ...about, sessions: { ...Object.fromEntries(kept), [device]: today } });
+    });
+    giveSession(person.id, device);
+  };
+
   /** The person behind the cookie. A deleted account and a device that was signed out are different news. */
   const known = (doc: DocumentSnapshot, device: string): UserDoc => {
     const user = doc.data() as UserDoc | undefined;
@@ -142,21 +160,20 @@ export async function handle(req: Request, env: Env): Promise<Response> {
         if (typeof flow.state !== 'string' || flow.state !== url.searchParams.get('state')) return go(session() ? `${back}?signin=ok` : `${back}?signin=failed`);
         if (!code || typeof flow.verifier !== 'string') return go(`${back}?signin=${url.searchParams.get('error') === 'access_denied' ? 'cancelled' : 'failed'}`);
         const person = await env.google.person(code, flow.verifier, `${env.origin}/api/auth/callback`);
-        if (!isUid(person.id)) throw new Error('unexpected account id');
-        const device = token(18);
-        const today = now.toISOString().slice(0, 10);
-        const about = { name: clean(person.name, 60), email: clean(person.email, 254) };
-        await db.runTransaction(async (tx) => {
-          const doc = await tx.get(userRef(person.id));
-          if (!doc.exists) {
-            tx.create(doc.ref, { ...about, at: Timestamp.fromDate(now), rev: 0, sessions: { [device]: today }, use: [0, 0] } satisfies UserDoc);
-            return;
-          }
-          const kept = Object.entries((doc.data() as UserDoc).sessions).sort(([, x], [, y]) => y.localeCompare(x)).slice(0, DEVICES - 1);
-          tx.update(doc.ref, { ...about, sessions: { ...Object.fromEntries(kept), [device]: today } });
-        });
-        giveSession(person.id, device);
+        await letIn(person);
         return go(`${back}?signin=ok`);
+      }
+
+      // The small box from Google that already shows the person's email. The page passes on what it returns.
+      case 'POST /auth/tap': {
+        visit(`in:${ip()}`, 40, now);
+        if (!req.headers.get('content-type')?.startsWith('application/json')) return fail(400, 'bad_request');
+        const text = await req.text();
+        let b: unknown;
+        try { b = JSON.parse(text.slice(0, 8000)); } catch { return fail(400, 'bad_request'); }
+        if (!isObj(b) || typeof b.credential !== 'string') return fail(400, 'bad_request');
+        await letIn(await env.google.vouched(b.credential, `${env.origin}/api/auth/callback`));
+        return json({ ok: true });
       }
 
       case 'POST /auth/out': {

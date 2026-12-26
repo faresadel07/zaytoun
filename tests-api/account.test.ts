@@ -89,6 +89,35 @@ test('the request to Google carries PKCE, and its answer is traded once', async 
   vi.unstubAllGlobals();
 });
 
+test('the suggestion from Google: same account, same cookies, nothing forged', async () => {
+  const tap = (body: unknown, headers: Record<string, string> = { origin: ORIGIN }) => call('POST', '/auth/tap', '', body, headers);
+  const a = await tap({ credential: 'ok.Faris' });
+  expect(a.status).toBe(200);
+  expect(a.res.headers.getSetCookie().find((c) => c.startsWith('__Host-zaytoun='))).toMatch(/HttpOnly; Secure$/);
+  await signIn('Faris');
+  const users = await db.collection('users').get();
+  expect(users.docs.map((d) => [d.id, Object.keys((d.data() as UserDoc).sessions).length])).toEqual([[uid('Faris'), 2]]);
+  expect(await sync(new Phone(), jar(a.res))).toBe('saved');
+  expect((await tap({ credential: 'ok.Faris' }, { origin: 'https://evil.example' })).status).toBe(403);
+  expect((await tap({ credential: 'ok.Faris' }, { 'sec-fetch-site': 'cross-site' })).status).toBe(403);
+  for (const bad of ['', '[]', 'null', { credential: 5 }, {}]) expect((await tap(bad)).status).toBe(400);
+  const forged = await tap({ credential: 'nope' });
+  expect([forged.status, forged.res.headers.getSetCookie()]).toEqual([503, []]);
+});
+
+test('a token made for another site never reaches Firebase', async () => {
+  const google = createGoogle({ clientId: 'ours', clientSecret: 'hidden', apiKey: 'key' }, () => Promise.reject(new Error('unused')));
+  const asked: string[] = [];
+  vi.stubGlobal('fetch', (url: string) => { asked.push(url); return Promise.resolve(Response.json({ localId: 'person1', displayName: 'Mona', email: 'm@example.com' })); });
+  try {
+    const made = (aud: unknown) => `h.${Buffer.from(JSON.stringify({ aud })).toString('base64url')}.s`;
+    for (const bad of ['', 'x', 'a.b.c', made('theirs'), made(['ours']), `h.${Buffer.from('null').toString('base64url')}.s`]) await expect(google.vouched(bad, 'back')).rejects.toThrow('another site');
+    expect(asked).toEqual([]);
+    expect(await google.vouched(made('ours'), 'back')).toEqual({ id: 'person1', name: 'Mona', email: 'm@example.com' });
+    expect(asked).toHaveLength(1);
+  } finally { vi.unstubAllGlobals(); }
+});
+
 test('nothing without a cookie, with a forged one, or from another site', async () => {
   const { token } = await signIn('Faris');
   const [id, device, mac] = /__Host-zaytoun=([^;]+)/.exec(token)![1].split('.');

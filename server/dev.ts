@@ -16,6 +16,7 @@ export function localFirestore(): Firestore {
 export const pretend = (person: () => string): Google => ({
   page: ({ state, back }) => `${back}?${new URLSearchParams({ state, code: person() })}`,
   person: (code) => Promise.resolve({ id: `dev${Buffer.from(code).toString('hex')}`, name: code, email: 'someone@example.com' }),
+  vouched: (token) => (token.startsWith('ok.') ? pretend(person).person(token.slice(3), '', '') : Promise.reject(new Error('forged'))),
   forget: () => Promise.resolve(),
 });
 

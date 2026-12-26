@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { engine, setAccount, useAccount, type PlanGlance } from '../account/state';
 import type { Side } from '../account/records';
+import { suggest } from '../account/suggest';
 import { goalName, useL } from '../coach/ui/names';
 import { Sheet } from './Sheet';
 
@@ -38,21 +39,38 @@ export default function AccountGate() {
   const [params, setParams] = useSearchParams();
   const came = params.get('signin');
   const [news, setNews] = useState<string | null>(null);
+  /** Someone who just signed out is not asked to come straight back. */
+  const [stranger] = useState(!signed);
 
   useEffect(() => { if (signed) void engine().then((e) => e.start()).catch(() => setAccount({ status: 'waiting' })); }, [signed]);
+  useEffect(() => {
+    if (signed || !stranger) return;
+    return suggest((ok) => {
+      if (ok) setAccount({ signed: true, status: 'loading' });
+      setNews(ok ? 'in' : 'refused');
+    });
+  }, [signed, stranger]);
+  useEffect(() => {
+    if (news !== 'in') return;
+    const t = window.setTimeout(() => setNews(null), 6000);
+    return () => window.clearTimeout(t);
+  }, [news]);
   if (came && came !== news) setNews(came);
   useEffect(() => {
     if (came) setParams((p) => { p.delete('signin'); return p; }, { replace: true });
   }, [came, setParams]);
 
-  const line = news === 'failed' ? l('Signing in did not work. Please try again.', 'لم يكتمل الدخول. حاول مرة أخرى.')
-    : news === 'cancelled' ? l('You left before signing in. Nothing changed.', 'خرجت قبل إكمال الدخول. لم يتغير شيء.')
-      : status === 'old' ? l('Zaytoun was updated on another device of yours.', 'تحدّث زيتون على جهازك الآخر.') : '';
+  // They pressed Google's box from anywhere on the page, so the answer must be seen from there.
+  const here = news === 'in' || news === 'refused';
+  const line = news === 'failed' || news === 'refused' ? l('Signing in did not work. Please try again.', 'لم يكتمل الدخول. حاول مرة أخرى.')
+    : news === 'in' ? l('You are signed in. Your plan and saved recipes are kept in your account.', 'دخلت إلى حسابك. خطتك ووصفاتك المحفوظة تُحفظ فيه.')
+      : news === 'cancelled' ? l('You left before signing in. Nothing changed.', 'خرجت قبل إكمال الدخول. لم يتغير شيء.')
+        : status === 'old' ? l('Zaytoun was updated on another device of yours.', 'تحدّث زيتون على جهازك الآخر.') : '';
 
   return (
     <>
       {line && (
-        <p role="status" className="flex min-h-11 items-center justify-center gap-2 bg-ink-900 px-4 text-[15px] text-cream-50">
+        <p role="status" className={`flex min-h-11 items-center justify-center gap-2 bg-ink-900 px-4 text-[15px] text-cream-50 ${here ? 'fixed inset-x-0 top-0 z-[60] pt-[env(safe-area-inset-top)]' : ''}`}>
           {line}
           {status === 'old' && !news ? <button type="button" onClick={() => window.location.reload()} className="h-11 px-2 font-medium underline underline-offset-4">{l('Reload', 'أعد التحميل')}</button>
             : <button type="button" onClick={() => setNews(null)} aria-label={l('Close', 'إغلاق')} className="grid h-11 w-11 place-items-center"><X className="h-4 w-4" /></button>}

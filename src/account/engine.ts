@@ -128,7 +128,8 @@ function touched() {
 
 let started = false;
 export function start() {
-  if (started) return;
+  // Signed in again without opening the page anew.
+  if (started) { void sync(); return; }
   started = true;
   subscribeCoach(touched);
   subscribeShorts(touched);
