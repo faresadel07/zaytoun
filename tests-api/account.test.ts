@@ -102,6 +102,18 @@ test('the suggestion from Google: same account, same cookies, nothing forged', a
   expect((await tap({ credential: 'ok.Faris' }, { 'sec-fetch-site': 'cross-site' })).status).toBe(403);
   for (const bad of ['', '[]', 'null', { credential: 5 }, {}]) expect((await tap(bad)).status).toBe(400);
   expect([(await tap({ credential: 'ok.Faris' })).status, (await tap({ credential: 'ok.Faris#2' })).status]).toEqual([401, 200]);
+  // Not after signing out, and not after deleting the account either.
+  expect((await call('POST', '/auth/out', jar(a.res), undefined, { origin: ORIGIN })).status).toBe(200);
+  expect((await tap({ credential: 'ok.Faris' })).status).toBe(401);
+  expect((await call('GET', '/sync', jar(a.res))).status).toBe(401);
+  const b = await tap({ credential: 'ok.Faris#3' });
+  expect((await call('DELETE', '/account', jar(b.res), undefined, { origin: ORIGIN })).status).toBe(200);
+  expect((await tap({ credential: 'ok.Faris#3' })).status).toBe(401);
+  // The same token twice at one moment lets one in.
+  expect((await Promise.all([1, 2, 3].map(() => tap({ credential: 'ok.Faris#4' })))).map((x) => x.status).sort()).toEqual([200, 401, 401]);
+  now = new Date(now.getTime() + 20 * 60_000);
+  await tap({ credential: 'ok.Faris#5' });
+  expect((await db.collection('spent').get()).size).toBe(1);
   const forged = await tap({ credential: 'nope' });
   expect([forged.status, forged.res.headers.getSetCookie()]).toEqual([503, []]);
 });

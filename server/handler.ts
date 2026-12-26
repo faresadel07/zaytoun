@@ -18,6 +18,9 @@ export interface UserDoc {
 }
 /** users/{uid}/parts/{part}. `rev` is the change that last touched it. */
 export interface PartDoc { rev: number; built: number; records: Records }
+/** spent/{fingerprint of a token}: when it opened an account. Kept past sign-out and deletion, until the token is too old to work. */
+export interface SpentDoc { at: Timestamp }
+const SPENT_FOR = 15 * 60_000;
 
 export interface Env {
   db: Firestore;
@@ -106,21 +109,28 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   /** Google has confirmed who this is: open the account, or make it, and remember this device. */
   const letIn = async (person: Person) => {
     if (!isUid(person.id)) throw new Error('unexpected account id');
-    const device = person.once ?? token(18);
+    const device = token(18);
+    const spent = person.once ? db.collection('spent').doc(person.once) : null;
     const today = now.toISOString().slice(0, 10);
     const about = { name: clean(person.name, 60), email: clean(person.email, 254) };
     await db.runTransaction(async (tx) => {
-      const doc = await tx.get(userRef(person.id));
+      const [doc, used] = await Promise.all([tx.get(userRef(person.id)), spent && tx.get(spent)]);
+      if (used?.exists) return fail(401, 'unauthorized');
+      if (spent) tx.create(spent, { at: Timestamp.fromDate(now) } satisfies SpentDoc);
       if (!doc.exists) {
         tx.create(doc.ref, { ...about, at: Timestamp.fromDate(now), rev: 0, sessions: { [device]: today }, use: [0, 0] } satisfies UserDoc);
         return;
       }
-      const { sessions } = doc.data() as UserDoc;
-      if (sessions[device]) return fail(401, 'unauthorized');
-      const kept = Object.entries(sessions).sort(([, x], [, y]) => y.localeCompare(x)).slice(0, DEVICES - 1);
+      const kept = Object.entries((doc.data() as UserDoc).sessions).sort(([, x], [, y]) => y.localeCompare(x)).slice(0, DEVICES - 1);
       tx.update(doc.ref, { ...about, sessions: { ...Object.fromEntries(kept), [device]: today } });
     });
     giveSession(person.id, device);
+    if (!spent) return;
+    // Tidying up. If it fails, the next sign-in does it.
+    try {
+      const old = await db.collection('spent').where('at', '<', Timestamp.fromMillis(now.getTime() - SPENT_FOR)).limit(20).get();
+      await Promise.all(old.docs.map((d) => d.ref.delete()));
+    } catch (error) { console.error('tidying failed:', (error as Error).message); }
   };
 
   /** The person behind the cookie. A deleted account and a device that was signed out are different news. */
