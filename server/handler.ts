@@ -106,7 +106,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   /** Google has confirmed who this is: open the account, or make it, and remember this device. */
   const letIn = async (person: Person) => {
     if (!isUid(person.id)) throw new Error('unexpected account id');
-    const device = token(18);
+    const device = person.once ?? token(18);
     const today = now.toISOString().slice(0, 10);
     const about = { name: clean(person.name, 60), email: clean(person.email, 254) };
     await db.runTransaction(async (tx) => {
@@ -115,7 +115,9 @@ export async function handle(req: Request, env: Env): Promise<Response> {
         tx.create(doc.ref, { ...about, at: Timestamp.fromDate(now), rev: 0, sessions: { [device]: today }, use: [0, 0] } satisfies UserDoc);
         return;
       }
-      const kept = Object.entries((doc.data() as UserDoc).sessions).sort(([, x], [, y]) => y.localeCompare(x)).slice(0, DEVICES - 1);
+      const { sessions } = doc.data() as UserDoc;
+      if (sessions[device]) return fail(401, 'unauthorized');
+      const kept = Object.entries(sessions).sort(([, x], [, y]) => y.localeCompare(x)).slice(0, DEVICES - 1);
       tx.update(doc.ref, { ...about, sessions: { ...Object.fromEntries(kept), [device]: today } });
     });
     giveSession(person.id, device);

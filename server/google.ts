@@ -1,6 +1,7 @@
 import type { Auth } from 'firebase-admin/auth';
+import { createHash } from 'node:crypto';
 
-export interface Person { id: string; name: string; email: string }
+export interface Person { id: string; name: string; email: string; /** Names the token this came from, so that it opens the account only once. */ once?: string }
 export interface Google {
   /** Where the person is sent to choose their account. */
   page(ask: { state: string; challenge: string; back: string }): string;
@@ -22,15 +23,18 @@ async function post(url: string, body: URLSearchParams | string): Promise<Record
   });
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (res.ok) return data;
-  // Google names the reason in `error`; nothing secret is in it.
+  // Only the name of the reason: what follows it may quote the person's token, and this ends up in the log.
   const why = typeof data.error === 'string' ? data.error : (data.error as { message?: string } | undefined)?.message;
-  throw new Error(`${new URL(url).host} said ${res.status} ${why ?? ''}`);
+  throw new Error(`${new URL(url).host} said ${res.status} ${/^\w{1,60}/.exec(String(why ?? ''))?.[0] ?? ''}`);
 }
 const text = (v: unknown) => (typeof v === 'string' ? v : '');
 
-function audience(token: string): unknown {
-  try { return (JSON.parse(Buffer.from(token.split('.')[1] ?? '', 'base64url').toString()) as { aud?: unknown } | null)?.aud; } catch { return undefined; }
+/** Not to be believed before Firebase has checked the signature. */
+function claims(token: string): { aud?: unknown; iat?: unknown } {
+  try { return (JSON.parse(Buffer.from(token.split('.')[1] ?? '', 'base64url').toString()) as { aud?: unknown; iat?: unknown } | null) ?? {}; } catch { return {}; }
 }
+/** Google makes the token when the person presses, so an old one was kept by somebody. */
+const FRESH = 5 * 60;
 
 /** The standard code flow with PKCE. Firebase then checks Google's token itself and keeps the account. */
 export function createGoogle(keys: GoogleKeys, auth: () => Promise<Auth>): Google {
@@ -56,8 +60,12 @@ export function createGoogle(keys: GoogleKeys, auth: () => Promise<Auth>): Googl
     },
     async vouched(token, back) {
       // Firebase checks Google's signature. A token made for another site is refused here first.
-      if (audience(token) !== keys.clientId) throw new Error('the token is for another site');
-      return enter(token, back);
+      const { aud, iat } = claims(token);
+      if (aud !== keys.clientId) throw new Error('the token is for another site');
+      if (typeof iat !== 'number' || Math.abs(Date.now() / 1000 - iat) > FRESH) throw new Error('the token is old');
+      // Without the signature, which can be written in more than one way.
+      const once = createHash('sha256').update(token.split('.').slice(0, 2).join('.')).digest('base64url').slice(0, 24);
+      return { ...(await enter(token, back)), once };
     },
     async forget(id) {
       try {

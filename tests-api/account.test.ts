@@ -101,6 +101,7 @@ test('the suggestion from Google: same account, same cookies, nothing forged', a
   expect((await tap({ credential: 'ok.Faris' }, { origin: 'https://evil.example' })).status).toBe(403);
   expect((await tap({ credential: 'ok.Faris' }, { 'sec-fetch-site': 'cross-site' })).status).toBe(403);
   for (const bad of ['', '[]', 'null', { credential: 5 }, {}]) expect((await tap(bad)).status).toBe(400);
+  expect([(await tap({ credential: 'ok.Faris' })).status, (await tap({ credential: 'ok.Faris#2' })).status]).toEqual([401, 200]);
   const forged = await tap({ credential: 'nope' });
   expect([forged.status, forged.res.headers.getSetCookie()]).toEqual([503, []]);
 });
@@ -110,11 +111,14 @@ test('a token made for another site never reaches Firebase', async () => {
   const asked: string[] = [];
   vi.stubGlobal('fetch', (url: string) => { asked.push(url); return Promise.resolve(Response.json({ localId: 'person1', displayName: 'Mona', email: 'm@example.com' })); });
   try {
-    const made = (aud: unknown) => `h.${Buffer.from(JSON.stringify({ aud })).toString('base64url')}.s`;
+    const made = (aud: unknown, age = 0) => `h.${Buffer.from(JSON.stringify({ aud, iat: Math.floor(Date.now() / 1000) - age })).toString('base64url')}.s`;
     for (const bad of ['', 'x', 'a.b.c', made('theirs'), made(['ours']), `h.${Buffer.from('null').toString('base64url')}.s`]) await expect(google.vouched(bad, 'back')).rejects.toThrow('another site');
+    await expect(google.vouched(made('ours', 900), 'back')).rejects.toThrow('old');
     expect(asked).toEqual([]);
-    expect(await google.vouched(made('ours'), 'back')).toEqual({ id: 'person1', name: 'Mona', email: 'm@example.com' });
+    expect(await google.vouched(made('ours'), 'back')).toEqual({ once: expect.stringMatching(/^[\w-]{24}$/) as string, id: 'person1', name: 'Mona', email: 'm@example.com' });
     expect(asked).toHaveLength(1);
+    vi.stubGlobal('fetch', () => Promise.resolve(Response.json({ error: { message: 'INVALID_IDP_RESPONSE : bad token h.private.s' } }, { status: 400 })));
+    await expect(google.vouched(made('ours'), 'back')).rejects.toThrow(/said 400 INVALID_IDP_RESPONSE$/);
   } finally { vi.unstubAllGlobals(); }
 });
 
