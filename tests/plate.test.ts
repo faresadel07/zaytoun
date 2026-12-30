@@ -7,7 +7,8 @@ import { total } from '../src/scan/photo';
 
 const ORIGIN = 'https://www.zaytoun.online';
 const JPEG = new Uint8Array(2000); JPEG.set([0xff, 0xd8]);
-const food = (x: object = {}) => ({ name: 'white rice', ar: 'أرز أبيض', grams: 162, kcal: 130, protein: 2.7, carbs: 28, fat: 0.3, ...x });
+const food = ({ kcal = 130, protein = 2.7, carbs = 28, fat = 0.3, ...x }: Partial<Record<'kcal' | 'protein' | 'carbs' | 'fat', number>> & { name?: string; ar?: string; grams?: number } = {}) =>
+  ({ name: 'white rice', ar: 'أرز أبيض', grams: 162, kcal_per_100g: kcal, protein_per_100g: protein, carbs_per_100g: carbs, fat_per_100g: fat, ...x });
 const says = (content: string, status = 200) => vi.fn(() => Promise.resolve(new Response(status === 200 ? JSON.stringify({ choices: [{ message: { content } }] }) : content, { status })));
 let n = 0;
 const send = (o: { fetch?: unknown; body?: Uint8Array; origin?: string; type?: string; method?: string; who?: string; now?: number; token?: string } = {}) => plate(
@@ -70,11 +71,22 @@ describe('the photo endpoint', () => {
 
 describe('what the model says', () => {
   it('is dropped when it makes no sense', () => {
-    expect(readAnswer(JSON.stringify({ foods: [food({ grams: -5 }), food({ kcal: 5000 }), food({ protein: 90, carbs: 90 }), food({ name: '' }), 'x', food()] }))).toHaveLength(1);
+    expect(readAnswer(JSON.stringify({ foods: [food({ grams: -5 }), food({ kcal: 99999 }), food({ name: 'zzqx', grams: 100, protein: 90, carbs: 90 }), food({ name: '' }), 'x', food()] }))).toHaveLength(1);
     expect(readAnswer('sorry')).toBeNull();
     expect(readAnswer(`\`\`\`json\n${JSON.stringify({ foods: [food()] })}\n\`\`\``)).toHaveLength(1);
   });
   it('cannot carry markup', () => expect(readAnswer(JSON.stringify({ foods: [food({ name: '<b>zzqx</b>' })] }))![0].en).not.toMatch(/[<>]/));
+  it('turns dry rice into cooked rice, and names dishes in Arabic', () => {
+    const read = (x: Parameters<typeof food>[0]) => readAnswer(JSON.stringify({ foods: [food(x)] }))![0];
+    expect(read({ name: 'spiced rice', kcal: 360, protein: 7, carbs: 75, fat: 3 }).per100[0]).toBeLessThan(200);
+    expect(read({ name: 'rice cakes', kcal: 390, protein: 8, carbs: 82, fat: 3 }).per100[0]).toBeGreaterThan(330);
+    expect(read({ name: 'boiled eggs', grams: 200, kcal: 312, protein: 25, carbs: 2, fat: 22 }).per100[0]).toBeLessThan(180);
+    expect(read({ name: 'Mansaf', ar: 'mansaf' }).ar).toBe('منسف');
+  });
+  it('understands values given for the whole portion', () => {
+    const [f] = readAnswer(JSON.stringify({ foods: [food({ name: 'mansaf', grams: 600, kcal: 1860, protein: 90, carbs: 210, fat: 84 })] }))!;
+    expect(f).toMatchObject({ grams: 600, from: 'table', per100: [169, 9, 16, 7.6] });
+  });
   it('corrects energy that does not match the macros', () => expect(readAnswer(JSON.stringify({ foods: [food({ name: 'zzqx', kcal: 600, protein: 10, carbs: 10, fat: 1 })] }))![0].per100[0]).toBe(89));
 });
 

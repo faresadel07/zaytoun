@@ -28,6 +28,7 @@ export default function ScanPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Failure | null>(null);
   const [foods, setFoods] = useState<Row[] | null>(null);
+  const [part, setPart] = useState(1);
   const [mine] = useState(hasPlan);
   const job = useRef<AbortController | null>(null);
   const next = useRef(0);
@@ -44,7 +45,7 @@ export default function ScanPage() {
     job.current?.abort();
     const mineNow = new AbortController();
     job.current = mineNow;
-    setBusy(true); setError(null); setFoods(null); setPicture(null);
+    setBusy(true); setError(null); setFoods(null); setPicture(null); setPart(1);
     let small: Blob;
     try { small = await shrink(file); } catch { if (!mineNow.signal.aborted) { setBusy(false); setError('bad_photo'); } return; }
     if (mineNow.signal.aborted) return;
@@ -57,7 +58,7 @@ export default function ScanPage() {
 
   const grams = (key: number, g: number) => setFoods((list) => list && list.map((f) => (f.key === key ? { ...f, grams: Math.min(MOST, Math.max(0, g)) } : f)));
   const drop = (key: number) => setFoods((list) => list && list.filter((f) => f.key !== key));
-  const sum = total(foods ?? []);
+  const sum = total(foods ?? [], part);
   const square = 'grid h-11 w-11 flex-none place-items-center text-ink-700 hover:bg-cream-100';
 
   const pickers = (
@@ -112,6 +113,12 @@ export default function ScanPage() {
                   <div key={name} className="flex flex-col-reverse bg-cream-50 px-3 py-3"><dt className="text-[13px] text-ink-500">{name}</dt><dd className="text-2xl font-semibold tabular-nums">{Math.round(n)}</dd></div>
                 ))}
               </dl>
+              <h2 id="part" className="mt-7 text-lg font-semibold">{l('How much of it did you eat?', 'كم أكلت منه؟')}</h2>
+              <div role="radiogroup" aria-labelledby="part" className="mt-3 grid grid-cols-4 border border-ink-200">
+                {([[1, l('All', 'كله')], [0.5, l('Half', 'نصفه')], [1 / 3, l('A third', 'ثلثه')], [0.25, l('A quarter', 'ربعه')]] as const).map(([v, name]) => (
+                  <button key={name} type="button" role="radio" aria-checked={part === v} onClick={() => setPart(v)} className={`h-11 border-e border-ink-200 text-[15px] last:border-e-0 ${part === v ? 'bg-sage-600 font-semibold text-white' : 'text-ink-700 hover:bg-cream-100'}`}>{name}</button>
+                ))}
+              </div>
               <h2 className="mt-7 text-lg font-semibold">{l('Correct the amounts', 'صحّح الكميات')}</h2>
               <ul className="mt-2 border-t border-ink-100">
                 {foods.map((f) => {
@@ -135,10 +142,10 @@ export default function ScanPage() {
               </ul>
               <button type="button" onClick={() => setFoods([...foods, row(OIL)])} className="mt-1 inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-sage-600 hover:text-sage-700"><Plus aria-hidden className="h-4 w-4" />{l('Cooked with oil? Add a tablespoon', 'مطبوخ بزيت أو سمن؟ أضف ملعقة')}</button>
               <div className="mt-6">
-                {mine ? <Suspense fallback={<div className="h-12 bg-cream-200" />}><AddToDay foods={foods} /></Suspense>
+                {mine ? <Suspense fallback={<div className="h-12 bg-cream-200" />}><AddToDay foods={foods} part={part} /></Suspense>
                   : <Link to="/plan" className="btn-primary w-full">{l('Make a plan that counts it', 'اصنع خطة تحسبه لك')}</Link>}
               </div>
-              <p className="mt-5 text-[14px] leading-relaxed text-ink-500">{l('An estimate. A photo does not show the oil and sugar inside, so the real number can differ clearly. Check the ingredients yourself if you have an allergy.', 'هذا تقدير. الصورة لا تُظهر الزيت والسكر داخل الأكل، فقد يختلف الرقم الحقيقي بوضوح. وإن كانت عندك حساسية فتأكد من المكونات بنفسك.')}</p>
+              <p className="mt-5 text-[14px] leading-relaxed text-ink-500">{l('An estimate. A photo does not show the oil and sugar inside, so the real number is often a quarter higher or lower. Check the ingredients yourself if you have an allergy.', 'هذا تقدير. الصورة لا تُظهر الزيت والسكر داخل الأكل، فقد يزيد الرقم الحقيقي أو ينقص نحو الربع، وأحيانًا أكثر. وإن كانت عندك حساسية فتأكد من المكونات بنفسك.')}</p>
             </div>
           )}
         </div>

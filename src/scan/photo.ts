@@ -56,6 +56,6 @@ export async function readPlate(photo: Blob, signal: AbortSignal): Promise<{ foo
   }
 }
 
-/** Energy, protein, carbohydrate and fat of everything on the plate. */
-export const total = (foods: Pick<PlateFood, 'grams' | 'per100'>[]): Per100 =>
-  foods.reduce<Per100>((sum, f) => sum.map((n, i) => n + (f.per100[i] * f.grams) / 100) as Per100, [0, 0, 0, 0]);
+/** Energy, protein, carbohydrate and fat of the plate, or of the part of it that was eaten. */
+export const total = (foods: Pick<PlateFood, 'grams' | 'per100'>[], part = 1): Per100 =>
+  foods.reduce<Per100>((sum, f) => sum.map((n, i) => n + (f.per100[i] * f.grams * part) / 100) as Per100, [0, 0, 0, 0]);

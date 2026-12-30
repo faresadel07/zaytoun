@@ -15,6 +15,8 @@ Koshari|150|5.2|26|3
 Chicken shawarma sandwich|218|13.6|19|9.5
 Beef shawarma sandwich|235|13|19|11.8
 Shawarma meat|210|24|3|11
+Falafel|333|13.3|31.8|17.8
+Manousheh|300|9|34|14
 Zaatar manousheh|300|7|37|13.5
 Cheese manousheh|282|12|29|13
 Lahm bi ajeen|245|11|28|10

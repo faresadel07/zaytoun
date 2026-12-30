@@ -9,14 +9,14 @@ import { total } from './photo';
 const tenth = (n: number) => Math.round(n * 10) / 10;
 
 /** Writes the plate into today, and the rest of the day changes around it. */
-export default function AddToDay({ foods }: { foods: PlateFood[] }) {
+export default function AddToDay({ foods, part }: { foods: PlateFood[]; part: number }) {
   const s = useCoach();
   const go = useNavigate();
   const { ar, l } = useL();
   if (!s) return null;
   const add = () => {
     const today = isoDay();
-    const [kcal, protein, carbs, fat] = total(foods);
+    const [kcal, protein, carbs, fat] = total(foods, part);
     const name = [...foods.map((f) => (ar ? f.ar : f.en)).slice(0, 3).join(ar ? '، ' : ', ')].slice(0, 110).join('');
     changeToday(today, new Date().getDay(), { extras: [...(s.extras?.[today] ?? []), { id: PHOTO, n: 1, name, kcal: Math.min(5000, Math.round(kcal)), protein: Math.min(1000, tenth(protein)), carbs: Math.min(1000, tenth(carbs)), fat: Math.min(1000, tenth(fat)) }] });
     void go('/plan');
