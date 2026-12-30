@@ -54,6 +54,13 @@ describe('the photo endpoint', () => {
     expect((await send({ who: 'b', now: 20 })).status).toBe(200);
     expect((await send({ who: 'a', now: 700_000 })).status).toBe(200);
   });
+  it('does not forget a busy visitor when many others come', async () => {
+    const at = 1e9;
+    for (let i = 0; i < 4990; i++) await send({ who: `crowd${i}`, now: at });
+    for (let i = 0; i < 10; i++) await send({ who: 'busy', now: at });
+    for (let i = 0; i < 100; i++) await send({ who: `late${i}`, now: at });
+    expect((await send({ who: 'busy', now: at + 1 })).status).toBe(429);
+  }, 60_000);
   it('knows its own address, also after the rewrite', () => {
     expect(isPlate(new Request(`${ORIGIN}/api/index?path=plate`))).toBe(true);
     expect(isPlate(new Request(`${ORIGIN}/api/plate`))).toBe(true);

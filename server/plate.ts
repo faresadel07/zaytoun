@@ -61,14 +61,21 @@ export function readAnswer(text: string): PlateFood[] | null {
   });
 }
 
-/** Kept in memory. The free allowance itself is the real limit; this shares it out more fairly. */
+/**
+ * Kept in memory, so each running copy of the function counts for itself. The free
+ * allowance is the real limit, and past it Cloudflare refuses instead of charging:
+ * the most anyone can do is use up the photos of one day.
+ */
 const visits = new Map<string, number[]>();
+const MOST_VISITORS = 5000;
 const TEN_MINUTES = 600_000; const DAY = 86_400_000;
 function mayAsk(who: string, now: number): boolean {
-  if (visits.size > 5000) visits.clear();
   const past = (visits.get(who) ?? []).filter((t) => now - t < DAY);
   if (past.length >= 40 || past.filter((t) => now - t < TEN_MINUTES).length >= 10) return false;
+  // Newest last, so making room forgets whoever has been away the longest, never everyone.
+  visits.delete(who);
   visits.set(who, [...past, now]);
+  if (visits.size > MOST_VISITORS) visits.delete(visits.keys().next().value!);
   return true;
 }
 
