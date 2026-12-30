@@ -38,7 +38,7 @@ export function localApi(): Plugin {
         const env = loadEnv('development', process.cwd(), 'CLOUDFLARE_');
         const photo = await read(req);
         const answer = await plate(
-          new Request('http://localhost/api/plate', { method: req.method, headers: { 'content-type': req.headers['content-type'] ?? '', 'x-forwarded-for': 'local', origin: req.headers.origin ?? '' }, body: photo.length ? new Uint8Array(photo) : undefined }),
+          new Request('http://localhost/api/plate', { method: req.method, headers: { 'content-type': req.headers['content-type'] ?? '', 'x-forwarded-for': 'local', 'x-note': String(req.headers['x-note'] ?? ''), origin: req.headers.origin ?? '' }, body: photo.length ? new Uint8Array(photo) : undefined }),
           { account: env.CLOUDFLARE_ACCOUNT_ID, token: env.CLOUDFLARE_AI_TOKEN, origins: [`http://${req.headers.host}`] },
         );
         res.writeHead(answer.status, Object.fromEntries(answer.headers)).end(await answer.text());

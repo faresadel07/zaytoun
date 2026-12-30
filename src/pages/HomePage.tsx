@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChefHat, Droplets, Film, GlassWater, GraduationCap, MapPin, Newspaper, Star, Tv, Zap, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Camera, ChefHat, Droplets, Film, GlassWater, GraduationCap, MapPin, Newspaper, Star, Tv, Zap, type LucideIcon } from 'lucide-react';
 import { EXAMPLE, exampleDay, nowIn } from '../components/home/day';
+import PlateDemo from '../components/home/PlateDemo';
 import Stage from '../components/home/Stage';
 import { useAccount } from '../account/state';
 import { useTranslation } from '../i18n';
@@ -64,9 +65,12 @@ export default function HomePage() {
           <div className="mt-4 grid grid-cols-2 gap-3 md:max-w-md">
             <Link to="/plan" className="btn-light">{l('Make my plan', 'اصنع خطتي')}</Link>
             <Link to="/recipes" className="btn-ghost">{l('Browse recipes', 'تصفح الوصفات')}</Link>
+            <Link to="/scan" className="btn-primary col-span-2"><Camera aria-hidden className="h-5 w-5" />{l('Photograph your meal, see its calories', 'صوّر وجبتك واعرف سعراتها')}</Link>
           </div>
         </Stage>
       )}
+
+      <PlateDemo />
 
       {!mine && (
         <Section title={l('A few questions, two schedules', 'أسئلة قصيرة، وجدولان لك')}>

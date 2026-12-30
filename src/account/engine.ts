@@ -154,7 +154,7 @@ export function choose(side: Side) {
   return sync();
 }
 
-const wipe = () => { quiet.write({ coach: null, cards: null, shorts: null }); device.writeMeta(null); localStorage.removeItem('zaytoun:search:recent'); };
+const wipe = () => { quiet.write({ coach: null, cards: null, shorts: null }); device.writeMeta(null); localStorage.removeItem('zaytoun:search:recent'); localStorage.removeItem('zaytoun:plates:v1'); };
 
 /** Whether this device holds something the account does not. Without a record of an account, all of it. */
 const unsaved = () => Object.keys(changes(toParts(device.read()), device.readMeta()?.shadow ?? {})).length > 0;

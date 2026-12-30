@@ -185,7 +185,7 @@ html[lang='ar'] :is(h1, h2, h3, h4) * {
   content: ''; position: absolute; inset: 0;
   background: linear-gradient(rgb(19 17 15 / 0.55), transparent 22%, transparent 45%, rgb(19 17 15 / 0.7) 78%, #13110f 99%);
 }
-.stage-name { position: absolute; inset-inline: 1.25rem; bottom: 18.2rem; opacity: 0; transform: translateY(10px); transition: opacity 0.4s ease-out, transform 0.5s cubic-bezier(0.32, 0.72, 0, 1); }
+.stage-name { position: absolute; inset-inline: 1.25rem; bottom: 21.95rem; opacity: 0; transform: translateY(10px); transition: opacity 0.4s ease-out, transform 0.5s cubic-bezier(0.32, 0.72, 0, 1); }
 .stage-name.is-on { opacity: 1; transform: none; }
 .stage-words { position: absolute; inset-inline: 1.25rem; bottom: 0.75rem; }
 .stage-fill { transform-origin: left; animation: stageFill linear both; }
@@ -196,7 +196,7 @@ html[lang='ar'] :is(h1, h2, h3, h4) * {
   .stage-photo { height: 60%; }
   .stage h1 { font-size: 1.6rem; }
   .stage h1 + p { display: none; }
-  .stage-name { bottom: 13.6rem; }
+  .stage-name { bottom: 17.35rem; }
 }
 @media (min-width: 1024px) {
   .stage { height: min(100svh, 900px); }

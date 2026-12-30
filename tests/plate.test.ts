@@ -3,7 +3,8 @@ import { lookUp } from '../server/foods';
 import { isPlate, plate, readAnswer } from '../server/plate';
 import { isRecord } from '../shared/account';
 import { extraMacros, validExtra } from '../src/coach/outside';
-import { total } from '../src/scan/photo';
+import { range, total } from '../src/scan/photo';
+import { dropPlate, keepPlate, PLATES_KEY, readPlates } from '../src/scan/plates';
 
 const ORIGIN = 'https://www.zaytoun.online';
 const JPEG = new Uint8Array(2000); JPEG.set([0xff, 0xd8]);
@@ -11,8 +12,8 @@ const food = ({ kcal = 130, protein = 2.7, carbs = 28, fat = 0.3, ...x }: Partia
   ({ name: 'white rice', ar: 'أرز أبيض', grams: 162, kcal_per_100g: kcal, protein_per_100g: protein, carbs_per_100g: carbs, fat_per_100g: fat, ...x });
 const says = (content: string, status = 200) => vi.fn(() => Promise.resolve(new Response(status === 200 ? JSON.stringify({ choices: [{ message: { content } }] }) : content, { status })));
 let n = 0;
-const send = (o: { fetch?: unknown; body?: Uint8Array; origin?: string; type?: string; method?: string; who?: string; now?: number; token?: string } = {}) => plate(
-  new Request(`${ORIGIN}/api/plate`, { method: o.method ?? 'POST', headers: { origin: o.origin ?? ORIGIN, 'content-type': o.type ?? 'image/jpeg', 'x-forwarded-for': o.who ?? `10.0.0.${n++}` }, body: o.method === 'GET' ? undefined : (o.body ?? JPEG) as BodyInit }),
+const send = (o: { fetch?: unknown; body?: Uint8Array; origin?: string; type?: string; method?: string; who?: string; now?: number; token?: string; note?: string } = {}) => plate(
+  new Request(`${ORIGIN}/api/plate`, { method: o.method ?? 'POST', headers: { origin: o.origin ?? ORIGIN, 'content-type': o.type ?? 'image/jpeg', 'x-forwarded-for': o.who ?? `10.0.0.${n++}`, ...(o.note !== undefined && { 'x-note': o.note }) }, body: o.method === 'GET' ? undefined : (o.body ?? JPEG) as BodyInit }),
   { account: 'acc', token: o.token ?? 'secret', origins: [ORIGIN], fetch: (o.fetch ?? says(JSON.stringify({ foods: [food()] }))) as typeof fetch, now: () => o.now ?? 0 },
 );
 
@@ -49,8 +50,29 @@ describe('the photo endpoint', () => {
     expect(await (await send({ token: '' })).json()).toEqual({ error: 'unavailable' });
     expect(logged.join()).not.toContain('secret');
   });
-  it('gives one visitor 10 photos in ten minutes', async () => {
-    for (let i = 0; i < 10; i++) expect((await send({ who: 'a', now: i })).status).toBe(200);
+  const write = (text: unknown, f: unknown) => send({ fetch: f, type: 'application/json', body: new TextEncoder().encode(JSON.stringify({ text })) });
+  const asked = (f: ReturnType<typeof says>) => (JSON.parse((f.mock.calls as unknown as [string, { body: string }][])[0][1].body) as { messages: { content: { type: string; text?: string }[] }[] }).messages[0].content;
+  it('reads a written meal without a photo', async () => {
+    const f = says(JSON.stringify({ foods: [food()] }));
+    expect((await write('صحن رز\n وكاسة شاي', f)).status).toBe(200);
+    expect(asked(f)).toHaveLength(1);
+    expect(asked(f)[0].text).toContain('"صحن رز وكاسة شاي"');
+  });
+  it('sends the words about a photo with it', async () => {
+    const f = says(JSON.stringify({ foods: [food()] }));
+    expect((await send({ fetch: f, note: encodeURIComponent('مقلي بالزيت') })).status).toBe(200);
+    expect(asked(f).map((c) => c.type)).toEqual(['image_url', 'text']);
+    expect(asked(f)[1].text).toContain('"مقلي بالزيت"');
+  });
+  it('refuses words that are empty, too long or broken, without asking the model', async () => {
+    const f = says('{}');
+    for (const t of ['', ' ', 'a'.repeat(241), 5, null]) expect(await (await write(t, f)).json()).toEqual({ error: 'bad_words' });
+    for (const note of ['%E0%A4%A', 'a'.repeat(241)]) expect(await (await send({ fetch: f, note })).json()).toEqual({ error: 'bad_words' });
+    expect(await (await send({ fetch: f, type: 'application/json', body: new TextEncoder().encode('{') })).json()).toEqual({ error: 'bad_words' });
+    expect(f).not.toHaveBeenCalled();
+  });
+  it('gives one visitor 15 requests in ten minutes', async () => {
+    for (let i = 0; i < 15; i++) expect((await send({ who: 'a', now: i })).status).toBe(200);
     expect((await send({ who: 'a', now: 20 })).status).toBe(429);
     expect((await send({ who: 'b', now: 20 })).status).toBe(200);
     expect((await send({ who: 'a', now: 700_000 })).status).toBe(200);
@@ -58,7 +80,7 @@ describe('the photo endpoint', () => {
   it('does not forget a busy visitor when many others come', async () => {
     const at = 1e9;
     for (let i = 0; i < 4990; i++) await send({ who: `crowd${i}`, now: at });
-    for (let i = 0; i < 10; i++) await send({ who: 'busy', now: at });
+    for (let i = 0; i < 15; i++) await send({ who: 'busy', now: at });
     for (let i = 0; i < 100; i++) await send({ who: `late${i}`, now: at });
     expect((await send({ who: 'busy', now: at + 1 })).status).toBe(429);
   }, 60_000);
@@ -74,6 +96,12 @@ describe('what the model says', () => {
     expect(readAnswer(JSON.stringify({ foods: [food({ grams: -5 }), food({ kcal: 99999 }), food({ name: 'zzqx', grams: 100, protein: 90, carbs: 90 }), food({ name: '' }), 'x', food()] }))).toHaveLength(1);
     expect(readAnswer('sorry')).toBeNull();
     expect(readAnswer(`\`\`\`json\n${JSON.stringify({ foods: [food()] })}\n\`\`\``)).toHaveLength(1);
+  });
+  it('takes a printed label as it is, unless it is impossible', () => {
+    const read = (kcal: number) => readAnswer(JSON.stringify({ foods: [{ ...food({ name: 'white rice', grams: 30, kcal, protein: 7, carbs: 70, fat: 20 }), label: true }] }))![0];
+    expect(read(490)).toMatchObject({ grams: 30, from: 'label', per100: [490, 7, 70, 20] });
+    const bad = readAnswer(JSON.stringify({ foods: [{ ...food({ name: 'zzqx', grams: 100, protein: 90, carbs: 90 }), label: true }] }));
+    expect(bad).toEqual([]);
   });
   it('cannot carry markup', () => expect(readAnswer(JSON.stringify({ foods: [food({ name: '<b>zzqx</b>' })] }))![0].en).not.toMatch(/[<>]/));
   it('turns dry rice into cooked rice, and names dishes in Arabic', () => {
@@ -113,5 +141,35 @@ describe('a plate in the day', () => {
   it('may be kept in the account', () => {
     expect(isRecord('2026-12', '2026-12-30', { extras: [x, { id: 'fries', n: 1 }] })).toBe(true);
     expect(isRecord('2026-12', '2026-12-30', { extras: [{ ...x, photo: 'data' }] })).toBe(false);
+  });
+});
+
+describe('the range beside the total', () => {
+  const row = (from: 'table' | 'label', kcal: number) => ({ en: 'x', ar: 'x', grams: 100, per100: [kcal, 0, 0, 0] as [number, number, number, number], from });
+  it('is a quarter each way, and leaves printed labels alone', () => {
+    expect(range([row('table', 400)])).toEqual([300, 500]);
+    expect(range([row('table', 400)], 0.5)).toEqual([150, 250]);
+    expect(range([row('table', 400), row('label', 100)])).toEqual([400, 600]);
+    expect(range([row('label', 400)])).toBeNull();
+  });
+});
+
+describe('the last plates', () => {
+  const plateOf = (id: number, en: string) => ({ id, foods: [{ en, ar: en, grams: 100, per100: [100, 1, 1, 1] as [number, number, number, number], from: 'table' as const }] });
+  beforeEach(() => {
+    const kept = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); } });
+  });
+  afterEach(() => { vi.unstubAllGlobals(); });
+  it('are newest first, twelve at most, and never the same meal twice', () => {
+    for (let i = 0; i < 20; i++) keepPlate(plateOf(i, `food ${i}`));
+    expect(readPlates().map((p) => p.id)).toEqual([19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8]);
+    keepPlate(plateOf(30, 'Food 15'));
+    expect(readPlates().map((p) => p.id).slice(0, 3)).toEqual([30, 19, 18]);
+    expect(readPlates()).toHaveLength(12);
+    expect(dropPlate(30)[0].id).toBe(19);
+  });
+  it('survive a broken store', () => {
+    for (const v of ['{', '5', '[null]', '[{"id":1,"foods":[{"en":5}]}]', '[{"id":1,"foods":[]}]']) { localStorage.setItem(PLATES_KEY, v); expect(readPlates()).toEqual([]); }
   });
 });

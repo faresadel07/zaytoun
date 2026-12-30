@@ -1,5 +1,5 @@
 /** Sends a photo of a meal to be read. Nothing is kept: not here, and not on the server. */
-import { MAX_PHOTO, type Per100, type Plate, type PlateError, type PlateFood } from '../../shared/plate';
+import { MAX_PHOTO, NOTE, type Per100, type Plate, type PlateError, type PlateFood } from '../../shared/plate';
 
 const SIDE = 896;
 const PATIENCE = 35_000;
@@ -43,17 +43,30 @@ export async function shrink(file: Blob): Promise<Blob> {
 }
 
 export type Failure = PlateError | 'offline';
-const KNOWN: string[] = ['bad_photo', 'too_many', 'full'] satisfies PlateError[];
+const KNOWN: string[] = ['bad_photo', 'bad_words', 'too_many', 'full'] satisfies PlateError[];
 
-export async function readPlate(photo: Blob, signal: AbortSignal): Promise<{ foods: PlateFood[] } | { error: Failure }> {
+/** A photo, with or without words about it, or only words. */
+export async function readPlate(what: { photo?: Blob; words?: string }, signal: AbortSignal): Promise<{ foods: PlateFood[] } | { error: Failure }> {
+  const words = what.words?.trim() ?? '';
+  const headers: Record<string, string> = what.photo ? { 'content-type': 'image/jpeg', ...(words && { [NOTE]: encodeURIComponent(words) }) } : { 'content-type': 'application/json' };
   try {
-    const res = await fetch('/api/plate', { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: photo, signal: AbortSignal.any([signal, AbortSignal.timeout(PATIENCE)]) });
+    const res = await fetch('/api/plate', { method: 'POST', headers, body: what.photo ?? JSON.stringify({ text: words }), signal: AbortSignal.any([signal, AbortSignal.timeout(PATIENCE)]) });
     const body = await res.json() as Plate | { error: string };
     if ('foods' in body && Array.isArray(body.foods)) return { foods: body.foods };
     return { error: 'error' in body && KNOWN.includes(body.error) ? body.error as Failure : 'unavailable' };
   } catch {
     return { error: navigator.onLine ? 'unavailable' : 'offline' };
   }
+}
+
+/**
+ * How far the real energy may be. On 40 weighed meals the usual miss was about a quarter;
+ * a printed label and a weighed amount do not have that doubt, so only the rest is spread.
+ */
+export function range(foods: PlateFood[], part = 1): [low: number, high: number] | null {
+  const [sure] = total(foods.filter((f) => f.from === 'label'), part); const [loose] = total(foods.filter((f) => f.from !== 'label'), part);
+  const ten = (n: number) => Math.round(n / 10) * 10;
+  return loose < 40 ? null : [ten(sure + loose * 0.75), ten(sure + loose * 1.25)];
 }
 
 /** Energy, protein, carbohydrate and fat of the plate, or of the part of it that was eaten. */

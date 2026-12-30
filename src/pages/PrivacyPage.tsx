@@ -8,6 +8,7 @@ const STORED: [key: string, en: string, ar: string][] = [
   ['zaytoun:coach:v1', 'Your plan: measurements, goals, week, training log and weights', 'خطتك: قياساتك وأهدافك وأسبوعك وسجل تمارينك وأوزانك'],
   ['savora:favorites:v2', 'Recipes you saved', 'الوصفات التي حفظتها'],
   ['zaytoun:search:recent', 'Your last searches', 'آخر ما بحثت عنه'],
+  ['zaytoun:plates:v1', 'The last plates you counted: foods and amounts, without the photo', 'آخر أطباق حسبتها: الأصناف والكميات، بلا الصورة'],
   ['savora:language:v1', 'Language', 'اللغة'],
   ['savora:theme:v1', 'Light or dark', 'المظهر الفاتح أو الداكن'],
   ['zaytoun:shorts:v1', 'Short videos you saved or watched, to order the next ones', 'الفيديوهات القصيرة التي حفظتها أو شاهدتها، لترتيب التالي منها'],
@@ -31,7 +32,7 @@ const OTHERS: [name: string, en: string, ar: string][] = [
   ['YouTube', 'Pictures of videos, and the player once you press play', 'صور الفيديوهات، والمشغّل عندما تضغط تشغيل'],
   ['TheMealDB, TheCocktailDB, Unsplash, Wikimedia', 'Recipe photos and some recipe texts. While your plan is built we also ask TheMealDB for recipes, without sending anything about you', 'صور الوصفات وبعض نصوصها. وأثناء بناء خطتك نطلب من TheMealDB وصفات، دون أن نرسل أي شيء عنك'],
   ['Internet Archive', 'The old cookbooks, once you open one', 'كتب الطبخ القديمة، عندما تفتح كتاباً'],
-  ['Cloudflare', 'If you photograph a plate, a small copy of the photo without its location goes through our server to Cloudflare, where an open model reads the food in it. We do not keep the photo, and Cloudflare does not use it to train models', 'إن صوّرت طبقك، تمر نسخة صغيرة من الصورة بلا موقعها عبر خادمنا إلى Cloudflare، حيث يقرأ نموذج مفتوح ما فيها من أكل. لا نحتفظ بالصورة، ولا تستعملها Cloudflare في تدريب النماذج'],
+  ['Cloudflare', 'If you photograph a plate or describe it, your words and a small copy of the photo without its location go through our server to Cloudflare, where an open model reads the food in it. We keep neither, and Cloudflare does not use them to train models', 'إن صوّرت طبقك أو وصفته، يمر كلامك ونسخة صغيرة من الصورة بلا موقعها عبر خادمنا إلى Cloudflare، حيث يقرأ نموذج مفتوح ما فيها من أكل. لا نحتفظ بأي منهما، ولا تستعملهما Cloudflare في تدريب النماذج'],
   ['Vercel', 'Hosts the site', 'يستضيف الموقع'],
   ['Google', 'While you are signed out, its small box offers your Google account, so Google can see that Zaytoun was opened. We see nothing from it unless you press it. If you sign in, Google confirms who you are, and its Firestore database in Germany keeps your account', 'ما دمت خارج حسابك، يعرض صندوقه الصغير حسابك في Google، فيعرف Google أن زيتون فُتح. ولا نرى منه شيئاً إلا إن ضغطت عليه. وإن سجّلت الدخول فإن Google يؤكد هويتك، وقاعدة بياناته Firestore في ألمانيا تحفظ حسابك'],
 ];
@@ -52,7 +53,7 @@ export default function PrivacyPage() {
   return (
     <div className="container-narrow pb-20 pt-8 text-[17px] leading-relaxed text-ink-600 md:pt-14">
       <h1 className="text-3xl font-semibold leading-tight text-ink-900 md:text-5xl">{l('Your information is yours', 'معلوماتك ملكك')}</h1>
-      <p className="mt-5">{l('Zaytoun has no ads and no tracking. Without an account, what you enter, weight included, stays in this browser and is never sent to us. Only a food photo you choose to send leaves it. If you choose to sign in, a copy is kept in your account.', 'زيتون بلا إعلانات ولا تتبع. بلا حساب، يبقى ما تدخله، حتى وزنك، في هذا المتصفح ولا يصل إلينا أبداً. ولا يخرج منه إلا صورة أكل تختار أنت إرسالها. وإن اخترت تسجيل الدخول حُفظت نسخة في حسابك.')}</p>
+      <p className="mt-5">{l('Zaytoun has no ads and no tracking. Without an account, what you enter, weight included, stays in this browser and is never sent to us. Only a food photo, or words about your meal, that you choose to send leaves it. If you choose to sign in, a copy is kept in your account.', 'زيتون بلا إعلانات ولا تتبع. بلا حساب، يبقى ما تدخله، حتى وزنك، في هذا المتصفح ولا يصل إلينا أبداً. ولا يخرج منه إلا صورة أكلك أو وصفه، إن اخترت أنت إرسالهما. وإن اخترت تسجيل الدخول حُفظت نسخة في حسابك.')}</p>
 
       <h2 className="mt-10 text-xl font-semibold text-ink-900">{l('What is saved on your device', 'ما يُحفظ على جهازك')}</h2>
       <ul className="mt-3">{STORED.map(([key, en, arText]) => <li key={key} className="border-t border-ink-100 py-3">{l(en, arText)}</li>)}</ul>
