@@ -15,6 +15,12 @@ export type Unwanted = 'sesame' | 'soy' | 'shellfish' | 'legumes' | 'spicy' | 'm
 
 export type Split = 'auto' | 'full' | 'upperlower' | 'ppl' | 'arnold' | 'bro';
 
+/** Dollars for one person's food in a month. 0 means open. */
+export type Budget = 0 | 100 | 200 | 300;
+export const BUDGETS: readonly Budget[] = [100, 200, 300, 0];
+/** How often the meals change: one day repeated, two days in turn, or new meals every day. */
+export type Repeat = 'same' | 'few' | 'daily';
+
 export interface Profile {
   sex: 'male' | 'female';
   age: number;
@@ -38,6 +44,10 @@ export interface Profile {
   without?: Unwanted[];
   carbs: 'balanced' | 'low';
   mealsPerDay: 3 | 4 | 5;
+  /** Missing in plans made before the question existed, which means open. */
+  budget?: Budget;
+  /** Missing means daily. */
+  repeat?: Repeat;
   /** 0 means no limit. */
   maxMinutes: 0 | 20 | 35;
   /** Cook dinner once, eat it again for lunch the next day. */

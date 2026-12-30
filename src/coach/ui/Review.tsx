@@ -4,7 +4,7 @@ import AccountHint from '../../components/AccountHint';
 import RecipeImage from '../../components/RecipeImage';
 import { UNWANTED, WITHOUT } from '../diet';
 import { EXERCISE_BY_ID } from '../exercises';
-import { dayMacros, mealMacros, recipeById } from '../meals';
+import { dayGroups, dayMacros, mealMacros, recipeById, repeats } from '../meals';
 import { refreshWeek, setFoodRules, targetsOf, type CoachState } from '../store';
 import type { Session } from '../training';
 import type { Allergen, Slot, Unwanted } from '../types';
@@ -14,6 +14,7 @@ import { ALLERGENS, DAYS, inOrder, mealTitle, slotName, useL } from './helpers';
 import { Segments } from './parts';
 import { planStory } from '../story';
 import { StepBody } from './Building';
+import Cost from './Cost';
 import OutsideDishes from './OutsideDishes';
 import SwapSheet from './SwapSheet';
 
@@ -60,6 +61,7 @@ export default function Review({ s, onStart, onFile, onReplay }: { s: CoachState
 
       {view === 'food' ? (
         <div key="food" className="step-on">
+          <Cost s={s} className="mt-6" />
           <section className="mt-8">
             <h2 className="text-lg font-semibold">{l('Leave something out?', 'تريد استبعاد شيء؟')}</h2>
             <p className="mt-1 text-[15px] leading-relaxed text-ink-500">{l('An allergy or a dislike. Only the meals that contain it change.', 'حساسية أو شيء لا تحبه. تتبدّل فقط الوجبات التي تحتويه.')}</p>
@@ -73,14 +75,14 @@ export default function Review({ s, onStart, onFile, onReplay }: { s: CoachState
             </div>
             <div className="flex min-h-[52px] items-center justify-between gap-4">
               <p role="status" className="text-[15px] leading-snug text-sage-600">{note}</p>
-              <button type="button" disabled={busy} onClick={() => work(refreshWeek)} className="inline-flex h-11 flex-none items-center gap-2 text-[15px] font-medium text-ink-600 hover:text-ink-900"><RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />{l('New week', 'أسبوع جديد')}</button>
+              <button type="button" disabled={busy} onClick={() => work(refreshWeek)} className="inline-flex h-11 flex-none items-center gap-2 text-[15px] font-medium text-ink-600 hover:text-ink-900"><RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />{repeats(s.profile) ? l('New meals', 'وجبات جديدة') : l('New week', 'أسبوع جديد')}</button>
             </div>
           </section>
-          {s.week.map((d) => (
+          {dayGroups(s.week).map((same) => ({ d: same[0], days: same.length === 7 ? l('Every day', 'كل يوم') : same.map((x) => DAYS[x.weekday][k]).join(ar ? '، ' : ', '), kcal: [...new Set([Math.min, Math.max].map((f) => Math.round(f(...same.map((x) => dayMacros(x).kcal)))))].join(l(' to ', ' إلى ')) })).map(({ d, days, kcal }) => (
             <section key={d.weekday} className="border-t border-ink-100 py-5">
               <div className="mb-3 flex items-baseline justify-between gap-4">
-                <h2 className="text-lg font-semibold">{DAYS[d.weekday][k]}</h2>
-                <p className="text-[14px] tabular-nums text-ink-500">{Math.round(dayMacros(d).kcal)} {l('kcal', 'سعرة')}</p>
+                <h2 className="text-lg font-semibold">{days}</h2>
+                <p className="flex-none text-[14px] tabular-nums text-ink-500">{kcal} {l('kcal', 'سعرة')}</p>
               </div>
               <ul className="hide-scrollbar -mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 md:mx-0 md:grid md:grid-cols-5 md:gap-4 md:px-0">
                 {inOrder(d.meals, s.profile.ramadan).map((m) => {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Dumbbell, FileDown, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { accuracy, dayMacros } from '../meals';
-import { refreshWeek, update, type CoachState } from '../store';
+import { refreshWeek, toggleLock, type CoachState } from '../store';
 import type { Slot } from '../types';
 import { DAYS, inOrder, useL } from './helpers';
 import MealRow from './MealRow';
@@ -17,7 +17,6 @@ export default function WeekTab({ s, onReview, onFile }: { s: CoachState; onRevi
   const day = s.week[w];
   const total = dayMacros(day);
   const session = s.training.sessions.find((x) => x.weekday === w);
-  const lock = (slot: Slot) => update((o) => ({ week: o.week.map((d, i) => (i === w ? { ...d, meals: d.meals.map((m) => (m.slot === slot ? { ...m, locked: !m.locked } : m)) } : d)) }));
   const renew = () => { setBusy(true); window.setTimeout(() => { refreshWeek(); setBusy(false); }, 40); };
   const action = 'inline-flex h-11 items-center gap-2 border border-ink-200 px-4 text-[15px] font-medium text-ink-900 hover:border-ink-900 disabled:opacity-60';
 
@@ -42,7 +41,7 @@ export default function WeekTab({ s, onReview, onFile }: { s: CoachState; onRevi
       </div>
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <div className="-mt-5">
-          {inOrder(day.meals, s.profile.ramadan).map((m) => <MealRow key={m.slot} meal={m} ramadan={s.profile.ramadan} onSwap={() => setSwap(m.slot)} onLock={() => lock(m.slot)} />)}
+          {inOrder(day.meals, s.profile.ramadan).map((m) => <MealRow key={m.slot} meal={m} ramadan={s.profile.ramadan} onSwap={() => setSwap(m.slot)} onLock={() => toggleLock(w, m.slot)} />)}
         </div>
         <Card>
           <h2 className="text-xl font-semibold">{DAYS[w][ar ? 1 : 0]}</h2>

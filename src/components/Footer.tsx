@@ -5,7 +5,7 @@ import { useTranslation } from '../i18n';
 
 const COLUMNS: { en: string; ar: string; links: [to: string, en: string, ar: string][] }[] = [
   { en: 'Plan', ar: 'الخطة', links: [
-    ['/plan', 'My plan', 'خطتي'], ['/fitness', 'Nutrition guide', 'دليل التغذية'], ['/workouts', 'Exercises', 'التمارين'], ['/workouts?tab=programs', 'Training programs', 'برامج التدريب'],
+    ['/plan', 'My plan', 'خطتي'], ['/scan', 'Count a plate from a photo', 'صوّر طبقك'], ['/fitness', 'Nutrition guide', 'دليل التغذية'], ['/workouts', 'Exercises', 'التمارين'], ['/workouts?tab=programs', 'Training programs', 'برامج التدريب'],
   ] },
   { en: 'Recipes', ar: 'الوصفات', links: [
     ['/recipes', 'All recipes', 'كل الوصفات'], ['/arab-cuisine', 'Arab kitchen', 'المطبخ العربي'], ['/recipes?goal=protein', 'High protein', 'بروتين عالٍ'], ['/favorites', 'Saved', 'المفضلة'],

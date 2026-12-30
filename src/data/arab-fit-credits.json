@@ -408,5 +408,27 @@
   "file": "Dumbells.jpg",
   "license": "CC BY 2.0",
   "author": "Keith McDuffee"
+ },
+ "chicken-rice": {
+  "file": "A plate of aromatic, fluffy white rice topped with a well-cooked, char-grilled chicken piece, showing a crispy, darkened exterior and juicy interior.",
+  "license": "CC0 1.0",
+  "author": "Vishnu Chandra",
+  "url": "https://wordpress.org/photos/photo/63369c3310/"
+ },
+ "oats-banana": {
+  "file": "Oatmeal, Part 2",
+  "license": "CC BY 2.0",
+  "author": "emmadiscovery",
+  "url": "https://www.flickr.com/photos/8174757@N02/6835999820"
+ },
+ "eggs-bread": {
+  "file": "01361jfCuisine_of_Bulacan_Tilapiafvf_07.jpg",
+  "license": "CC0",
+  "author": "Judgefloro"
+ },
+ "banana-milk": {
+  "file": "ABP_3800.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Ajaybhandariphotography"
  }
 }

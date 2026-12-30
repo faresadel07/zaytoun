@@ -8,7 +8,7 @@ import { LIMITS, createPlan } from '../store';
 import { SPLITS, SPLIT_ABOUT, SPLIT_NAME, splitBlock, splitOf, splitWeek } from '../splits';
 import { computeTargets, dirtyBlock } from '../targets';
 import { isoDay } from '../progress';
-import type { Allergen, Bulk, Limit, Profile, Split, Unwanted } from '../types';
+import type { Allergen, Budget, Bulk, Limit, Profile, Repeat, Split, Unwanted } from '../types';
 import { ALLERGENS, BULKS, DEFAULT_PROFILE, GOALS, noticeText, useL } from './helpers';
 import { Choice, MultiChoice, type Option } from './parts';
 
@@ -121,6 +121,18 @@ export default function Onboarding({ initial, onDone, onCancel }: { initial?: Pr
   const counts: Option<Profile['mealsPerDay']>[] = [
     { value: 3, label: l('3 meals', '3 وجبات') }, { value: 4, label: l('3 meals and a snack', '3 وجبات وسناك') }, { value: 5, label: l('3 meals and 2 snacks', '3 وجبات وسناكان') },
   ];
+  const CHEAP = { all: l('Simple food: eggs, chicken, rice, lentils and beans', 'أكل بسيط: بيض ودجاج ورز وعدس وفول'), vegetarian: l('Simple food: eggs, rice, lentils and beans', 'أكل بسيط: بيض ورز وعدس وفول'), vegan: l('Simple food: rice, lentils, chickpeas and beans', 'أكل بسيط: رز وعدس وحمص وفول') };
+  const budgets: Option<Budget>[] = [
+    { value: 100, label: l('About $100', 'نحو 100 دولار'), hint: CHEAP[p.diet] },
+    { value: 200, label: l('About $200', 'نحو 200 دولار'), hint: l('More kinds of dishes', 'أطباق أكثر تنوعًا') },
+    { value: 300, label: l('About $300', 'نحو 300 دولار'), hint: l('Almost every dish we have', 'أغلب الأطباق عندنا') },
+    { value: 0, label: l('No limit', 'بدون حد') },
+  ];
+  const repeating: Option<Repeat>[] = [
+    { value: 'same', label: l('The same meals every day', 'نفس الوجبات كل يوم'), hint: l('One schedule you keep for a month or more', 'جدول واحد ثابت تمشي عليه شهرًا أو أكثر') },
+    { value: 'few', label: l('Two days in turn', 'يومان بالتناوب'), hint: l('One day this, the next day that', 'يوم بوجبات، واليوم الذي بعده بغيرها') },
+    { value: 'daily', label: l('Different meals every day', 'وجبات مختلفة كل يوم'), hint: l('More cooking and more to buy', 'طبخ أكثر وأغراض أكثر') },
+  ];
   const nameOf = <T,>(options: Option<T>[], v: T) => options.find((o) => o.value === v)?.label ?? '';
   const join = (list: string[]) => list.join(ar ? '، ' : ', ') || l('Nothing', 'لا شيء');
 
@@ -162,6 +174,8 @@ export default function Onboarding({ initial, onDone, onCancel }: { initial?: Pr
       ),
     },
     { id: 'mealsPerDay', auto: true, title: l('How many meals a day?', 'كم وجبة في اليوم؟'), answer: nameOf(counts, p.mealsPerDay), body: pick('mealsPerDay', counts, l('Meals', 'الوجبات')) },
+    { id: 'budget', auto: true, title: l('How much can you spend on food in a month?', 'كم ميزانية أكلك في الشهر؟'), note: l('For one person. Prices are approximate, close to those in Jordan.', 'لشخص واحد. الأسعار تقريبية وقريبة من أسعار الأردن.'), answer: nameOf(budgets, p.budget ?? 0), body: pick('budget', budgets, l('Budget', 'الميزانية'), p.budget ?? 0) },
+    { id: 'repeat', auto: true, title: l('Should your meals repeat?', 'تريد وجباتك تتكرر أم تتغير؟'), note: l('Repeating is easier to cook and shop for, and you can swap any meal later.', 'التكرار أسهل في الطبخ والتسوق، وتقدر تبدّل أي وجبة لاحقًا.'), answer: nameOf(repeating, p.repeat ?? 'daily'), body: pick('repeat', repeating, l('Repeating', 'التكرار'), p.repeat ?? 'daily') },
     {
       id: 'more', title: l('Your daily numbers', 'أرقامك اليومية'), answer: l('Pace, cooking time, Ramadan', 'السرعة ووقت الطبخ ورمضان'),
       body: (
@@ -191,7 +205,7 @@ export default function Onboarding({ initial, onDone, onCancel }: { initial?: Pr
           </div>
           <MultiChoice<'low' | 'batch' | 'ramadan'> label={l('Extras', 'إضافات')} value={[...(p.carbs === 'low' ? ['low' as const] : []), ...(p.batch ? ['batch' as const] : []), ...(p.ramadan ? ['ramadan' as const] : [])]}
             onChange={(v) => setP((o) => ({ ...o, carbs: v.includes('low') ? 'low' : 'balanced', batch: v.includes('batch'), ramadan: v.includes('ramadan') }))} options={[
-              { value: 'batch', label: l('Cook once, eat twice', 'اطبخ مرة وكُل مرتين') }, { value: 'low', label: l('Low carbohydrate', 'كربوهيدرات منخفضة') }, { value: 'ramadan', label: l('Ramadan schedule', 'جدول رمضان') },
+              ...(p.repeat === 'same' || p.repeat === 'few' ? [] : [{ value: 'batch' as const, label: l('Cook once, eat twice', 'اطبخ مرة وكُل مرتين') }]), { value: 'low', label: l('Low carbohydrate', 'كربوهيدرات منخفضة') }, { value: 'ramadan', label: l('Ramadan schedule', 'جدول رمضان') },
             ]} />
         </div>
       ),

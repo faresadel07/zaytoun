@@ -3,6 +3,7 @@ import { Navigate, Route, RouterProvider, createBrowserRouter, createRoutesFromE
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 
+const ScanPage = lazy(() => import('./pages/ScanPage'));
 const PlanPage = lazy(() => import('./pages/PlanPage'));
 const RecipeDetailPage = lazy(() => import('./pages/RecipeDetailPage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
@@ -32,6 +33,7 @@ const router = createBrowserRouter(createRoutesFromElements(
   <Route element={<Layout />}>
     <Route index element={<HomePage />} />
     <Route path="plan" element={<PlanPage />} />
+    <Route path="scan" element={<ScanPage />} />
     <Route path="recipes" element={<SearchPage />} />
     <Route path="recipe/:id" element={<RecipeDetailPage />} />
     <Route path="category/:slug" element={<CategoryPage />} />

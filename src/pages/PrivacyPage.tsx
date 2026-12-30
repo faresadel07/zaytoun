@@ -31,6 +31,7 @@ const OTHERS: [name: string, en: string, ar: string][] = [
   ['YouTube', 'Pictures of videos, and the player once you press play', 'صور الفيديوهات، والمشغّل عندما تضغط تشغيل'],
   ['TheMealDB, TheCocktailDB, Unsplash, Wikimedia', 'Recipe photos and some recipe texts. While your plan is built we also ask TheMealDB for recipes, without sending anything about you', 'صور الوصفات وبعض نصوصها. وأثناء بناء خطتك نطلب من TheMealDB وصفات، دون أن نرسل أي شيء عنك'],
   ['Internet Archive', 'The old cookbooks, once you open one', 'كتب الطبخ القديمة، عندما تفتح كتاباً'],
+  ['Cloudflare', 'If you photograph a plate, a small copy of the photo without its location goes through our server to Cloudflare, where an open model reads the food in it. We do not keep the photo, and Cloudflare does not use it to train models', 'إن صوّرت طبقك، تمر نسخة صغيرة من الصورة بلا موقعها عبر خادمنا إلى Cloudflare، حيث يقرأ نموذج مفتوح ما فيها من أكل. لا نحتفظ بالصورة، ولا تستعملها Cloudflare في تدريب النماذج'],
   ['Vercel', 'Hosts the site', 'يستضيف الموقع'],
   ['Google', 'While you are signed out, its small box offers your Google account, so Google can see that Zaytoun was opened. We see nothing from it unless you press it. If you sign in, Google confirms who you are, and its Firestore database in Germany keeps your account', 'ما دمت خارج حسابك، يعرض صندوقه الصغير حسابك في Google، فيعرف Google أن زيتون فُتح. ولا نرى منه شيئاً إلا إن ضغطت عليه. وإن سجّلت الدخول فإن Google يؤكد هويتك، وقاعدة بياناته Firestore في ألمانيا تحفظ حسابك'],
 ];
@@ -51,7 +52,7 @@ export default function PrivacyPage() {
   return (
     <div className="container-narrow pb-20 pt-8 text-[17px] leading-relaxed text-ink-600 md:pt-14">
       <h1 className="text-3xl font-semibold leading-tight text-ink-900 md:text-5xl">{l('Your information is yours', 'معلوماتك ملكك')}</h1>
-      <p className="mt-5">{l('Zaytoun has no ads and no tracking. Without an account, what you enter, weight included, stays in this browser and is never sent to us. If you choose to sign in, a copy is kept in your account.', 'زيتون بلا إعلانات ولا تتبع. بلا حساب، يبقى ما تدخله، حتى وزنك، في هذا المتصفح ولا يصل إلينا أبداً. وإن اخترت تسجيل الدخول حُفظت نسخة في حسابك.')}</p>
+      <p className="mt-5">{l('Zaytoun has no ads and no tracking. Without an account, what you enter, weight included, stays in this browser and is never sent to us. Only a food photo you choose to send leaves it. If you choose to sign in, a copy is kept in your account.', 'زيتون بلا إعلانات ولا تتبع. بلا حساب، يبقى ما تدخله، حتى وزنك، في هذا المتصفح ولا يصل إلينا أبداً. ولا يخرج منه إلا صورة أكل تختار أنت إرسالها. وإن اخترت تسجيل الدخول حُفظت نسخة في حسابك.')}</p>
 
       <h2 className="mt-10 text-xl font-semibold text-ink-900">{l('What is saved on your device', 'ما يُحفظ على جهازك')}</h2>
       <ul className="mt-3">{STORED.map(([key, en, arText]) => <li key={key} className="border-t border-ink-100 py-3">{l(en, arText)}</li>)}</ul>
@@ -77,7 +78,7 @@ export default function PrivacyPage() {
       <p className="mt-2">{l('Some pictures and videos come straight from other sites. Those sites see your internet address, as with any page you open.', 'بعض الصور والفيديوهات تأتي مباشرة من مواقع أخرى. تلك المواقع ترى عنوان اتصالك، كما في أي صفحة تفتحها.')}</p>
       <ul className="mt-3">{OTHERS.map(([name, en, arText]) => <li key={name} className="border-t border-ink-100 py-3"><bdi className="block font-medium text-ink-900">{name}</bdi>{l(en, arText)}</li>)}</ul>
 
-      <p className="mt-10 text-[15px] text-ink-500">{l('Last updated 26/12/2026.', 'آخر تحديث 26/12/2026.')} <Link to="/terms" className="font-medium text-ink-900 underline underline-offset-4">{l('Terms of use', 'شروط الاستخدام')}</Link></p>
+      <p className="mt-10 text-[15px] text-ink-500">{l('Last updated 30/12/2026.', 'آخر تحديث 30/12/2026.')} <Link to="/terms" className="font-medium text-ink-900 underline underline-offset-4">{l('Terms of use', 'شروط الاستخدام')}</Link></p>
     </div>
   );
 }

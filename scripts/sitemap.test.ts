@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
 import { catalogue } from '../src/api/catalogue';
 
-const PAGES = ['', 'plan', 'recipes', 'fitness', 'workouts', 'arab-cuisine', 'videos', 'markets', 'chefs', 'films', 'academy', 'drinks', 'sauces', 'shorts', 'magazines', 'about', 'privacy', 'terms', 'donate'];
+const PAGES = ['', 'plan', 'scan', 'recipes', 'fitness', 'workouts', 'arab-cuisine', 'videos', 'markets', 'chefs', 'films', 'academy', 'drinks', 'sauces', 'shorts', 'magazines', 'about', 'privacy', 'terms', 'donate'];
 test('sitemap', async () => {
   const urls = [...PAGES, ...(await catalogue()).map((e) => `recipe/${e.item.id}`)];
   const xml = urls.map((u) => `  <url><loc>https://www.zaytoun.online/${u}</loc></url>`).join('\n');

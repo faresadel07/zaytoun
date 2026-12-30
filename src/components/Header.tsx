@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
-  Activity, CalendarCheck, ChefHat, ChevronDown, Droplets, Dumbbell, Film, GlassWater, GraduationCap, Heart, Home, Info, MapPin,
+  Activity, CalendarCheck, Camera, ChefHat, ChevronDown, Droplets, Dumbbell, Film, GlassWater, GraduationCap, Heart, Home, Info, MapPin,
   Menu, Moon, Newspaper, Search, Shuffle, Star, Sun, Tv, UserRound, Utensils, Zap, type LucideIcon,
 } from 'lucide-react';
 import { useAccount } from '../account/state';
@@ -22,6 +22,7 @@ const MAIN: NavItem[] = [
   { to: '/workouts', en: 'Exercises', ar: 'التمارين', icon: Dumbbell },
 ];
 const MORE: NavItem[] = [
+  { to: '/scan', en: 'Count a plate from a photo', ar: 'صوّر طبقك', icon: Camera },
   { to: '/drinks', en: 'Drinks', ar: 'المشروبات', icon: GlassWater },
   { to: '/sauces', en: 'Sauces', ar: 'الصلصات', icon: Droplets },
   { to: '/academy', en: 'Cooking lessons', ar: 'دروس الطبخ', icon: GraduationCap },

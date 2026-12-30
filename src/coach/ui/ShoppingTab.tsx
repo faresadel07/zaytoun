@@ -3,6 +3,7 @@ import { Check, Minus, Plus, Share2 } from 'lucide-react';
 import { AISLES, amount, countAr, listAsText, shoppingList } from '../shopping';
 import { update, type CoachState } from '../store';
 import { useL } from './helpers';
+import Cost from './Cost';
 
 export default function ShoppingTab({ s }: { s: CoachState }) {
   const { ar, l } = useL();
@@ -36,6 +37,7 @@ export default function ShoppingTab({ s }: { s: CoachState }) {
           <button type="button" onClick={share} className="inline-flex h-11 items-center gap-2 border border-ink-200 px-4 text-[15px] font-medium hover:border-ink-900"><Share2 className="h-4 w-4" />{copied ? l('Copied', 'تم النسخ') : l('Send the list', 'أرسل القائمة')}</button>
         </div>
       </div>
+      <Cost s={s} people={s.people} className="mb-8" />
       <div className="columns-1 gap-10 md:columns-2 xl:columns-3">
         {list.aisles.map((g) => (
           <section key={g.aisle} className="mb-8 break-inside-avoid">

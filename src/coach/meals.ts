@@ -9,7 +9,8 @@
 import { FITNESS_RECIPES, NOT_A_MEAL, type FitnessRecipe } from '../data/fitness-recipes';
 import { allowed, dietOf, mentions, WITHOUT } from './diet';
 import { FOODS, FOOD_BY_ID, SALAD, type Food, type FoodSlot } from './foods';
-import { targetFor, type Targets } from './targets';
+import { priceKnown, recipePrice, sidePrice } from './prices';
+import { computeTargets, targetFor, type Targets } from './targets';
 import { MACRO_KEYS, ZERO, rng, type Macros, type Profile, type Slot } from './types';
 
 export interface Side { foodId: string; grams: number }
@@ -53,6 +54,15 @@ export function mealMacros(m: PlannedMeal): Macros {
   return t;
 }
 export const dayMacros = (d: PlannedDay) => d.meals.reduce((t, m) => add(t, mealMacros(m)), ZERO);
+
+/** Dollars for one meal, and for one person's month of weeks like this one, to the nearest five. */
+export function mealPrice(m: PlannedMeal): number {
+  const r = BY_ID.get(m.recipeId);
+  return (r ? recipePrice(r) * m.portion : 0) + m.sides.reduce((n, s) => n + sidePrice(s.foodId) * s.grams, 0);
+}
+const DAYS_IN_MONTH = 30;
+export const monthPrice = (week: PlannedDay[]) =>
+  Math.round(((week.reduce((n, d) => n + d.meals.reduce((k, m) => k + mealPrice(m), 0), 0) / week.length) * DAYS_IN_MONTH) / 5) * 5;
 
 /** Share of the day that hits the target: 100 is a perfect day. */
 export function accuracy(d: PlannedDay): number {
@@ -100,31 +110,34 @@ export function pairs(r: FitnessRecipe, x: Food, kind: FoodSlot): boolean {
   return true;
 }
 
-interface Var { slot: number; macros: Macros; value: number; min: number; max: number; step: number; side?: Food; recipe?: true }
+interface Var { slot: number; macros: Macros; price: number; value: number; min: number; max: number; step: number; side?: Food; recipe?: true }
 const WEIGHT: Record<keyof Macros, number> = { kcal: 5, protein: 3, carbs: 1.4, fat: 1.4 };
 
-interface Choice { slot: Slot; recipe: FitnessRecipe; share: number; leftover?: boolean; locked?: PlannedMeal }
+interface Choice { slot: Slot; recipe: FitnessRecipe; share: number; leftover?: boolean; locked?: PlannedMeal; like?: PlannedMeal }
 
-function solve(choices: Choice[], sides: Record<FoodSlot, Food[]>, target: Macros, random: () => number, lowCarb: boolean) {
+/** `cap` is the most the day should cost in dollars, or Infinity. */
+function solve(choices: Choice[], sides: Record<FoodSlot, Food[]>, target: Macros, random: () => number, lowCarb: boolean, cap: number) {
   const base = choices.map(() => ZERO);
+  let spent = 0;
   const vars: Var[] = [];
   choices.forEach((c, slot) => {
-    if (c.locked) { base[slot] = mealMacros(c.locked); return; }
+    if (c.locked) { base[slot] = mealMacros(c.locked); spent += mealPrice(c.locked); return; }
     const kind = kindOf(c.slot);
-    if (kind === 'main') base[slot] = add(ZERO, SALAD.per100, 1.5);
+    if (kind === 'main') { base[slot] = add(ZERO, SALAD.per100, 1.5); spent += sidePrice(SALAD.id) * 150; }
     const m = perServing(c.recipe);
     const ideal = (target.kcal * c.share * 0.75) / Math.max(1, m.kcal);
-    vars.push({ slot, macros: m, recipe: true, value: Math.min(2, Math.max(0.5, Math.round(ideal * 4) / 4)), min: 0.5, max: 2, step: 0.25 });
+    vars.push({ slot, macros: m, price: recipePrice(c.recipe), recipe: true, value: c.like?.portion ?? Math.min(2, Math.max(0.5, Math.round(ideal * 4) / 4)), min: 0.5, max: 2, step: 0.25 });
     for (const s of sides[kind]) {
-      // A random subset of sides keeps the week varied.
-      if (random() < 0.35 || !pairs(c.recipe, s, kind)) continue;
-      vars.push({ slot, side: s, macros: add(ZERO, s.per100, 0.01), value: 0, min: 0, max: s.max, step: s.step });
+      // A repeated day keeps its foods. Otherwise a random subset of sides keeps the week varied.
+      const same = c.like?.sides.find((x) => x.foodId === s.id);
+      if (c.like ? !same : random() < 0.35 || !pairs(c.recipe, s, kind)) continue;
+      vars.push({ slot, side: s, macros: add(ZERO, s.per100, 0.01), price: sidePrice(s.id), value: same?.grams ?? 0, min: 0, max: s.max, step: s.step });
     }
   });
 
   const total = base.reduce((t, b) => add(t, b), ZERO);
   const slotKcal = base.map((b) => b.kcal);
-  for (const v of vars) { Object.assign(total, add(total, v.macros, v.value)); slotKcal[v.slot] += v.macros.kcal * v.value; }
+  for (const v of vars) { Object.assign(total, add(total, v.macros, v.value)); slotKcal[v.slot] += v.macros.kcal * v.value; spent += v.price * v.value; }
 
   const cost = (v?: Var, d = 0) => {
     let c = 0;
@@ -132,6 +145,8 @@ function solve(choices: Choice[], sides: Record<FoodSlot, Food[]>, target: Macro
       const e = (total[k] + (v ? v.macros[k] * d : 0) - target[k]) / Math.max(30, target[k]);
       c += WEIGHT[k] * e * e * 100;
     }
+    // Over the budget costs as much as missing the numbers does.
+    c += Math.max(0, (spent + (v ? v.price * d : 0)) / cap - 0.97) * 45;
     const counts = choices.map(() => 0);
     const groups = new Set<string>();
     choices.forEach((ch, i) => {
@@ -166,6 +181,7 @@ function solve(choices: Choice[], sides: Record<FoodSlot, Food[]>, target: Macro
     if (!pick) break;
     Object.assign(total, add(total, pick.macros, delta));
     slotKcal[pick.slot] += pick.macros.kcal * delta;
+    spent += pick.price * delta;
     pick.value += delta;
     current = best;
   }
@@ -183,12 +199,16 @@ function solve(choices: Choice[], sides: Record<FoodSlot, Food[]>, target: Macro
   return { meals, cost: current };
 }
 
+/** On the smallest budget the everyday dishes come first: our own Arab ones, and those with few ingredients. */
+const fuss = (r: FitnessRecipe) => (r.id.startsWith('af-') ? 0 : 0.4 + Math.max(0, r.ingredients.length - 6) * 0.15);
+
 interface DayInput {
   p: Profile; target: Macros; weekday: number; random: () => number; tries: number;
   /** Plan only these meals; their shares grow to fill the target. */
   only?: ReadonlySet<Slot>;
-  used: Map<string, number>; pools: Record<FoodSlot, FitnessRecipe[]>; sides: Record<FoodSlot, Food[]>;
-  fixed?: Partial<Record<Slot, { recipeId: string; leftover?: boolean; meal?: PlannedMeal }>>;
+  used: Map<string, number>; pools: Record<FoodSlot, FitnessRecipe[]>; sides: Record<FoodSlot, Food[]>; cap: number;
+  /** `meal` stays exactly as it is; `like` keeps its foods and may change their amounts. */
+  fixed?: Partial<Record<Slot, { recipeId: string; leftover?: boolean; meal?: PlannedMeal; like?: PlannedMeal }>>;
 }
 
 function buildDay(o: DayInput): PlannedDay {
@@ -212,22 +232,37 @@ function buildDay(o: DayInput): PlannedDay {
       const recipe = (fx && BY_ID.get(fx.recipeId)) ?? draw(o.pools[kindOf(slot)], taken);
       if (!recipe) continue;
       taken.add(recipe.id);
-      choices.push({ slot, share, recipe, leftover: fx?.leftover, locked: fx?.meal });
+      choices.push({ slot, share, recipe, leftover: fx?.leftover, locked: fx?.meal, like: fx?.like });
     }
-    const r = solve(choices, o.sides, o.target, o.random, o.p.carbs === 'low');
+    const r = solve(choices, o.sides, o.target, o.random, o.p.carbs === 'low', o.cap);
     const mains = choices.filter((c) => kindOf(c.slot) === 'main').map((c) => dietOf(c.recipe).source);
     if (mains.length === 2 && mains[0] === mains[1]) r.cost += 0.25;
+    if (o.p.budget === 100) r.cost += choices.reduce((n, c) => n + fuss(c.recipe), 0);
     if (!best || r.cost < best.cost) best = r;
   }
   return { weekday: o.weekday, target: o.target, meals: best?.meals ?? [] };
 }
 
+/** What a dish gives for its price. Protein counts more, because it is the dear part of a day. */
+const worth = (kcal: number, protein: number) => kcal + protein * 8;
+/** Enough dishes left to choose from after the dear ones are out. */
+const KEEP: Record<FoodSlot, number> = { breakfast: 8, main: 24, snack: 6 };
+
 function setup(p: Profile, disliked: ReadonlySet<string>) {
+  const cap = p.budget ? p.budget / DAYS_IN_MONTH : Infinity;
+  const day = computeTargets(p).average;
+  const fair = (cap / worth(day.kcal, day.protein)) * 1.25;
+  const dear = (r: FitnessRecipe) => recipePrice(r) / worth(r.calories, r.protein);
   const pool = (k: FoodSlot) => {
     const quick = eligible(p, k, disliked);
-    return quick.length >= 4 ? quick : eligible(p, k, disliked, true);
+    const all = quick.length >= 4 ? quick : eligible(p, k, disliked, true);
+    if (cap === Infinity) return all;
+    const priced = all.filter(priceKnown);
+    const cheap = priced.filter((r) => dear(r) <= fair);
+    return cheap.length >= KEEP[k] ? cheap : [...(priced.length >= KEEP[k] ? priced : all)].sort((a, b) => dear(a) - dear(b)).slice(0, KEEP[k]);
   };
   return {
+    cap,
     pools: { breakfast: pool('breakfast'), main: pool('main'), snack: pool('snack') },
     sides: { breakfast: sidesFor(p, 'breakfast'), main: sidesFor(p, 'main'), snack: sidesFor(p, 'snack') },
   };
@@ -242,6 +277,35 @@ function richer(pools: Record<FoodSlot, FitnessRecipe[]>): Record<FoodSlot, Fitn
   return { breakfast: pick('breakfast'), main: pick('main'), snack: pick('snack') };
 }
 
+export const repeats = (p: Profile) => p.repeat === 'same' || p.repeat === 'few';
+/** Days with the same number share their dishes. */
+const groupOf = (p: Profile, weekday: number) => (p.repeat === 'same' ? 0 : p.repeat === 'few' ? weekday % 2 : weekday);
+export const sameDishes = (a: PlannedDay, b: PlannedDay) => a.meals.length === b.meals.length && a.meals.every((m) => b.meals.some((x) => x.slot === m.slot && x.recipeId === m.recipeId));
+
+/** The week as groups of days that have the same dishes. */
+export const dayGroups = (week: PlannedDay[]) => week.reduce<PlannedDay[][]>((groups, d) => {
+  const same = groups.find((g) => sameDishes(g[0], d));
+  if (same) same.push(d); else groups.push([d]);
+  return groups;
+}, []);
+
+/** `day` with the foods of `model`. Only the amounts differ, where a rest day needs less than a training day. */
+function follow(p: Profile, model: PlannedDay, day: Pick<PlannedDay, 'weekday' | 'target'>, shared: ReturnType<typeof setup>): PlannedDay {
+  if (MACRO_KEYS.every((k) => model.target[k] === day.target[k])) return { weekday: day.weekday, target: day.target, meals: model.meals.map((m) => ({ ...m, sides: m.sides.map((s) => ({ ...s })) })) };
+  const fixed: DayInput['fixed'] = {};
+  model.meals.forEach((m) => { fixed[m.slot] = { recipeId: m.recipeId, like: m }; });
+  const next = buildDay({ p, target: day.target, weekday: day.weekday, random: rng(1), tries: 1, used: new Map(), fixed, ...shared });
+  next.meals.forEach((m) => { if (model.meals.some((x) => x.slot === m.slot && x.locked)) m.locked = true; });
+  return next;
+}
+
+/** Puts a changed day in the week. In a plan that repeats, the days that were like it change with it. */
+export function putDay(p: Profile, week: PlannedDay[], day: PlannedDay, disliked: ReadonlySet<string>): PlannedDay[] {
+  const old = week.find((d) => d.weekday === day.weekday);
+  const shared = repeats(p) && old ? setup(p, disliked) : null;
+  return week.map((d) => (d.weekday === day.weekday ? day : shared && sameDishes(old!, d) ? follow(p, day, d, shared) : d));
+}
+
 export function planWeek(p: Profile, t: Targets, seed: number, disliked: ReadonlySet<string> = new Set(), previous?: PlannedDay[]): PlannedDay[] {
   const random = rng(seed);
   const all = setup(p, disliked);
@@ -251,11 +315,14 @@ export function planWeek(p: Profile, t: Targets, seed: number, disliked: Readonl
   previous?.forEach((d) => d.meals.forEach((m) => m.locked && count(m.recipeId)));
   const days: PlannedDay[] = [];
   for (let weekday = 0; weekday < 7; weekday++) {
+    const target = targetFor(p, t, weekday);
+    const model = days.find((d) => groupOf(p, d.weekday) === groupOf(p, weekday));
+    if (model) { days.push(follow(p, model, { weekday, target }, shared)); continue; }
     const fixed: DayInput['fixed'] = {};
     const dinner = days[weekday - 1]?.meals.find((m) => m.slot === 'dinner');
-    if (p.batch && dinner) fixed.lunch = { recipeId: dinner.recipeId, leftover: true };
+    if (p.batch && !repeats(p) && dinner) fixed.lunch = { recipeId: dinner.recipeId, leftover: true };
     previous?.[weekday]?.meals.forEach((m) => { if (m.locked) fixed[m.slot] = { recipeId: m.recipeId, meal: m }; });
-    const day = buildDay({ p, target: targetFor(p, t, weekday), weekday, random, tries: 36, used, fixed, ...shared });
+    const day = buildDay({ p, target, weekday, random, tries: p.repeat === 'same' ? 260 : repeats(p) ? 150 : p.budget ? 60 : 36, used, fixed, ...shared });
     day.meals.forEach((m) => { if (!m.leftover && !m.locked) count(m.recipeId); });
     days.push(day);
   }
@@ -310,6 +377,8 @@ export function adaptWeek(p: Profile, week: PlannedDay[], seed: number, disliked
   let changed = 0;
   const next: PlannedDay[] = [];
   week.forEach((d, i) => {
+    const twin = repeats(p) ? week.findIndex((x) => sameDishes(x, d)) : i;
+    if (twin < i) { next.push(next[twin] === week[twin] ? d : follow(p, next[twin], d, shared)); return; }
     const dinner = next[i - 1]?.meals.find((m) => m.slot === 'dinner')?.recipeId;
     const stale = (m: PlannedMeal) => Boolean(m.leftover && dinner && dinner !== m.recipeId);
     if (!d.meals.some((m) => bad(m.recipeId) || badSide(m) || stale(m))) { next.push(d); return; }

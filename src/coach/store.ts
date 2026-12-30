@@ -6,13 +6,13 @@
 import { useSyncExternalStore } from 'react';
 import { EXERCISE_BY_ID } from './exercises';
 import { UNWANTED } from './diet';
-import { adaptWeek, choicesLeft, planWeek, recipeById, repairDay, type PlannedDay, type PlannedMeal } from './meals';
+import { adaptWeek, choicesLeft, planWeek, putDay, recipeById, repairDay, type PlannedDay, type PlannedMeal } from './meals';
 import { extraMacros, validExtra, type Extra } from './outside';
 import { learn, type WeighIn } from './progress';
 import { SPLITS, splitOf } from './splits';
 import { computeTargets, type Targets } from './targets';
 import { planTraining, weeklyVolume, type SetLog, type TrainingWeek } from './training';
-import { ZERO, type Macros, type Profile, type Slot } from './types';
+import { BUDGETS, ZERO, type Macros, type Profile, type Slot } from './types';
 
 export const COACH_KEY = 'zaytoun:coach:v1';
 const KEY = COACH_KEY;
@@ -61,6 +61,7 @@ export function validProfile(v: unknown): v is Profile {
     && oneOf(v.level, ['beginner', 'intermediate', 'advanced']) && Array.isArray(v.limits) && v.limits.every((x) => oneOf(x, ['knee', 'back', 'shoulder']))
     && oneOf(v.diet, ['all', 'vegetarian', 'vegan']) && Array.isArray(v.avoid) && v.avoid.every((x) => oneOf(x, ['dairy', 'gluten', 'nuts', 'egg', 'fish']))
     && (v.without === undefined || (Array.isArray(v.without) && v.without.every((x) => oneOf(x, UNWANTED))))
+    && (v.budget === undefined || oneOf(v.budget, BUDGETS)) && (v.repeat === undefined || oneOf(v.repeat, ['same', 'few', 'daily']))
     && oneOf(v.carbs, ['balanced', 'low']) && oneOf(v.mealsPerDay, [3, 4, 5]) && oneOf(v.maxMinutes, [0, 20, 35]) && typeof v.batch === 'boolean';
 }
 
@@ -167,8 +168,19 @@ export function setFoodRules(rules: Pick<Profile, 'avoid' | 'without'>): number 
 export function replaceDay(day: PlannedDay, never?: string) {
   update((s) => {
     const disliked = never ? [...new Set([...s.disliked, never])] : s.disliked;
-    const week = s.week.map((d) => (d.weekday === day.weekday ? day : d));
-    return { disliked, fix: undefined, week: s.profile.batch ? adaptWeek(s.profile, week, s.seed, new Set(disliked)).week : week };
+    const week = putDay(s.profile, s.week, day, new Set(disliked));
+    const daily = !s.profile.repeat || s.profile.repeat === 'daily';
+    return { disliked, fix: undefined, week: s.profile.batch && daily ? adaptWeek(s.profile, week, s.seed, new Set(disliked)).week : week };
+  });
+}
+
+/** Keeps a meal when the week is made again, on every day that has it if the plan repeats. */
+export function toggleLock(weekday: number, slot: Slot) {
+  update((s) => {
+    const at = (d: PlannedDay) => d.meals.find((m) => m.slot === slot);
+    const meal = at(s.week[weekday]);
+    const all = s.profile.repeat === 'same' || s.profile.repeat === 'few';
+    return { week: s.week.map((d) => (d.weekday === weekday || (all && at(d)?.recipeId === meal?.recipeId) ? { ...d, meals: d.meals.map((m) => (m.slot === slot ? { ...m, locked: !meal?.locked } : m)) } : d)) };
   });
 }
 

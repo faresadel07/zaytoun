@@ -1,7 +1,7 @@
 /** The running log beside a plan being built: what is done, on what, and what came out. All of it from the plan. */
 import { EXERCISE_BY_ID } from './exercises';
-import { dayMacros, eligible, type ScanRow } from './meals';
-import { countAr, shoppingList } from './shopping';
+import { dayGroups, dayMacros, eligible, monthPrice, repeats, type ScanRow } from './meals';
+import { countAr, dollarsAr, shoppingList } from './shopping';
 import { targetsOf, type CoachState } from './store';
 import { DAYS, goalName, inOrder, mealTitle } from './ui/helpers';
 import type { FoodSlot } from './foods';
@@ -72,8 +72,10 @@ export function planLog(s: CoachState, scan: ScanRow[], ar: boolean, outside: Ou
       ] : []),
     ],
     meals: [
-      line('think', l('I vary the dishes over the week, and set portions in grams so every day adds up.', 'أنوّع الأطباق بين الأيام، وأضبط الكميات بالغرام ليكتمل حساب كل يوم.')),
-      ...week.map((d) => line('place', `${DAYS[d.weekday][k]}: ${join(inOrder(d.meals, p.ramadan).map((m) => mealTitle(m, ar)))}`)),
+      ...(p.budget ? [line('think', l(`Your budget is about $${p.budget} a month, so I choose from the dishes it can pay for.`, `ميزانيتك نحو ${p.budget} دولار في الشهر، فأختار من الأطباق التي تكفيها.`))] : []),
+      line('think', repeats(p) ? l('Your meals repeat as you asked, and I set portions in grams so every day adds up.', 'أكرر وجباتك كما طلبت، وأضبط الكميات بالغرام ليكتمل حساب كل يوم.') : l('I vary the dishes over the week, and set portions in grams so every day adds up.', 'أنوّع الأطباق بين الأيام، وأضبط الكميات بالغرام ليكتمل حساب كل يوم.')),
+      ...(repeats(p) ? dayGroups(week).map((g) => line('place', `${g.length === 7 ? l('Every day', 'كل يوم') : join(g.map((d) => DAYS[d.weekday][k]))}: ${join(inOrder(g[0].meals, p.ramadan).map((m) => mealTitle(m, ar)))}`)) : week.map((d) => line('place', `${DAYS[d.weekday][k]}: ${join(inOrder(d.meals, p.ramadan).map((m) => mealTitle(m, ar)))}`))),
+      line('sum', l(`About $${monthPrice(week)} of food a month`, `كلفة الأكل نحو ${dollarsAr(monthPrice(week))} في الشهر`)),
     ],
     training: [
       ...(splitOf(p) !== 'auto' ? [line('read', l(`Your system: ${SPLIT_NAME[splitOf(p)][0]}`, `النظام الذي اخترته: ${SPLIT_NAME[splitOf(p)][1]}`))] : []),

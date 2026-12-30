@@ -55,7 +55,8 @@ export function isTame(v: unknown, depth = 0, inList = false): v is Json {
 
 const SLOTS = ['breakfast', 'lunch', 'dinner', 'snack1', 'snack2'];
 const isEaten = (v: unknown) => isObj(v) && Object.entries(v).every(([k, m]) => SLOTS.includes(k) && Array.isArray(m) && m.length === 4 && m.every((x) => num(x, 0, 20_000)));
-const isExtras = (v: unknown) => Array.isArray(v) && v.length <= 100 && v.every((x) => isObj(x) && only(x, ['id', 'n', 'kcal']) && typeof x.id === 'string' && x.id.length <= 60 && num(x.n, 0, 20) && (x.kcal === undefined || num(x.kcal, 0, 5000)));
+const isExtras = (v: unknown) => Array.isArray(v) && v.length <= 100 && v.every((x) => isObj(x) && only(x, ['id', 'n', 'kcal', 'name', 'protein', 'carbs', 'fat']) && typeof x.id === 'string' && x.id.length <= 60 && num(x.n, 0, 20) && (x.kcal === undefined || num(x.kcal, 0, 5000))
+  && (x.name === undefined || (typeof x.name === 'string' && name(x.name))) && [x.protein, x.carbs, x.fat].every((g) => g === undefined || num(g, 0, 1000)));
 const isSets = (v: unknown) => Array.isArray(v) && v.length <= 50 && v.every((x) => isObj(x) && only(x, ['kg', 'reps']) && num(x.kg, 0, 1000) && num(x.reps, 0, 10_000));
 const isDayRecord = (v: unknown) => isObj(v) && only(v, ['eaten', 'water', 'extras', 'sets', 'kg'])
   && (v.eaten === undefined || isEaten(v.eaten)) && (v.water === undefined || num(v.water, 0, 100)) && (v.extras === undefined || isExtras(v.extras))

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowRight, Minus, Plus, Utensils } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Camera, Minus, Plus, Utensils } from 'lucide-react';
 import { mealMacros } from '../meals';
 import { isoDay } from '../progress';
 import { changeToday, eatenOn, mealsToday, targetsOf, update, type CoachState } from '../store';
@@ -73,6 +74,11 @@ export default function TodayTab({ s, onTraining }: { s: CoachState; onTraining:
           <span className="flex-1">{l('Ate something outside the plan?', 'أكلت شيئًا خارج الخطة؟')}</span>
           {extras > 0 ? <span className="grid h-6 min-w-6 place-items-center bg-sage-600 px-1.5 text-[13px] font-semibold tabular-nums text-white">{extras}</span> : <Plus aria-hidden className="h-5 w-5 flex-none text-sage-600" />}
         </button>
+        <Link to="/scan" className="flex min-h-[56px] w-full items-center gap-4 border border-t-0 border-ink-100 px-5 text-[16px] font-medium hover:bg-cream-100">
+          <Camera aria-hidden className="h-5 w-5 flex-none text-ink-500" strokeWidth={1.7} />
+          <span className="flex-1">{l('Photograph your plate and we count it', 'صوّر طبقك ونحسب سعراته')}</span>
+          <ArrowRight aria-hidden className="rtl-flip h-5 w-5 flex-none text-sage-600" />
+        </Link>
         <div className="mt-1">
           {inOrder(meals, s.profile.ramadan).map((m) => (
             <MealRow key={m.slot} meal={m} ramadan={s.profile.ramadan} eaten={!!eaten[m.slot]} skipped={skipped.includes(m.slot)}

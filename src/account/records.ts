@@ -89,7 +89,7 @@ function joinDay(mine: DayRecord, theirs: DayRecord, side: Side | null): DayReco
   const water = Math.max(mine.water ?? 0, theirs.water ?? 0);
   const extras = [...(mine.extras ?? [])];
   for (const x of theirs.extras ?? []) {
-    const i = extras.findIndex((y) => y.id === x.id && y.kcal === x.kcal);
+    const i = extras.findIndex((y) => y.id === x.id && y.kcal === x.kcal && y.name === x.name);
     if (i < 0) extras.push(x); else if (x.n > extras[i].n) extras[i] = x;
   }
   const done = (sets?: { reps: number }[]) => (sets ?? []).filter((x) => x.reps > 0).length;

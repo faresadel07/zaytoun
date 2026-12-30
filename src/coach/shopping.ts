@@ -1,5 +1,5 @@
 /** One shopping list for the whole week: recipe ingredients scaled by portion, plus the measured sides. */
-import { FOOD_BY_ID } from './foods';
+import { FOOD_BY_ID, SALAD_MIX, SIDE_ITEM } from './foods';
 import { ITEM_BY_ID, gramsToBuy, parseIngredient, type Aisle, type Item } from './ingredients';
 import { recipeById, type PlannedDay } from './meals';
 
@@ -12,14 +12,6 @@ export const AISLES: Record<Aisle, [en: string, ar: string]> = {
 };
 const ORDER: Aisle[] = ['produce', 'protein', 'dairy', 'grains', 'pantry'];
 
-/** Side food id to the shop item it is bought as. */
-const SIDE_ITEM: Record<string, string> = {
-  rice: 'rice', bulgur: 'bulgur', potato: 'potato', bread: 'bread', oats: 'oats', ricecake: 'ricecake', banana: 'banana', apple: 'applefruit', dates: 'dates',
-  eggs: 'egg', whites: 'eggwhite', chicken: 'chicken', tuna: 'tuna', tofu: 'tofu', soychunks: 'soy', peaprotein: 'whey', lentils: 'lentils', yogurt: 'yogurt',
-  labneh: 'labneh', milk: 'milk', oliveoil: 'oliveoil', avocado: 'avocado', almonds: 'nuts', tahini: 'tahini', hummus: 'hummus',
-};
-/** A 150 g bowl of salad. */
-const SALAD_MIX: [string, number][] = [['cucumber', 60], ['tomato', 60], ['lettuce', 30]];
 /** Things a kitchen already has: listed once, without amounts. */
 const STAPLE = new Set(['garlicpowder', 'onionpowder', 'chilipowder', 'blackpepper', 'spices', 'baking', 'vinegar', 'soysauce', 'hotsauce', 'sauces', 'mustard', 'oil', 'sesameoil', 'sugar', 'cornstarch']);
 
@@ -60,6 +52,9 @@ export function shoppingList(week: PlannedDay[], people = 1): ShoppingList {
 export function countAr(n: number, one: string, two: string, few: string, many = one): string {
   return n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? `${n} ${few}` : `${n} ${many}`;
 }
+
+/** An amount in dollars, with the noun the number asks for. */
+export const dollarsAr = (n: number) => `${n} ${n % 100 >= 3 && n % 100 <= 10 ? 'دولارات' : n % 100 >= 11 ? 'دولارًا' : 'دولار'}`;
 
 /** Rounded up, the way it is sold: pieces for whole produce and eggs, otherwise grams. */
 export function amount(l: ShoppingLine, ar: boolean): string {

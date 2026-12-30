@@ -11,13 +11,15 @@ const Block = ({ title, children }: { title: string; children: ReactNode }) => (
   </section>
 );
 
-const PHOTOS = credits as Record<string, { file: string; license: string; author: string }>;
+const PHOTOS = credits as Record<string, { file: string; license: string; author: string; url?: string }>;
 const SOURCES: [name: string, url: string, en: string, ar: string][] = [
   ['TheMealDB', 'https://www.themealdb.com', 'world recipes and their photos', 'وصفات عالمية وصورها'],
   ['TheCocktailDB', 'https://www.thecocktaildb.com', 'drinks, only those without alcohol', 'المشروبات، الخالية من الكحول فقط'],
   ['free-exercise-db', 'https://github.com/yuhonas/free-exercise-db', 'exercise photos and instructions', 'صور التمارين وشرحها'],
   ['MyPlate Kitchen', 'https://www.myplate.gov', 'family recipes from the US Department of Agriculture', 'وصفات عائلية من وزارة الزراعة الأمريكية'],
   ['Skinnytaste', 'https://www.skinnytaste.com', 'some fitness recipes and their nutrition values', 'بعض وصفات الرشاقة وقيمها الغذائية'],
+  ['USDA FoodData Central', 'https://fdc.nal.usda.gov', 'nutrition values for photographed food', 'القيم الغذائية للأكل المصوَّر'],
+  ['World Food Programme', 'https://data.humdata.org/dataset/wfp-food-prices-for-jordan', 'food prices in Jordan (CC BY-IGO), which we round and complete with our own estimates', 'أسعار الأكل في الأردن (CC BY-IGO)، ونكمّلها بتقديراتنا'],
   ['Unsplash', 'https://unsplash.com', 'some recipe photos', 'بعض صور الوصفات'],
 ];
 
@@ -57,7 +59,7 @@ export default function AboutPage() {
               const dish = ARAB_FIT_RECIPES.find((r) => r.id === `af-${id}`);
               return (
                 <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-2.5">
-                  <a href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c.file)}`} target="_blank" rel="noopener noreferrer" className="break-words text-ink-900 underline underline-offset-4">{dish ? l(dish.title, dish.titleAr) : <bdi dir="ltr">{c.file.replace(/\.\w+$/, '').replace(/_/g, ' ')}</bdi>}</a>
+                  <a href={c.url ?? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c.file)}`} target="_blank" rel="noopener noreferrer" className="break-words text-ink-900 underline underline-offset-4">{dish ? l(dish.title, dish.titleAr) : <bdi dir="ltr">{c.file.replace(/\.\w+$/, '').replace(/_/g, ' ')}</bdi>}</a>
                   <span dir="ltr">{c.author}, {c.license}</span>
                 </li>
               );

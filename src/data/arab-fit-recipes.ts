@@ -11,6 +11,7 @@ const N: Record<string, [number, number, number]> = {
   whitebean: [9.7, 25.1, 0.4], rice: [7.1, 80, 0.7], pasta: [13, 74.7, 1.5], couscous: [12.8, 77.4, 0.6], bulgur: [12.3, 75.9, 1.3], freekeh: [14.5, 72, 2.7],
   tahini: [17, 21.2, 53.8], oil: [0, 0, 100], onion: [1.1, 9.3, 0.1], tomato: [0.9, 3.9, 0.2], paste: [4.3, 18.9, 0.5], potato: [2, 17.5, 0.1], carrot: [0.9, 9.6, 0.2],
   zucchini: [1.2, 3.1, 0.3], eggplant: [1, 5.9, 0.2], cauliflower: [1.9, 5, 0.3], parsley: [3, 6.3, 0.8], lemon: [0.4, 6.9, 0.2], garlic: [6.4, 33.1, 0.5], cucumber: [0.7, 3.6, 0.1],
+  egg: [12.6, 0.7, 9.5], oats: [13.2, 67.7, 6.5], milk: [3.4, 4.9, 1.9], banana: [1.1, 22.8, 0.3],
   coconutmilk: [2, 2.8, 21.3], sugar: [0, 100, 0], dates: [1.8, 75, 0.2], chicken: [22.5, 0, 2.6], thigh: [19.7, 0, 4.1], lamb: [20.3, 0, 7], beef: [20.8, 0, 7],
   fish: [18.6, 0, 2], jameed: [5.3, 7, 3], molokhia: [4.7, 5.8, 0.3], bread: [9.8, 55, 1.7], almonds: [21.2, 21.6, 49.9],
 };
@@ -44,6 +45,23 @@ const SALT: Free = ['Salt and black pepper', 'ملح وفلفل أسود'];
 const CUMIN: Free = ['1 tsp cumin', 'ملعقة صغيرة كمون'];
 
 export const ARAB_FIT_RECIPES: FitnessRecipe[] = [
+  // The plain, cheap plates a budget plan is made of.
+  dish('eggs-bread', 'Boiled eggs with bread', 'بيض مسلوق مع خبز', 'breakfast', 1, 12,
+    [['egg', 150, 'eggs, boiled (3)', 'بيض مسلوق (3 حبات)'], ['bread', 60, 'whole wheat pita bread', 'خبز قمح كامل'], tomato(100), ['cucumber', 100, 'cucumber, sliced', 'خيار مقطع']], [SALT],
+    [['Lower the eggs into boiling water and cook for 9 minutes.', 'أنزل البيض في ماء يغلي واسلقه 9 دقائق.'], ['Cool them in cold water, then peel.', 'برّده في ماء بارد ثم قشّره.'], ['Serve with the bread, tomato and cucumber.', 'قدّمه مع الخبز والبندورة والخيار.']],
+    ['Three eggs, bread and vegetables: cheap and filling.', 'ثلاث بيضات وخبز وخضار: فطور رخيص ومشبع.']),
+  dish('oats-banana', 'Oats with milk and banana', 'شوفان بالحليب والموز', 'breakfast', 1, 8,
+    [['oats', 60, 'oats', 'شوفان'], ['milk', 250, 'low fat milk', 'حليب قليل الدسم'], ['banana', 100, 'banana, sliced', 'موز مقطع']], [['A pinch of cinnamon', 'رشة قرفة']],
+    [['Simmer the oats in the milk for 5 minutes, stirring.', 'اطبخ الشوفان بالحليب على نار هادئة 5 دقائق مع التحريك.'], ['Top with the banana and cinnamon.', 'زيّنه بالموز والقرفة.']],
+    ['Three ingredients and eight minutes.', 'ثلاثة مكونات وثماني دقائق.']),
+  dish('chicken-rice', 'Grilled chicken with rice', 'دجاج مشوي مع أرز', 'mealprep', 4, 35,
+    [['chicken', 720, 'chicken breast', 'صدر دجاج'], ['rice', 280, 'rice, dry', 'أرز غير مطبوخ'], lemon(30), garlic(10), oil(20)], [['2 tsp paprika and 1 tsp cumin', 'ملعقتان صغيرتان بابريكا وملعقة كمون'], SALT],
+    [['Rub the chicken with lemon, garlic, spices and half the oil.', 'تبّل الدجاج بالليمون والثوم والبهارات ونصف الزيت.'], ['Grill it for 6 to 7 minutes on each side, until 74 C inside.', 'اشوه 6 إلى 7 دقائق لكل جهة حتى تصل حرارته من الداخل 74 مئوية.'], ['Cook the rice with the rest of the oil and serve together. The other servings keep 3 days in the fridge.', 'اطبخ الأرز بباقي الزيت وقدّمهما معًا. تُحفظ باقي الحصص 3 أيام في الثلاجة.']],
+    ['The gym classic. Cook once for four meals.', 'وجبة النادي الكلاسيكية. اطبخها مرة لأربع وجبات.']),
+  dish('banana-milk', 'Banana with milk', 'موز بالحليب', 'snack', 1, 3,
+    [['milk', 300, 'low fat milk', 'حليب قليل الدسم'], ['banana', 120, 'banana', 'موز']], [],
+    [['Blend the milk and banana until smooth. Drink it cold.', 'اخلط الحليب مع الموز حتى ينعم، واشربه باردًا.']],
+    ['Energy and protein without a powder.', 'طاقة وبروتين بدون أي بودرة.']),
   dish('ful-tahini', 'Ful medames with tahini', 'فول مدمس بالطحينة', 'breakfast', 2, 15,
     [['fava', 500, 'cooked fava beans', 'فول مطبوخ'], ['tahini', 40, 'tahini', 'طحينة'], tomato(150), lemon(40), garlic(8), oil(14), parsley(15)], [CUMIN, SALT],
     [['Warm the beans with a little of their water, then mash half of them.', 'سخّن الفول مع قليل من مائه، ثم اهرس نصفه.'], ['Stir in the tahini, lemon, garlic, cumin and salt.', 'أضف الطحينة والليمون والثوم والكمون والملح وحرّك.'], ['Top with tomato, parsley and olive oil. Serve warm.', 'زيّنه بالبندورة والبقدونس وزيت الزيتون وقدّمه دافئًا.']],

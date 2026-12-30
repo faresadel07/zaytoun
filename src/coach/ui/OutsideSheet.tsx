@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Minus, Plus, Search } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Camera, Minus, Plus, Search } from 'lucide-react';
 import { Sheet } from '../../components/Sheet';
 import { plain } from '../../lib/plain';
 import { dayMacros } from '../meals';
-import { CUSTOM, OUTSIDE, OUTSIDE_BY_ID, extraMacros, type Extra } from '../outside';
+import { CUSTOM, OUTSIDE, PHOTO, OUTSIDE_BY_ID, extraMacros, type Extra } from '../outside';
 import { changeToday, eatenOn, mealsToday, type CoachState } from '../store';
 import { useL } from './helpers';
 
@@ -34,7 +35,7 @@ export default function OutsideSheet({ s, today, weekday, onClose }: { s: CoachS
           <ul>
             {mine.map((x, i) => (
               <li key={`${x.id}${i}`} className="flex items-center justify-between gap-3 text-[16px]">
-                <span className="min-w-0"><span className="font-medium">{x.id === CUSTOM ? l('Something else', 'شيء آخر') : OUTSIDE_BY_ID.get(x.id)?.[ar ? 'ar' : 'en']}</span><span className="ms-2 text-[14px] tabular-nums text-ink-500">{x.n > 1 ? `${x.n} × ` : ''}{Math.round(extraMacros({ ...x, n: 1 }).kcal)} {l('kcal', 'سعرة')}</span></span>
+                <span className="min-w-0"><span className="font-medium">{x.id === PHOTO ? x.name : x.id === CUSTOM ? l('Something else', 'شيء آخر') : OUTSIDE_BY_ID.get(x.id)?.[ar ? 'ar' : 'en']}</span><span className="ms-2 text-[14px] tabular-nums text-ink-500">{x.n > 1 ? `${x.n} × ` : ''}{Math.round(extraMacros({ ...x, n: 1 }).kcal)} {l('kcal', 'سعرة')}</span></span>
                 <button type="button" onClick={() => less(i)} aria-label={l('Remove one', 'احذف واحدة')} className="-me-2 grid h-11 w-11 flex-none place-items-center text-ink-600"><Minus className="h-5 w-5" /></button>
               </li>
             ))}
@@ -46,6 +47,7 @@ export default function OutsideSheet({ s, today, weekday, onClose }: { s: CoachS
           </p>
         </section>
       ) : <p className="text-[15px] leading-relaxed text-ink-600">{l('Tap what you had. The amounts of the meals you have left change so the day still works out.', 'اضغط على ما أكلته، فتتغير كميات وجباتك الباقية ليبقى يومك مضبوطًا.')}</p>}
+      <Link to="/scan" className="mt-5 flex min-h-[56px] items-center gap-4 border border-ink-200 px-4 text-[16px] font-medium hover:border-ink-900"><Camera aria-hidden className="h-5 w-5 flex-none text-sage-600" />{l('Read it from a photo', 'صوّر طبقك ونحسبه لك')}</Link>
       <label className="my-5 flex h-12 items-center gap-3 bg-cream-100 px-4 focus-within:ring-2 focus-within:ring-sage-600">
         <Search aria-hidden className="h-[18px] w-[18px] flex-none text-ink-500" /><span className="sr-only">{l('Search food', 'ابحث عن أكلة')}</span>
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={l('Search', 'ابحث')} className="h-full w-full min-w-0 bg-transparent text-[16px] outline-none placeholder:text-ink-500" />

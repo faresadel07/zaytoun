@@ -72,3 +72,12 @@ export const FOODS: Food[] = [
 export const SALAD: Food = f('salad', 'Green salad', 'سلطة خضار', 20, 1.1, 4, 0.2, 1.8, 150, 'bowl', 'صحن', 150, 150, ['main'], 'vegan', [], 'produce');
 
 export const FOOD_BY_ID = new Map([...FOODS, SALAD].map((x) => [x.id, x]));
+
+/** Side food id to the shop item it is bought as. */
+export const SIDE_ITEM: Record<string, string> = {
+  rice: 'rice', bulgur: 'bulgur', potato: 'potato', bread: 'bread', oats: 'oats', ricecake: 'ricecake', banana: 'banana', apple: 'applefruit', dates: 'dates',
+  eggs: 'egg', whites: 'eggwhite', chicken: 'chicken', tuna: 'tuna', tofu: 'tofu', soychunks: 'soy', peaprotein: 'whey', lentils: 'lentils', yogurt: 'yogurt',
+  labneh: 'labneh', milk: 'milk', oliveoil: 'oliveoil', avocado: 'avocado', almonds: 'nuts', tahini: 'tahini', hummus: 'hummus',
+};
+/** A 150 g bowl of salad. */
+export const SALAD_MIX: [string, number][] = [['cucumber', 60], ['tomato', 60], ['lettuce', 30]];

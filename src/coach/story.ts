@@ -3,8 +3,8 @@
  * from the rules that made it, so what the visitor sees is what was calculated.
  */
 import { EXERCISES, exercisePhoto } from './exercises';
-import { dayMacros, foodFunnel, recipeById } from './meals';
-import { countAr, shoppingList } from './shopping';
+import { dayMacros, foodFunnel, monthPrice, recipeById } from './meals';
+import { countAr, dollarsAr, shoppingList } from './shopping';
 import { targetsOf, type CoachState } from './store';
 import { RANK } from './training';
 import { ALLERGENS, goalName } from './ui/helpers';
@@ -57,6 +57,7 @@ export function planStory(s: CoachState, ar: boolean): Step[] {
     { id: 'meals', title: l('Building seven days of meals', 'أرتّب وجبات سبعة أيام'), photos: few(meals.map((m) => recipeById(m.recipeId)?.image).filter((x): x is string => !!x)), lines: [
       l(`${meals.length} meals from ${kinds} different dishes.`, `${countAr(meals.length, 'وجبة', 'وجبتان', 'وجبات', 'وجبة')} من ${countAr(kinds, 'طبق واحد', 'طبقين', 'أطباق مختلفة', 'طبقًا مختلفًا')}.`),
       l('Portions set in grams, so each day meets its target.', 'ضبطت الكميات بالغرام ليصل كل يوم إلى هدفه.'),
+      l(`About $${monthPrice(week)} of food a month.`, `كلفة الأكل نحو ${dollarsAr(monthPrice(week))} في الشهر.`),
     ] },
   ];
   if (moves.length) steps.push({ id: 'training', title: l('Building your training', 'أبني جدول تمرينك'), photos: few(moves.map((m) => m.id)).map((id) => exercisePhoto(id)), lines: [

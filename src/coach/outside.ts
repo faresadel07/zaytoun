@@ -2,8 +2,8 @@
 import type { Macros } from './types';
 
 export interface OutsideFood extends Macros { id: string; en: string; ar: string }
-/** Something eaten outside the plan: a food from the list, or only its energy. */
-export interface Extra { id: string; n: number; kcal?: number }
+/** Something eaten outside the plan: a food from the list, only its energy, or a plate read from a photo with its own values. */
+export interface Extra { id: string; n: number; kcal?: number; name?: string; protein?: number; carbs?: number; fat?: number }
 
 export const OUTSIDE: OutsideFood[] = [
   { id: 'shawarma', en: 'Chicken shawarma sandwich', ar: 'سندويش شاورما دجاج', kcal: 480, protein: 30, carbs: 42, fat: 21 },
@@ -42,15 +42,19 @@ export const OUTSIDE: OutsideFood[] = [
 ];
 export const OUTSIDE_BY_ID = new Map(OUTSIDE.map((x) => [x.id, x]));
 export const CUSTOM = 'custom';
+export const PHOTO = 'photo';
+const upTo = (v: unknown, most: number) => typeof v === 'number' && v >= 0 && v <= most;
 
 export function validExtra(v: unknown): v is Extra {
   if (typeof v !== 'object' || v === null) return false;
   const x = v as Extra;
   if (typeof x.n !== 'number' || !(x.n > 0 && x.n <= 20)) return false;
+  if (x.id === PHOTO) return typeof x.name === 'string' && x.name.length > 0 && x.name.length <= 120 && upTo(x.kcal, 5000) && upTo(x.protein, 1000) && upTo(x.carbs, 1000) && upTo(x.fat, 1000);
   return x.id === CUSTOM ? typeof x.kcal === 'number' && x.kcal > 0 && x.kcal <= 5000 : OUTSIDE_BY_ID.has(x.id);
 }
 
 export function extraMacros(x: Extra): Macros {
+  if (x.id === PHOTO) return { kcal: (x.kcal ?? 0) * x.n, protein: (x.protein ?? 0) * x.n, carbs: (x.carbs ?? 0) * x.n, fat: (x.fat ?? 0) * x.n };
   // With energy alone, take the usual mix of a mixed meal: 15% protein, 50% carbohydrate, 35% fat.
   const kcal = x.kcal ?? 0;
   const f: Macros = OUTSIDE_BY_ID.get(x.id) ?? { kcal, protein: (kcal * 0.15) / 4, carbs: (kcal * 0.5) / 4, fat: (kcal * 0.35) / 9 };

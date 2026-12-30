@@ -3,6 +3,7 @@ import { initializeFirestore } from 'firebase-admin/firestore';
 import { createHash } from 'node:crypto';
 import { createGoogle } from '../server/google.js';
 import { handle, type Env } from '../server/handler.js';
+import { isPlate, plate } from '../server/plate.js';
 
 const ORIGIN = 'https://www.zaytoun.online';
 
@@ -27,6 +28,8 @@ function start(): Env {
 const PATIENCE = 15_000;
 
 async function run(req: Request): Promise<Response> {
+  // Reading a photo needs no account and no database.
+  if (isPlate(req)) return plate(req, { account: process.env.CLOUDFLARE_ACCOUNT_ID, token: process.env.CLOUDFLARE_AI_TOKEN, origins: [ORIGIN, ORIGIN.replace('www.', '')] });
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     ready ??= start();
